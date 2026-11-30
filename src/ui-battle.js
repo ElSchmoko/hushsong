@@ -70,6 +70,7 @@
     };
     const V = battle.units.map((u) => Object.assign(place(u), { u, sz: sizeOf(u), ph: Math.random() * 6, ox: 0, oy: 0, hp: u.hp, lag: u.hp, max: u.max, shield: u.shield, gx: u.gauge, st: {}, alive: true, flash: 0, shake: 0, alpha: 1, family: u.family }));
     const floats = [], parts = [], tweens = [], shots = [], hits = []; let preview = null, previewKey = '';
+    const VW = roads ? V.find((v) => v.u.wild) : null; let cap = null, wildIntro = -1;   // the Roads preview: a wild pet in the fight, and its capture
     let active = -1, speed = window.__hsSpeed || (S.settings.speed > 2 ? 2 : S.settings.speed || 1), auto = !!S.settings.auto, dead = false, paused = false, clock = 0, lastT = performance.now(), target = -1, waiting = null, sel = 0, shown = null, mine = false, note = '';
     const tween = (o, p, to, dur) => { for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === o && tweens[i].p === p) tweens.splice(i, 1); tweens.push({ o, p, from: o[p], to, t: 0, dur: Math.max(1, dur / speed) }); };
     const wait = (ms) => new Promise((res) => { const t0 = performance.now(); const tick = () => { if (dead) return; if (paused) { setTimeout(tick, 60); return; } if (performance.now() - t0 >= ms / speed) res(); else setTimeout(tick, 16); }; tick(); });
@@ -177,7 +178,7 @@
       fctx.globalAlpha = v.alpha;
       if (active === v.u.uid && v.alive) { fctx.save(); fctx.lineWidth = 2.2; fctx.strokeStyle = INK; fctx.setLineDash([4, 3]); fctx.lineDashOffset = -clock * 8; fctx.beginPath(); fctx.ellipse(cx, fy + 0.6, sw / 2 + 5, 5.4, 0, 0, 6.2832); fctx.stroke(); fctx.strokeStyle = '#ffc928'; fctx.lineWidth = 1.2; fctx.stroke(); fctx.restore(); }
       const br = v.alive ? Math.sin(clock * 2.6 + v.ph) * 0.018 : 0;   // a slow breath, from the feet up
-      fctx.save(); fctx.translate(sx + v.sz / 2, sy + v.bb.b); fctx.scale((v.u.side === 1 ? -1 : 1) * (1 + br), 1 - br); fctx.drawImage(img, -v.sz / 2, -v.bb.b, v.sz, v.sz); fctx.restore();
+      fctx.save(); if (v.grey > 0.01) fctx.filter = `grayscale(${v.grey}) brightness(${1 + v.grey * 0.08})`; fctx.translate(sx + v.sz / 2, sy + v.bb.b); fctx.scale((v.u.side === 1 ? -1 : 1) * (1 + br) * (v.sq ? 1 + v.sq : 1), (1 - br) * (v.sq ? 1 - v.sq : 1)); fctx.drawImage(img, -v.sz / 2, -v.bb.b, v.sz, v.sz); fctx.restore();
       fctx.globalAlpha = 1;
     };
     const drawBars = (v) => {
@@ -247,6 +248,7 @@
       for (let i = hits.length - 1; i >= 0; i--) { const q = hits[i]; q.t += dt * speed; const kk = q.t / 0.26; if (kk >= 1) { hits.splice(i, 1); continue; } drawHit(q, kk); }
       for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt * speed; p.x += p.vx * dt * speed; p.y += p.vy * dt * speed; p.vy += 220 * dt * speed; if (p.t > 0.45) { parts.splice(i, 1); continue; } fctx.fillStyle = p.col; fctx.beginPath(); fctx.arc(p.x, p.y, p.t < 0.25 ? 1.3 : 0.8, 0, 6.2832); fctx.fill(); }
       for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; if (f.t > 1.0) { floats.splice(i, 1); continue; } const y = f.y - Math.min(1, f.t * 2.4) * 12; fctx.globalAlpha = f.t > 0.8 ? (1 - f.t) * 5 : 1; A.text(fctx, f.text, Math.max(18, Math.min(W - 18, f.x)), Math.max(2, y - (f.big ? 6 : 0)), f.col, f.big); fctx.globalAlpha = 1; }
+      if (VW && (wildIntro >= 0 || cap)) drawWild(dt);
       requestAnimationFrame(loop);
     };
 
@@ -339,8 +341,82 @@
       opening = false; if (dead) return;
       bossOv.classList.add('out'); await new Promise((res) => setTimeout(res, 380)); bossOv.remove(); bossOv = null;
     }
+    // the wild pet's moments: where it sits on screen, a ring around it, notes sent its way, sparkles and shards
+    const wc = () => ({ x: VW.x + VW.ox + (VW.bb.l + VW.bb.r) / 2, y: VW.y + VW.oy + (VW.bb.t + VW.bb.b) / 2, r: Math.max(VW.bb.r - VW.bb.l, VW.bb.b - VW.bb.t) / 2 + 7 });
+    const cparts = [];
+    const sparkle = (x, y, n, cols, sp) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (sp || 60) * (0.4 + Math.random()); cparts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: 0, max: 0.7 + Math.random() * 0.6, col: cols[i % cols.length], s: 1 + Math.random() * 1.6, g: 90 }); } };
+    const PCOL = ['#ffc928', '#ff6aa0', '#2ecb6e', '#4aa8f0', '#ffffff'];
+    function drawWild(dt) {
+      const c = wc();
+      if (wildIntro >= 0) {   // the fight starts: a golden ring pulses round the wild pet, and sparkles rise off it
+        wildIntro += dt; const q = wildIntro, a = Math.min(1, q * 3) * Math.max(0, 1 - (q - 1.6) * 2);
+        fctx.save(); fctx.globalAlpha = a; for (let i = 0; i < 3; i++) { const rr2 = c.r + ((q * 26 + i * 9) % 27); fctx.strokeStyle = i ? 'rgba(255,201,40,.5)' : '#ffc928'; fctx.lineWidth = 2.4 - i * 0.6; fctx.beginPath(); fctx.ellipse(c.x, c.y, rr2, rr2 * 0.9, 0, 0, 6.2832); fctx.stroke(); } fctx.restore();
+        if (Math.random() < dt * 22 && q < 1.6) sparkle(c.x + (Math.random() - 0.5) * c.r * 1.6, c.y + c.r * 0.6, 1, ['#ffc928', '#ffffff'], 20);
+        if (q > 2.2) wildIntro = -1;
+      }
+      if (cap) {
+        cap.t += dt; const t = cap.t;
+        // dim everything but the band and the pet
+        const dim = Math.min(0.62, t * 0.9) * (cap.done ? Math.max(0, 1 - (t - cap.doneT) * 0.6) : 1);
+        fctx.fillStyle = `rgba(16,10,28,${dim})`; fctx.fillRect(0, 0, W, FH);
+        const g = fctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r * 2.6); g.addColorStop(0, `rgba(255,236,170,${0.42 * Math.min(1, t)})`); g.addColorStop(1, 'rgba(255,236,170,0)'); fctx.fillStyle = g; fctx.fillRect(c.x - c.r * 3, c.y - c.r * 3, c.r * 6, c.r * 6);
+        for (const v of V) if (v.u.side === 0 && v.alive) drawUnit(v);
+        drawUnit(VW);
+        // the band sings at it: notes arc from each player pet to the wild one
+        if (t > 0.7 && t < cap.ringEnd) { cap.nt = (cap.nt || 0) + dt; while (cap.nt > 0.07) { cap.nt -= 0.07; const from = V.filter((v) => v.u.side === 0 && v.alive); const f = from[Math.floor(Math.random() * from.length)]; if (f) cap.notes.push({ x0: f.x + f.sz / 2, y0: f.y + f.bb.t + 6, t: 0, col: PCOL[Math.floor(Math.random() * 4)], h: 10 + Math.random() * 22 }); } }
+        for (let i = cap.notes.length - 1; i >= 0; i--) { const nn = cap.notes[i]; nn.t += dt / 0.55; if (nn.t >= 1) { cap.notes.splice(i, 1); VW.flash = 0.05; continue; } const x = nn.x0 + (c.x - nn.x0) * nn.t, y = nn.y0 + (c.y - nn.y0) * nn.t - Math.sin(nn.t * Math.PI) * nn.h; fctx.save(); fctx.translate(x, y); fctx.scale(0.55, 0.55); fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = INK; fctx.beginPath(); fctx.ellipse(0, 0, 5, 4, -0.4, 0, 6.2832); fctx.fill(); fctx.strokeStyle = nn.col; fctx.lineWidth = 2.4; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = nn.col; fctx.beginPath(); fctx.ellipse(0, 0, 3.6, 2.7, -0.4, 0, 6.2832); fctx.fill(); fctx.restore(); }
+        // the ring fills to the chance, then three beats: each one the pet wavers
+        if (!cap.broken && !cap.done) {
+          const fill = cap.chance * Math.min(1, Math.max(0, (t - 0.8) / (cap.ringEnd - 0.8))), pulse = cap.beatT != null ? Math.max(0, 1 - (t - cap.beatT) * 3) : 0, R0 = c.r + pulse * 4;
+          fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.arc(c.x, c.y, R0, 0, 6.2832); fctx.stroke(); fctx.strokeStyle = 'rgba(255,255,255,.85)'; fctx.lineWidth = 2.6; fctx.stroke();
+          if (fill > 0) { fctx.strokeStyle = pulse > 0 ? '#ffffff' : '#ffc928'; fctx.lineWidth = 3.2; fctx.beginPath(); fctx.arc(c.x, c.y, R0, -Math.PI / 2, -Math.PI / 2 + fill * 6.2832); fctx.stroke(); }
+          label(Math.round(fill * 100) + '%', c.x, c.y + R0 + 4, '#ffc928', 'center', 9);
+          for (let i = 0; i < 3; i++) { const px = c.x + (i - 1) * 9, py = c.y - R0 - 9, on = i < cap.beats; fctx.fillStyle = INK; fctx.beginPath(); fctx.arc(px, py, 3.6, 0, 6.2832); fctx.fill(); fctx.fillStyle = on ? '#ffc928' : '#5a4a7a'; fctx.beginPath(); fctx.arc(px, py, 2.4, 0, 6.2832); fctx.fill(); }
+        }
+        if (cap.shards) for (const sh of cap.shards) { sh.t += dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 160 * dt; fctx.globalAlpha = Math.max(0, 1 - sh.t / 0.9); fctx.strokeStyle = '#ffc928'; fctx.lineWidth = 2.6; fctx.beginPath(); fctx.arc(sh.x, sh.y, 6, sh.a, sh.a + 0.8); fctx.stroke(); fctx.globalAlpha = 1; }
+        if (cap.flash > 0) { fctx.fillStyle = `rgba(255,255,255,${cap.flash})`; fctx.fillRect(0, 0, W, FH); cap.flash = Math.max(0, cap.flash - dt * 2.2); }
+      }
+      for (let i = cparts.length - 1; i >= 0; i--) { const p = cparts[i]; p.t += dt; if (p.t > p.max) { cparts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; fctx.globalAlpha = 1 - p.t / p.max; dot(p.x, p.y, p.col, p.s); fctx.globalAlpha = 1; }
+    }
+    async function wildIn() {
+      if (window.__hsSpeed) return; wildIntro = 0; Au.sfx('cue'); setTimeout(() => Au.sfx('noise', VW.u.wild), 250);
+      callout.textContent = tr('A wild {pet}!', { pet: H.FORMS[VW.u.wild].n }); callout.className = 'callout on wild'; note = tr('Beat its Din first and it is easier to win over.'); render();
+      await wait(1700); callout.classList.remove('on');
+    }
+    // the capture: the stage dims, the band sings to it, a ring fills to the chance, three beats, then colour (or it slips away)
+    function capture(w) {
+      return new Promise((done) => {
+        const sp = w.sp, name = H.FORMS[sp].n;
+        VW.alive = false; VW.st = {}; VW.oy = 0; VW.grey = 1; tween(VW, 'alpha', 1, 400);
+        const fails = w.joined ? 3 : Math.floor(Math.random() * 3);   // a pet that will not join breaks free after 0, 1 or 2 beats
+        cap = { t: 0, chance: w.chance, notes: [], beats: 0, ringEnd: 2.4, flash: 0 };
+        callout.textContent = w.sure ? tr('{pet} is listening…', { pet: name }) : tr('Win over {pet}!', { pet: name }); callout.className = 'callout on wild'; Au.sfx('cue');
+        let sang = 0; const singT = setInterval(() => { if (dead || !cap || cap.t > cap.ringEnd) return clearInterval(singT); const al = V.filter((v) => v.u.side === 0 && v.alive); const a = al[sang++ % Math.max(1, al.length)]; if (a) { const f0 = H.FORMS[a.u.spec.sprite]; Au.sfx('noise', f0 ? f0.sp : a.u.spec.sprite); tween(a, 'oy', -5, 120); setTimeout(() => tween(a, 'oy', 0, 160), 130); } }, 420);
+        const beat = (i) => { if (dead) return; cap.beats = i + 1; cap.beatT = cap.t; VW.sq = 0.12; tween(VW, 'sq', 0, 260); VW.shake = 0.25; Au.sfx('tap', 3); const c = wc(); sparkle(c.x, c.y - c.r, 4, ['#ffc928', '#ffffff'], 30); };
+        const endIt = () => { callout.classList.remove('on'); const tapHint = tr('Tap to go on'); hint.textContent = tapHint; let gone = false; const go = () => { if (gone) return; gone = true; field.removeEventListener('click', go); cap = null; done(); }; field.addEventListener('click', go); setTimeout(go, 2600); };
+        const win = () => {
+          const c = wc(); cap.done = true; cap.doneT = cap.t; cap.flash = 0.9; Au.sfx('evolve'); setTimeout(() => Au.sfx('win'), 300); setTimeout(() => Au.sfx('noise', sp), 700);
+          tween(VW, 'grey', 0, 700); sparkle(c.x, c.y, 34, PCOL, 110); UI.confetti(w.dup ? 20 : 45);
+          setTimeout(() => { tween(VW, 'oy', -12, 160); setTimeout(() => tween(VW, 'oy', 0, 200), 170); setTimeout(() => { tween(VW, 'oy', -8, 140); setTimeout(() => tween(VW, 'oy', 0, 180), 150); }, 420); }, 500);
+          callout.textContent = w.dup ? tr('{pet} sings along! +1 echo', { pet: name }) : tr('{pet} joins your band!', { pet: name }); callout.className = 'callout on wild ok';
+          note = w.dup ? tr('You already have one. This one becomes an echo for it.') : tr('Find it with your pets. It keeps its level.'); render();
+          setTimeout(endIt, 1400);
+        };
+        const lose = () => {
+          const c = wc(); cap.broken = true; cap.shards = Array.from({ length: 10 }, (_, i) => ({ x: c.x + Math.cos(i * 0.63) * c.r, y: c.y + Math.sin(i * 0.63) * c.r, vx: Math.cos(i * 0.63) * 70, vy: Math.sin(i * 0.63) * 70 - 30, a: i * 0.63, t: 0 })); Au.sfx('lose');
+          let k2 = 0; const shakeT = setInterval(() => { VW.ox = (k2++ % 2 ? -3 : 3); if (k2 > 6) { clearInterval(shakeT); VW.ox = 0; tween(VW, 'x', VW.x + 70, 650); tween(VW, 'alpha', 0, 650); } }, 90);
+          callout.textContent = tr('{pet} slipped away…', { pet: name }); callout.className = 'callout on wild no';
+          note = tr('Next time it will trust you a little more.'); render(); cap.done = true; cap.doneT = cap.t + 0.6;
+          setTimeout(endIt, 1500);
+        };
+        const t0 = 2700; for (let i = 0; i < 3; i++) setTimeout(() => { if (i < fails) beat(i); else if (i === fails && !w.joined) lose(); }, t0 + i * 650);
+        if (w.joined) setTimeout(win, t0 + 3 * 650 + 150);
+        else if (fails === 3) setTimeout(lose, t0 + 3 * 650);
+      });
+    }
     async function run() {
       if (st.boss) await bossIn(); else await twistIn();
+      if (roads && VW) await wildIn();
       if (dead) return; idle(twist ? twist.n : tr('Get ready')); await wait(450);
       // each band's ensemble plays its opening (a rival band's too, in Battle of the Bands); a tap skips it
       for (const [id, whose, cls] of [[battle.ensemble, H.T.k('Your ensemble'), 'ens'], [battle.foeEnsemble, H.T.k('Rival ensemble'), 'ens foe']]) {
@@ -365,7 +441,7 @@
     }
     function finish() {
       const win = battle.over === 'win'; Au.music.din(0); Au.sfx(win ? 'win' : 'lose');
-      if (roads) { const out = H.Roads.finishBattle(win, battle, rnd); out.stats = H.battleStats(battle); UI.go(out.kind === 'chapel' && (win || !out.back) ? 'roadschapel' : out.kind === 'siege' ? 'roadssiege' : 'roads', { res: out }); return; }
+      if (roads) { const out = H.Roads.finishBattle(win, battle, rnd); out.stats = H.battleStats(battle); const to = () => UI.go(out.kind === 'chapel' && (win || !out.back) ? 'roadschapel' : out.kind === 'siege' ? 'roadssiege' : 'roads', { res: out }); if (win && out.wild && VW && !window.__hsSpeed) { out.wild.shown = true; capture(out.wild).then(() => { if (!dead) to(); }); } else to(); return; }
       const out = pvp ? H.finishPvp(S, win, battle) : enc ? H.finishEncore(S, win, battle) : solo ? H.finishSolo(S, win, battle, rnd) : tour ? H.finishTour(S, win, battle, rnd) : daily ? H.finishDaily(S, win, battle) : reh ? H.finishRehearsal(S, n, win, rnd, battle) : H.finishStage(S, n, win, rnd, battle);
       if (daily && !win) out.why = battle.ev.some((e) => e.t === 'end' && e.why === 'time') ? 'time' : null;
       out.stats = H.battleStats(battle);
