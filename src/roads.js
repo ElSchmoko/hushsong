@@ -189,7 +189,7 @@
     if (f.kind === 'group') { const st = (S.groups[f.id] = S.groups[f.id] || { gen: S.gen }); st.beaten = 1; const g0 = Rd.group(f.id);
       if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const pool = opts.filter((g) => g.place === g0.place), n = pool[Math.floor(rnd() * pool.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
     if (f.kind === 'siege') {
-      // health carries on: what each pet has left, plus a tenth back. A pet that fell stays down until a well.
+      // health carries on: what each pet has left, plus a fifth back. A pet that fell stays down until the fountain.
       const sg = S.siege; out.hpBefore = {}; out.hpAfter = {};
       for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; const back = R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + back) : Rd.has('rally') ? 0.1 : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
       sg.room = f.room + 1; out.siegeRoom = sg.room;

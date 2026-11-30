@@ -120,6 +120,7 @@
     if (!card) return; card.innerHTML = '';
     add(card, el('div', 'rd-ct', title), sub ? el('div', 'rd-cs', sub) : null, hint ? el('div', 'rd-ch', hint) : null);
     if (acts && acts.length) card.appendChild(add(el('div', 'rd-ca'), ...acts.map(([label, fn, cls]) => key(label, fn, cls || 'go'))));
+    card.classList.toggle('bare', !(acts && acts.length));   // just words over the map: no box
   };
   RU.setCard = setCard;
   const kindName = (t) => tr((t.reg === 'dunes' ? W.KIND_DUNES : W.KIND)[t.kind].n);
@@ -237,7 +238,7 @@
     if (out.echo) rew.appendChild(UI.echoes(out.echo));
     kids.push(rew);
     if (out.holdNotes) kids.push(txt('small dim center', tr('{n} of those notes came from your holdings.', { n: out.holdNotes })));
-    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A point for the tech tree.', { n: S.plv }))));
+    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A point for the Score.', { n: S.plv }))));
     const pets = el('div', 'rd-pxp'); for (const r of out.pets.filter((x) => x.band)) { const p = Rd.pet(r.id); if (!p) continue; pets.appendChild(add(el('div', 'rd-pxr'), UI.sp(p.form, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', H.FORMS[p.form].n + ' · ' + tr('Lv {n}', { n: p.lvl })), UI.meter(p.xp / R.petNeed(p.lvl))), r.ups ? el('span', 'chip up', tr('Level up!')) : el('span', 'dim small', '+' + r.xp))); }
     kids.push(pets);
     if (out.item) kids.push(UI.itemRow(out.item));
@@ -286,7 +287,7 @@
       const d = done[0]; Rd.done = done.slice(1);
       Au.sfx('win');
       const rew = box('row wrap center'); if (d.q.notes) rew.appendChild(UI.notes(d.q.notes)); if (d.q.echo) rew.appendChild(UI.echoes(d.q.echo)); if (d.q.xp) rew.appendChild(el('span', 'chip', tr('+{n} XP', { n: d.q.xp })));
-      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A point for the tech tree.', { n: Rd.S.plv })) : null,
+      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A point for the Score.', { n: Rd.S.plv })) : null,
         key(tr('Continue'), () => { UI.closeModal(); nextUp(); }, 'go wide big'));
     }
     const q = Rd.quest(); if (q && !Rd.S.flags['talk_' + q.id]) RU.talk();
@@ -299,22 +300,21 @@
     const extra = q.gift && Rd.S.flags['gift_' + q.id] ? UI.itemRow(Rd.S.items.find((x) => x.type === q.gift) || Rd.S.items[0]) : null;
     UI.modal(add(el('div', 'rd-talk'), UI.sp(R.TILLY.sprite, 1.3), add(el('div', 'grow'), el('b', '', tr(R.TILLY.n)), el('div', '', tr(q.talk)))), extra,
       add(el('div', 'rd-qnext'), UI.icon('ic_bang', 0.8), add(el('div', 'grow'), el('b', '', tr(q.n)), el('span', '', tr(q.goal)))),
-      key(q.id === 'talent' ? tr('Open the tech tree') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
+      key(q.id === 'talent' ? tr('Open the Score') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
   };
 
   /* ---------- venue: rest, build, the smith, the merchant ---------- */
   RU.venue = (P) => {
-    const S = Rd.S, kids = [txt('label', placeName(P)), txt('disp big', tr(P.venue))];
+    const S = Rd.S, kids = [txt('label', placeName(P)), txt('disp big', tr(P.venue))]; S.lastVenue = P.id; Rd.save();
     const bonusText = { xp: (v) => tr('+{p} XP per battle', { p: Math.round(v * 100) + '%' }), tempo: (v) => tr('+{p} Speed', { p: Math.round(v * 100) + '%' }), join: (v) => tr('+{p} join chance', { p: Math.round(v * 100) + '%' }), poise: (v) => tr('+{n} Guard', { n: v }), hp: (v) => tr('+{p} HP', { p: Math.round(v * 100) + '%' }) };
     const bk = Object.keys(P.bonus)[0];
     kids.push(box('rd-hold', UI.icon('ic_note', 0.9), txt('small grow', tr('Pays <b>{n} notes</b> after every battle you win. Gives the band <b>{b}</b>.', { n: P.yield, b: bonusText[bk](P.bonus[bk]) }))));
-    kids.push(key(tr('Rest here'), () => { Rd.rest(P.id); UI.closeModal(); UI.toast(tr('Rested. The Din creep back onto the roads.')); Au.sfx('heal'); refresh(); }, 'soft wide'));
     kids.push(txt('label', tr('Build')));
     const built = S.builds[P.id] || [], full = built.length >= Rd.slots();
     kids.push(txt('small dim', tr('{n} of {m} spots used.', { n: built.length, m: Rd.slots() })));
     for (const bid of R.BUILD_ORDER) {
       const B = R.BUILDS[bid], have = built.includes(bid), c = Rd.buildCost(bid), open = Rd.buildOpen(bid);
-      if (!open && !have) { kids.push(box('rd-brow row locked', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr('Learn {t} in the tech tree first.', { t: tr(Rd.tech(B.tech).n) }))), UI.icon('ic_lock', 0.9))); continue; }
+      if (!open && !have) { kids.push(box('rd-brow row locked', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr('Learn {t} from the Score first.', { t: tr(Rd.tech(B.tech).n) }))), UI.icon('ic_lock', 0.9))); continue; }
       const b = key(have ? tr('Built') : full ? tr('No room') : String(c), () => { if (Rd.build(P.id, bid)) { Au.sfx('buy'); UI.closeModal(); RU.venue(P); refresh(); nextLater(); } }, have ? 'soft sm' : 'gold sm'); b.disabled = have || full || S.notes < c; if (!have && !full) b.prepend(UI.icon('ic_note', 0.7));
       kids.push(box('rd-brow row', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr(B.d))), b));
     }

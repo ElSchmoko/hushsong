@@ -51,7 +51,7 @@
     return { leave: () => clearInterval(typer) };
   };
 
-  /* ---------- the tech tree: three branches, two paths in each, four steps down ---------- */
+  /* ---------- the Score (the tech tree): three branches, two paths in each, four steps down ---------- */
   UI.screens.roadstech = (root, pr) => {
     if (!Rd.S) Rd.load(); const S = Rd.S; let br = pr.br || 'band'; UI.music('camp', R.REGIONS[Rd.hereReg()].bg);
     const can = (b) => R.TECH.some((t) => t.br === b && Rd.canTech(t));
@@ -64,7 +64,7 @@
     };
     const draw = (justLearned) => {
       root.innerHTML = '';
-      const bar = el('div', 'bar'); add(bar, txt('disp', tr('Tech tree')), add(el('span', 'chip rd-pts' + (Rd.points() ? ' on' : '')), UI.icon('ic_star', 0.8), tr('{n} points', { n: Rd.points() }))); root.appendChild(bar);
+      const bar = el('div', 'bar'); add(bar, txt('disp', tr('The Score')), add(el('span', 'chip rd-pts' + (Rd.points() ? ' on' : '')), UI.icon('ic_star', 0.8), tr('{n} points', { n: Rd.points() }))); root.appendChild(bar);
       const seg = el('div', 'seg'); seg.style.gridTemplateColumns = '1fr 1fr 1fr';
       for (const B of R.BRANCHES) { const b = el('button', B.id === br ? 'on' : '', tr(B.n)); b.type = 'button'; if (can(B.id)) b.appendChild(el('i', 'rd-ttdot')); b.addEventListener('click', () => { if (br === B.id) return; br = B.id; UI.cur.params.br = br; Au.sfx('tap'); draw(); }); seg.appendChild(b); }
       root.appendChild(seg);
