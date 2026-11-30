@@ -981,3 +981,9 @@ input.namein:focus { outline: calc(var(--u) * 1.5) solid var(--blue); outline-of
 .rd-ttn.locked { opacity: .55; border-style: dashed !important; }
 .rd-ttn.fresh { animation: rdttf .7s cubic-bezier(.3,1.6,.5,1); } @keyframes rdttf { 0% { transform: scale(.85); } 100% { transform: scale(1); } }
 .rd-brow.locked { opacity: .6; }
+/* ---- Roads map: lighter overlays ---- */
+.rd-bottom .rd-card.bare { background: none !important; border-color: transparent !important; box-shadow: none !important; padding-top: 0; padding-bottom: calc(var(--u) * 1.5); }
+.rd-bottom .rd-card.bare > * { text-shadow: 0 0 calc(var(--u) * 1.6) #fff, 0 0 calc(var(--u) * 0.8) #fff, 0 0 calc(var(--u) * 0.4) #fff; }
+.rd-reg { background: none !important; border-color: transparent !important; box-shadow: none !important; text-shadow: 0 0 calc(var(--u) * 1.6) #fff, 0 0 calc(var(--u) * 0.6) #fff; }
+.rd-reg b { font-size: calc(var(--u) * 8); }
+.rd-top .rd-lv, .rd-top .purse { background: rgba(255,255,255,.72) !important; }
