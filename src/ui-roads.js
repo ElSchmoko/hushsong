@@ -88,7 +88,7 @@
     M.attach(mapBox);
     refresh(); idle();
     // after a battle: the result, then whatever it set going
-    if (pr.res) setTimeout(() => RU.result(pr.res), 60); else if (pr.talents) setTimeout(RU.talents, 60); else setTimeout(nextUp, 300);
+    if (pr.captured) setTimeout(() => capture(pr.captured), 400); else if (pr.res) setTimeout(() => RU.result(pr.res), 60); else if (pr.talents) setTimeout(RU.talents, 60); else setTimeout(nextUp, 300);
     return { leave: () => { M.detach(); M.onFrame = null; } };
   };
   const refresh = () => {
@@ -194,8 +194,10 @@
       if (S.quest < qIndex('wake')) return setCard(placeName(P), tr(P.kind) + ' · ' + tr('silent'), tr('Tilly is waiting by the well.'), [[tr('Talk to Tilly'), () => RU.talk(), 'go']]);
       const left = Rd.guardsLeft(P.id);
       if (left) return setCard(placeName(P), tr(P.kind) + ' · ' + tr('silent'), tr('{n} Din groups guard the way in. Beat them first.', { n: left }));
-      const kd = H.DIN[P.keeper];
-      return setCard(tr('Loud {din}', { din: kd.n }), tr('Keeper of {place} · level {n}', { place: placeName(P), n: P.lv[1] }), tr('Win, and {place} is yours.', { place: placeName(P) }), [[tr('Fight'), () => { if (!bandReady()) return; Rd.fightKeeper(P.id); toBattle(); }, 'coral']]);
+      const kd = H.DIN[P.keeper], rooms = Rd.siegeRooms(P.id), n = rooms.filter((r) => r.t !== 'heal').length, on = S.siege && S.siege.id === P.id;
+      const go = () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadssiege', { id: P.id })); };
+      return setCard(tr('Siege of {place}', { place: placeName(P) }), tr('Loud {din} holds it · levels {a} to {b}', { din: kd.n, a: rooms[0].lv, b: rooms[rooms.length - 1].lv }),
+        on ? tr('Your band is half-way to the keep. Pick up where you left off.') : tr('{n} battles in a row to the keep. Health carries over between them, so bring your best three.', { n }), [[on ? tr('Back to the siege') : tr('Lay siege'), go, 'coral']]);
     }
     if (P.stage) {
       if (Rd.bossDone(P.reg)) return setCard(placeName(P), tr('Boss stage · singing'), tr(P.doneD));

@@ -7,7 +7,7 @@ const H = globalThis.H, R = H.ROADS, Rd = H.Roads, W = H.RW;
 function play(seed, starter) {
   const rnd = H.rng(seed); Rd.wipe(); Rd.load(); const S = Rd.S;
   Rd.chooseStarter(starter);
-  let battles = 0, losses = 0; const log = [];
+  let battles = 0, losses = 0; const log = [], sieges = { lost: 0 };
   const fight = () => {
     const b = Rd.startBattle(rnd); let g = 0;
     while (!b.over && g++ < 4000) { const r = b.next(true); if (r && r.wait != null) b.autoAct(); }
@@ -25,26 +25,28 @@ function play(seed, starter) {
   };
   // fight patrols near unlocked land until the band is strong enough
   const grind = (n) => { for (let i = 0; i < n; i++) { const live = Rd.liveGroups().filter((g) => !g.guard && !g.tut && Rd.allowed(g.home)).sort((a, b) => a.lv - b.lv); if (!live.length) { Rd.rest(S.lastVenue); continue; } Rd.fightGroup(live[Math.min(live.length - 1, Math.floor(rnd() * 3))]); fight(); tidy(); } Rd.rest(S.lastVenue); };
+  // a siege: fights in order, health carried over; a lost one starts again after some grinding
+  const siege = (id) => { for (let tries = 0; tries < 30; tries++) { Rd.siegeStart(id); while (S.siege) { const rm = Rd.siegeRooms(id)[S.siege.room]; if (rm.t === 'heal') { Rd.siegeHeal(); continue; } Rd.fightSiege(); const out = fight(); if (!out.win) break; } if (S.caps[id]) { tidy(); return; } sieges.lost++; tidy(); grind(5); } throw new Error('stuck at siege ' + id); };
   const tryHard = (setup, label) => { for (let tries = 0; tries < 30; tries++) { setup(); const out = fight(); tidy(); if (out.win) return out; grind(4); } throw new Error('stuck at ' + label); };
-  const mark = (what) => log.push(`${what}: battles ${battles}, lost ${losses}, player Lv ${S.plv}, band ${Rd.bandPets().filter(Boolean).map((p) => H.FORMS[p.form].n + ' ' + p.lvl).join(', ')}, pets ${S.pets.length}, notes ${S.notes}, echo ${S.echo}`);
+  const mark = (what) => log.push(`${what}: battles ${battles}, lost ${losses}, sieges lost ${sieges.lost}, player Lv ${S.plv}, band ${Rd.bandPets().filter(Boolean).map((p) => H.FORMS[p.form].n + ' ' + p.lvl).join(', ')}, pets ${S.pets.length}, notes ${S.notes}, echo ${S.echo}`);
   Rd.enter(Rd.BEND); mark('walk');
   tryHard(() => Rd.fightGroup(Rd.group('tut1')), 'tut1'); mark('fight');
   tryHard(() => Rd.fightGroup(Rd.group('tut2')), 'tut2'); mark('friend'); tidy();
   for (const g of Rd.GROUPS.filter((g) => g.place === 'hush' && g.guard)) tryHard(() => Rd.fightGroup(g), g.id);
-  tryHard(() => Rd.fightKeeper('hush'), 'keeper hush'); mark('wake'); tidy();
+  siege('hush'); mark('wake'); tidy();
   if (Rd.quest().id === 'build') { while (S.notes < Rd.buildCost('windmill')) grind(1); Rd.build('hush', 'windmill'); }
   if (Rd.quest().id === 'smith') { while (S.notes < 40) grind(1); Rd.upgrade(S.items[0], rnd); }
   mark('smith (quest ' + Rd.quest().id + ')');
   for (let i = 0; i < R.CHAPEL.rooms.length; i++) { const rm = R.CHAPEL.rooms[i]; if (rm.t === 'chest') Rd.chapelChest(i, rnd); else tryHard(() => Rd.fightRoom(i), 'chapel ' + i); }
   Rd.chapelDone(); mark('chapel'); tidy();
-  for (const id of ['mill', 'frog', 'lantern', 'reed']) { for (const g of Rd.GROUPS.filter((g) => g.place === id && g.guard)) tryHard(() => Rd.fightGroup(g), g.id); tryHard(() => Rd.fightKeeper(id), 'keeper ' + id); mark('capture ' + id); grind(3); }
+  for (const id of ['mill', 'frog', 'lantern', 'reed']) { for (const g of Rd.GROUPS.filter((g) => g.place === id && g.guard)) tryHard(() => Rd.fightGroup(g), g.id); siege(id); mark('capture ' + id); grind(3); }
   tryHard(() => Rd.fightGlade(), 'glade');
   tryHard(() => Rd.fightBoss(), 'boss'); mark('boss (quest ' + (Rd.quest() && Rd.quest().id) + ')');
   // the next two regions: grind on their land, take each place, then the boss
   for (const reg of ['works', 'dunes']) {
     if (!Rd.regOpen(reg)) throw new Error(reg + ' did not open');
     const caps = Rd.capsOf(reg); grind(4);
-    for (const id of caps) { for (const g of Rd.GROUPS.filter((g) => g.place === id && g.guard)) tryHard(() => Rd.fightGroup(g), g.id); tryHard(() => Rd.fightKeeper(id), 'keeper ' + id); S.pos = { q: Rd.poiT(id).q, r: Rd.poiT(id).r }; mark('capture ' + id + ' (quest ' + Rd.quest().id + ')'); grind(3); }
+    for (const id of caps) { for (const g of Rd.GROUPS.filter((g) => g.place === id && g.guard)) tryHard(() => Rd.fightGroup(g), g.id); siege(id); S.pos = { q: Rd.poiT(id).q, r: Rd.poiT(id).r }; mark('capture ' + id + ' (quest ' + Rd.quest().id + ')'); grind(3); }
     const gl = R.PLACES.find((p) => p.reg === reg && p.secret === 'pet'); tryHard(() => Rd.fightGlade(gl.id), gl.id);
     tryHard(() => Rd.fightBoss(R.REGIONS[reg].stage), 'boss ' + reg); mark('boss ' + reg + ' (quest ' + (Rd.quest() && Rd.quest().id) + ')');
   }

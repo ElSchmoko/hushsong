@@ -8,7 +8,7 @@
   /* ---------- the save ---------- */
   Rd.fresh = () => ({ v: 1, started: 0, pets: [], band: [null, null, null], nextId: 1, items: [], nextItem: 1, notes: 0, echo: 0, petEcho: {}, seen: {}, shells: 0, bought: 0,
     plv: 1, pxp: 0, talents: {}, quest: 0, caps: {}, builds: {}, book: {}, meets: {}, groups: {}, gen: 1, hum: {}, found: {}, pos: null, lastVenue: 'hush',
-    chapel: { room: 0, cleared: 0, runs: 0 }, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {}, ens: {}, stats: {}, recs: {} });
+    chapel: { room: 0, cleared: 0, runs: 0 }, siege: null, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {}, ens: {}, stats: {}, recs: {} });
   Rd.load = () => {
     let S = null; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
     if (!S || S.v !== 1) S = Rd.fresh();
@@ -139,12 +139,14 @@
     return { region: f && f.kind === 'chapel' ? 'caves' : R.REGIONS[reg].bg, boss: !!(f && f.boss), level: f ? Math.max(...f.din.map((d) => d.lvl), f.pet ? f.pet.lvl : 1) : 1, sing };
   };
   Rd.startBattle = (rnd) => {
-    const S = Rd.S, f = S.fight, b = Rd.bonus(), pets = Rd.bandPets();
+    const S = Rd.S, f = S.fight, b = Rd.bonus(), sg = f.kind === 'siege' && S.siege, pets = Rd.bandPets().map((p) => (p && sg && Rd.siegeHp(p) <= 0 ? null : p));
     const allies = pets.map((p) => { if (!p) return null; const u = H.buildPetUnit(p, p.lvl, S); u.perks = u.perks.concat([{ mod: { hp: b.hp, poise: b.poise, tempo: b.tempo } }]); if (Rd.has('opener')) u.perks.push({ startGauge: 0.3 }); return u; });
     const enemies = f.din.map((d) => H.buildDinUnit(d.id, d.lvl, d.loud));
     if (f.pet) { const u = H.buildRivalUnit(f.pet.sp, f.pet.lvl, 0.85); u.name = H.T('Wild {pet}', { pet: H.FORMS[f.pet.sp].n }); u.wild = f.pet.sp; enemies.push(u); S.book[f.pet.sp] = Math.max(S.book[f.pet.sp] || 0, 2); }
     const live = pets.filter(Boolean), ens = live.length === 3 ? H.ensembleOf(live.map((p) => H.SPECIES[Rd.species(p)].family)) : null;
     const battle = new H.Battle({ allies, enemies, rng: rnd, ensemble: ens ? ens.id : null });
+    for (const u of battle.units) if (u.side === 0 && u.petId == null && pets[u.slot]) u.petId = pets[u.slot].id;   // which pet is which, for health that carries over
+    if (sg) for (const u of battle.units) if (u.side === 0 && u.petId) u.hp = Math.max(1, Math.round(u.max * Rd.siegeHp(Rd.pet(u.petId))));
     // note who falls in which order: a wild pet is easier to win over once its Din are beaten
     battle.fallOrder = []; const emit = battle.emit.bind(battle);
     battle.emit = (e) => { emit(e); if (e.t !== 'fall') return; battle.fallOrder.push(e.u); const foes = battle.units.filter((u) => u.side === 1);
@@ -155,7 +157,7 @@
   Rd.finishBattle = (win, battle, rnd) => {
     const S = Rd.S, f = S.fight, out = { win, kind: f.kind, room: f.room, notes: 0, pxp: 0, pets: [], item: null, wild: null, capture: null, boss: false };
     rnd = rnd || Math.random; S.fight = null;
-    if (!win) { out.back = S.lastVenue; if (f.kind === 'chapel') S.chapel.room = 0; Rd.save(); return out; }
+    if (!win) { out.back = S.lastVenue; if (f.kind === 'chapel') S.chapel.room = 0; if (f.kind === 'siege') { out.siegeLost = f.id; S.siege = null; } Rd.save(); return out; }
     S.wins++;
     const b = Rd.bonus(), mult = (d) => (d.loud ? 1.5 : 1) * (H.DIN[d.id] && H.DIN[d.id].boss ? 3 : 1);
     let xp = 0; for (const d of f.din) { xp += R.dinXp(d.lvl) * mult(d); out.notes += Math.round(R.dinNotes(d.lvl) * mult(d)); }
@@ -179,12 +181,44 @@
     // what the fight was for
     if (f.kind === 'group') { const st = (S.groups[f.id] = S.groups[f.id] || { gen: S.gen }); st.beaten = 1; const g0 = Rd.group(f.id);
       if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const n = opts[Math.floor(rnd() * opts.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
+    if (f.kind === 'siege') {
+      // health carries on: what each pet has left, plus a tenth back. A pet that fell stays down until a well.
+      const sg = S.siege; out.hpBefore = {}; out.hpAfter = {};
+      for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + R.SIEGE.recover) : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
+      sg.room = f.room + 1; out.siegeRoom = sg.room;
+      if (f.keeper) { S.caps[f.id] = 1; out.capture = f.id; out.siegeWon = f.id; S.lastVenue = f.id; S.siege = null; out.pups += Rd.gainPlayer(R.SIEGE.xp); out.pxp += R.SIEGE.xp; }
+    }
     if (f.kind === 'keeper') { S.caps[f.id] = 1; out.capture = f.id; S.lastVenue = f.id; out.pups += Rd.gainPlayer(50); out.pxp += 50; }
     if (f.kind === 'boss') { const reg = Rd.place(f.id).reg, nx = R.REGIONS[reg].opens; S.bosses[reg] = 1; if (reg === 'marsh') S.boss = 1; if (nx) { S.open[nx] = 1; W.setOpen(S.open); out.opens = nx; } out.boss = true; out.bossReg = reg; S.shells += 1; out.shellOpen = Rd.openShell(rnd); S.echo += 3; out.echo = 3; }
     if (f.kind === 'glade') { S.found[f.id] = 1; }
     if (f.kind === 'chapel') { S.chapel.room = f.room + 1; out.chapelNext = S.chapel.room; }
     Rd.check('battle', out); Rd.save(); return out;
   };
+
+  /* ---------- sieges: taking a place is a run of battles to its keep ---------- */
+  // rooms: fights on the way in, a well that heals, and the keeper at the end. Health carries over between them.
+  Rd.siegeRooms = (id) => {
+    const P = Rd.place(id), [lo, hi] = P.lv, mid = Math.round((lo + hi) / 2), d = P.din, small = id === 'hush';
+    if (small) return [{ t: 'fight', at: 'gate', din: [d[0]], lv: lo }, { t: 'heal', amt: 0.4 }, { t: 'keeper', din: [P.keeper, d[1]], lv: hi }];
+    const up = R.SIEGE.up;
+    return [{ t: 'fight', at: 'gate', din: [d[0], d[1], d[2]], lv: lo + up }, { t: 'fight', at: 'yard', din: [d[1], d[2], d[0]], lv: mid + up }, { t: 'heal', amt: R.SIEGE.heal },
+      { t: 'fight', at: 'tower', din: [d[2], d[0], d[1]], lv: hi + up, loud: 1 }, { t: 'keeper', din: [P.keeper, d[0], d[2]], lv: hi + up + 1 }];
+  };
+  Rd.siegeHp = (p) => { const sg = Rd.S.siege; return sg && p && sg.hp[p.id] != null ? sg.hp[p.id] : 1; };
+  Rd.siegeStart = (id) => { const S = Rd.S; S.siege = { id, room: 0, hp: {} }; for (const p of Rd.bandPets().filter(Boolean)) S.siege.hp[p.id] = 1; Rd.save(); };
+  Rd.siegeAlive = () => Rd.bandPets().some((p) => p && Rd.siegeHp(p) > 0);
+  Rd.siegeHeal = () => {
+    const S = Rd.S, sg = S.siege, rm = Rd.siegeRooms(sg.id)[sg.room], out = {};
+    for (const p of Rd.bandPets().filter(Boolean)) { const was = Rd.siegeHp(p); sg.hp[p.id] = Math.min(1, Math.max(was, 0) + rm.amt); out[p.id] = [was, sg.hp[p.id]]; }
+    sg.room++; Rd.save(); return out;
+  };
+  Rd.fightSiege = () => {
+    const S = Rd.S, sg = S.siege, rm = Rd.siegeRooms(sg.id)[sg.room], have = S.pets.length;
+    let din = rm.din.map((id, k) => ({ id, lvl: rm.lv - (rm.t === 'keeper' && k ? 1 : 0), loud: (rm.t === 'keeper' && k === 0) || (rm.loud && k === 0) ? 1 : 0 }));
+    if (have < 3 && rm.t !== 'keeper') din = din.slice(0, Math.max(1, have));
+    S.fight = { kind: 'siege', id: sg.id, room: sg.room, keeper: rm.t === 'keeper', boss: rm.t === 'keeper', din }; Rd.save();
+  };
+  Rd.siegeLeave = () => { Rd.S.siege = null; Rd.save(); };
 
   /* ---------- the chapel ---------- */
   Rd.chapelStart = () => { Rd.S.chapel.room = 0; Rd.save(); };
