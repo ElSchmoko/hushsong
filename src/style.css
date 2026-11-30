@@ -913,12 +913,12 @@ input.namein:focus { outline: calc(var(--u) * 1.5) solid var(--blue); outline-of
 .rd-siege.rd-lbox::before, .rd-siege.rd-lbox::after { height: 13%; }
 .rd-siege.rd-dark .rd-ccv { filter: brightness(.55) saturate(.8); transition: filter .5s; } .rd-siege .rd-ccv { transition: filter .8s; }
 .rd-sgtitle { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); text-align: center; color: #fff; text-shadow: 0 3px 0 var(--ink), 0 0 18px rgba(0,0,0,.4); animation: rdtitle .8s cubic-bezier(.2,.9,.2,1.2) both; width: 90%; }
-.rd-sgtitle .disp { font-size: calc(var(--u) * 15); line-height: 1; } .rd-sgtitle .small { font-size: calc(var(--u) * 6); margin-top: calc(var(--u) * 2); font-weight: 700; letter-spacing: .04em; }
+.rd-sgtitle .disp { font-size: calc(var(--u) * 15); line-height: 1; -webkit-text-stroke: calc(var(--u) * 2.4) var(--ink); paint-order: stroke fill; } .rd-sgtitle .small { -webkit-text-stroke: calc(var(--u) * 1.2) var(--ink); paint-order: stroke fill; } .rd-sgtitle .small { font-size: calc(var(--u) * 6); margin-top: calc(var(--u) * 2); font-weight: 700; letter-spacing: .04em; }
 .rd-sgtitle.boss .disp { color: #ffd0d8; font-size: calc(var(--u) * 17); }
 .rd-sgtitle.out { opacity: 0; transform: translate(-50%, -60%); transition: opacity .5s, transform .5s; }
 @keyframes rdtitle { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); letter-spacing: .3em; } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 0; } }
 .rd-sgstamp { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) rotate(-8deg); padding: calc(var(--u) * 4) calc(var(--u) * 10); background: #ffc928; border: calc(var(--u) * 1.6) solid var(--ink); border-radius: calc(var(--u) * 6); box-shadow: 0 calc(var(--u) * 2) 0 var(--ink); text-align: center; animation: rdstamp .55s cubic-bezier(.3,1.6,.5,1) both; }
-.rd-sgstamp .disp { font-size: calc(var(--u) * 20); line-height: 1; } .rd-sgstamp .small { font-weight: 800; font-size: calc(var(--u) * 6); }
+.rd-sgstamp .disp { font-size: calc(var(--u) * 13); line-height: 1.05; } .rd-sgstamp .small { font-weight: 800; font-size: calc(var(--u) * 6); }
 @keyframes rdstamp { 0% { transform: translate(-50%, -50%) rotate(-30deg) scale(3); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); opacity: 1; } }
 .rd-card[hidden] { display: none !important; }
 /* ---- opening a shell ---- */
