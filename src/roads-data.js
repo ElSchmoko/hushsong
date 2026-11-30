@@ -149,7 +149,7 @@
     { id: 'friend', n: 'A friend in the noise', goal: 'Win the fight with the wild pet', fence: 5, xp: 40, notes: 20,
       talk: 'That grey little thing with the Din is a pet, stuck under the noise. Win, and it may join you. This one will.' },
     { id: 'wake', n: 'Wake Hushwick', goal: 'Clear the Din around Hushwick, then take it back', fence: 5, xp: 100, notes: 40, echo: 1,
-      talk: 'Hushwick has two Din groups on its doorstep, and a Loud one holds the square. Clear the doorstep, then march in. Your band keeps its bruises from fight to fight in there, so watch their health.' },
+      talk: 'Hushwick has two Din groups on its doorstep, and a Loud one sits in The Tin Cup. Clear the doorstep, then march in and play your way through town. In there your band keeps its bruises from fight to fight, so watch their health.' },
     { id: 'talent', n: 'A little wiser', goal: 'Pick your first talent', xp: 0, notes: 20,
       talk: 'You grew a little on the way. Every level gives you a talent point. Spend it on something you like.' },
     { id: 'build', n: 'Something to build', goal: 'Build a windmill in Hushwick', xp: 40, notes: 0,

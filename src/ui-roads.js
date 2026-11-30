@@ -196,8 +196,8 @@
       if (left) return setCard(placeName(P), tr(P.kind) + ' · ' + tr('silent'), tr('{n} Din groups guard the way in. Beat them first.', { n: left }));
       const kd = H.DIN[P.keeper], rooms = Rd.siegeRooms(P.id), n = rooms.filter((r) => r.t !== 'heal').length, on = S.siege && S.siege.id === P.id;
       const go = () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadssiege', { id: P.id })); };
-      return setCard(tr('Siege of {place}', { place: placeName(P) }), tr('Loud {din} holds it · levels {a} to {b}', { din: kd.n, a: rooms[0].lv, b: rooms[rooms.length - 1].lv }),
-        on ? tr('Your band is half-way to the keep. Pick up where you left off.') : tr('{n} battles in a row to the keep. Health carries over between them, so bring your best three.', { n }), [[on ? tr('Back to the siege') : tr('Lay siege'), go, 'coral']]);
+      return setCard(tr('Wake {place}', { place: placeName(P) }), tr('A Loud {din} sits in {venue} · levels {a} to {b}', { din: kd.n, venue: tr(P.venue), a: rooms[0].lv, b: rooms[rooms.length - 1].lv }),
+        on ? tr('Your band is half-way through town. Pick up where you left off.') : tr('{n} battles through town to {venue}. Health carries over between them, so bring your best three.', { n, venue: tr(P.venue) }), [[on ? tr('Back into town') : tr('March in'), go, 'coral']]);
     }
     if (P.stage) {
       if (Rd.bossDone(P.reg)) return setCard(placeName(P), tr('Boss stage · singing'), tr(P.doneD));
