@@ -3997,13 +3997,13 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
 
   // ---------- regions ----------
   W.REG = {
-    marsh: { n: 'Reed Marsh', at: [-1, 3], spread: 260, bias: -0.035, amp: 0.85, music: [0, 4, 7, 11],
+    marsh: { mist: '#eef3f2', n: 'Reed Marsh', at: [-1, 3], spread: 260, bias: -0.035, amp: 0.85, music: [0, 4, 7, 11],
       pal: { water: '#5ccfe0', shore: '#ead58c', low: '#9ede6a', forest: '#5cc472', hill: '#b6d66a', mount: '#a3a08a', wall: '#7c6c4c', tree: '#3fae62', tree2: '#7fd86a', grass: '#6fc456', rock: '#b8b4a0' } },
-    works: { n: 'Bell Foundry', at: [36, -12], spread: 150, bias: 0.0, amp: 1.0, music: [0, 3, 7, 10], closed: true,
+    works: { mist: '#f7e8dc', n: 'Bell Foundry', at: [36, -12], spread: 150, bias: 0.0, amp: 1.0, music: [0, 3, 7, 10], closed: true,
       pal: { water: '#62bfe0', shore: '#f5dc9c', low: '#ffd06e', forest: '#f0a24e', hill: '#f2b05a', mount: '#b0786a', wall: '#9a5a40', tree: '#e0783e', tree2: '#ffb050', grass: '#e8b24e', rock: '#c49a86' } },
-    ridge: { n: 'Snowy Ridge', at: [-13, -37], spread: 150, bias: 0.11, amp: 1.25, music: [0, 5, 7, 12], closed: true,
+    ridge: { mist: '#e9f0fa', n: 'Snowy Ridge', at: [-13, -37], spread: 150, bias: 0.11, amp: 1.25, music: [0, 5, 7, 12], closed: true,
       pal: { water: '#7ad4f0', shore: '#e4ecdc', low: '#bdeccd', forest: '#7fd0ae', hill: '#a6cfc0', mount: '#9aa6cc', wall: '#6e7898', tree: '#3d9a86', tree2: '#5cbca0', grass: '#8fd4ae', rock: '#b4bcd8' } },
-    dunes: { n: 'Windy Dunes', at: [22, 34], spread: 150, bias: 0.035, amp: 0.55, music: [0, 2, 7, 9], closed: true,
+    dunes: { mist: '#fbf1dc', n: 'Windy Dunes', at: [22, 34], spread: 150, bias: 0.035, amp: 0.55, music: [0, 2, 7, 9], closed: true,
       pal: { water: '#4fd6d0', shore: '#fbe6a8', low: '#f7d488', forest: '#e6c070', hill: '#f2b874', mount: '#e08a5a', wall: '#b0603e', tree: '#4fb36a', tree2: '#8fd07a', grass: '#d8b860', rock: '#d89a6e' } },
   };
   W.REG_ORDER = ['marsh', 'works', 'ridge', 'dunes'];
@@ -6575,7 +6575,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   };
   UI.langKey = (cls) => { const b = UI.key('', () => UI.langPicker(), cls || 'soft sm'); UI.add(b, UI.icon('ic_lang', 0.9), UI.el('span', '', UI.langName())); b.setAttribute('aria-label', tr('Language') + ': ' + UI.langName()); return b; };
   // which build this is: tools/pwa.js writes the app's build number over the placeholder (a plain test build keeps it)
-  const BUILD = '43';
+  const BUILD = '51';
   UI.buildText = () => (/^\d+$/.test(BUILD) ? tr('Build {n}', { n: BUILD }) : tr('Test build'));
   UI.settings = (extra) => {
     const S = UI.S, st = S.settings, apply = () => { Au.vol.music = st.music; Au.vol.sfx = st.sfx; Au.vol.sound = st.sound; Au.applyVol(); UI.save(); };
@@ -8532,7 +8532,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     x.putImageData(im, 0, 0); greyCache.set(ck, c); return c;
   };
 
-  let T, renderer, scene, sprScene, camera, sun, mist, landMat, waterMat, riverMat, tileGroup, edgeMat, edgeScene, edgeCam, depthRT, depthOnly, uT, uMist, P, motes, moteGeo, moteMat, mPos, mSeed, shadowGeo, shadowMat;
+  let T, renderer, scene, sprScene, camera, sun, hemi, uSway, ocean, clouds, mist, mistT, landMat, waterMat, riverMat, tileGroup, edgeMat, edgeScene, edgeCam, depthRT, depthOnly, uT, uMist, P, motes, moteGeo, moteMat, mPos, mSeed, shadowGeo, shadowMat;
   const SEA_Y = 0.1, DEPTH = 2.6, INK = 0x2b2140;
 
   /* ---------- the band on the map ---------- */
@@ -8559,41 +8559,46 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   function build() {
     if (M.ready) return; M.ready = true; T = window.THREE;
     renderer = new T.WebGLRenderer({ antialias: true }); renderer.autoClear = false;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
     M.canvas = renderer.domElement; M.canvas.className = 'rd-canvas';
     scene = new T.Scene(); sprScene = new T.Scene(); mist = new T.Color('#f2eef8');
-    scene.background = mist; scene.fog = new T.Fog(mist, 16, 30);
+    mistT = mist.clone(); scene.background = mist; scene.fog = new T.Fog(mist, 16, 30);
     camera = new T.PerspectiveCamera(36, 1, 0.5, 140);
-    scene.add(new T.HemisphereLight(0xffffff, 0xc4bce0, 0.62));
+    hemi = new T.HemisphereLight(0xffffff, 0xc4bce0, 0.62); scene.add(hemi);
     sun = new T.DirectionalLight(0xfff3e0, 0.52);
     sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
     scene.add(sun); scene.add(sun.target);
-    const grad = new T.DataTexture(new Uint8Array([168, 168, 168, 255, 220, 220, 220, 255, 255, 255, 255, 255]), 3, 1, T.RGBAFormat);
+    const grad = new T.DataTexture(new Uint8Array([164, 164, 170, 255, 198, 198, 202, 255, 230, 230, 230, 255, 255, 255, 255, 255]), 4, 1, T.RGBAFormat);
     grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
-    uT = { value: 0 }; uMist = { value: mist.clone() };
+    uT = { value: 0 }; uMist = { value: mist.clone() }; uSway = { value: 1 };
     const NOISE = 'float hn(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hn(i), hn(i + vec2(1.0, 0.0)), f.x), mix(hn(i + vec2(0.0, 1.0)), hn(i + vec2(1.0, 1.0)), f.x), f.y); }';
     const make = (grid, opt) => {
       const mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: grad });
       mat.onBeforeCompile = (sh) => {
-        sh.uniforms.uT = uT; sh.uniforms.uMist = uMist;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform float uT;' + (opt.sway ? '\nattribute float sway;' : ''))
+        sh.uniforms.uT = uT; sh.uniforms.uMist = uMist; sh.uniforms.uSway = uSway;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSw; uniform float uT, uSway;\nattribute float sway;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-            (opt.sway ? '{ vec4 w0 = modelMatrix * vec4(transformed, 1.0); transformed.x += sin(uT * 1.7 + w0.x * 0.8 + w0.z * 0.5) * 0.028 * sway; transformed.z += cos(uT * 1.3 + w0.z * 0.7) * 0.018 * sway; }' : '') +
+            (opt.sway ? '{ vec4 w0 = modelMatrix * vec4(transformed, 1.0); transformed.x += sin(uT * 1.7 + w0.x * 0.8 + w0.z * 0.5) * 0.028 * sway * uSway; transformed.z += cos(uT * 1.3 + w0.z * 0.7) * 0.018 * sway * uSway; }' : '') +
             (opt.wave ? '{ vec4 w = modelMatrix * vec4(transformed, 1.0); transformed.y += sin(w.x * 1.1 + uT * 1.3) * 0.02 + sin(w.z * 1.4 - uT * 1.1 + w.x * 0.4) * 0.015; }' : ''))
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform float uT; uniform vec3 uMist;\nfloat hexd(vec2 p){ p = abs(p); return max(p.x, dot(p, vec2(0.5, 0.8660254))); }\n' + NOISE)
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vSw = sway;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSw; uniform float uT; uniform vec3 uMist;\nfloat hexd(vec2 p){ p = abs(p); return max(p.x, dot(p, vec2(0.5, 0.8660254))); }\n' + NOISE)
           .replace('#include <color_fragment>', `#include <color_fragment>
             { vec2 r = vec2(1.7320508, 3.0), h = r * 0.5; vec2 a = mod(vWP.xz, r) - h, b = mod(vWP.xz - h, r) - h; vec2 g = dot(a, a) < dot(b, b) ? a : b;
-              float e = 1.0 - smoothstep(0.0, 0.035, abs(hexd(g) - 0.8660254)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.13, 0.25), e * ${grid}); }
+              float dist = length(vWP - cameraPosition), gw = 0.03 + dist * 0.0016;
+              float e = 1.0 - smoothstep(gw * 0.4, gw, abs(hexd(g) - 0.8660254)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.13, 0.25), e * ${grid} * (1.0 - smoothstep(22.0, 55.0, dist))); }
             { float c = vn(vWP.xz * 0.07 + uT * vec2(0.05, 0.02)) * 0.65 + vn(vWP.xz * 0.17 - uT * vec2(0.03, 0.04)) * 0.35; diffuseColor.rgb *= 1.0 - smoothstep(0.52, 0.7, c) * 0.12; }` +
-            (opt.wave ? '\n{ float n = sin(vWP.x * 3.1 + uT * 1.7) * sin(vWP.z * 2.3 - uT * 1.3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(0.82, 0.95, n) * 0.45); }' : ''))
+            (opt.wave ? '\n{ float fd = 1.0 - smoothstep(10.0, 26.0, length(vWP - cameraPosition)); float n = sin(vWP.x * 2.2 + uT * 1.5) * sin(vWP.z * 1.7 - uT * 1.2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(0.8, 0.97, n) * 0.35 * fd); }' : '') +
+            // shore foam: vSw is how close the water is to land (0 deep, 1 at the shore); a line laps in and out
+            (opt.foam ? '\n{ float fd = 1.0 - smoothstep(18.0, 45.0, length(vWP - cameraPosition)); float lap = 0.8 + 0.07 * sin(uT * 1.3 + vWP.x * 0.8 + vWP.z * 0.55); float f = (1.0 - smoothstep(0.0, 0.03, abs(vSw - lap))) * 0.6 * step(0.01, vSw) + smoothstep(0.955, 0.995, vSw) * 0.8; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), f * fd); }' : '') +
+            // rivers: soft bright bands that slide downhill (vSw holds the height of the riverbed)
+            (opt.flow ? '\n{ float fd = 1.0 - smoothstep(14.0, 34.0, length(vWP - cameraPosition)); float s = sin((vSw * 22.0 + uT * 0.55) * 6.2832 + sin(vWP.x * 2.0) * 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(0.55, 0.95, s) * 0.3 * fd); }' : ''))
           .replace('#include <fog_fragment>', `{ float mh = 1.0 - smoothstep(0.05, 0.32, vWP.y), mn = vn(vWP.xz * 0.11 + vec2(uT * 0.05, uT * 0.01)) * 0.7 + vn(vWP.xz * 0.31 - uT * 0.04) * 0.3;
               gl_FragColor.rgb = mix(gl_FragColor.rgb, uMist, mh * 0.32 * smoothstep(0.45, 0.85, mn)); }
             #include <fog_fragment>`);
       };
       return mat;
     };
-    landMat = make(0.1, { sway: true }); waterMat = make(0.05, { wave: true }); riverMat = make(0, { wave: true });
+    landMat = make(0.1, { sway: true }); waterMat = make(0.05, { wave: true, foam: true }); riverMat = make(0, { wave: true, flow: true });
     tileGroup = new T.Group(); scene.add(tileGroup);
     // low-poly pieces, built once
     const M4 = new T.Matrix4(), Qn = new T.Quaternion(), Eu = new T.Euler(), Vs = new T.Vector3(), Vp = new T.Vector3();
@@ -8629,20 +8634,34 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     depthOnly = new T.MeshBasicMaterial({ colorWrite: false });
     edgeMat = new T.ShaderMaterial({
       transparent: true, depthTest: false, depthWrite: false,
-      uniforms: { tDepth: { value: depthRT.depthTexture }, px: { value: new T.Vector2() }, cNear: { value: camera.near }, cFar: { value: camera.far }, ink: { value: new T.Color(INK) }, fogNear: { value: 16 }, fogFar: { value: 30 }, thr: { value: 0.0065 } },
+      uniforms: { tDepth: { value: depthRT.depthTexture }, px: { value: new T.Vector2() }, cNear: { value: camera.near }, cFar: { value: camera.far }, ink: { value: new T.Color(INK) }, fogNear: { value: 16 }, fogFar: { value: 30 }, thr: { value: 0.009 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `#include <packing>
         uniform sampler2D tDepth; uniform vec2 px; uniform float cNear, cFar, fogNear, fogFar, thr; uniform vec3 ink; varying vec2 vUv;
         float iz(vec2 uv){ return -1.0 / perspectiveDepthToViewZ(texture2D(tDepth, uv).x, cNear, cFar); }
         void main(){
-          float c = iz(vUv), l = iz(vUv - vec2(px.x, 0.0)), r = iz(vUv + vec2(px.x, 0.0)), d = iz(vUv - vec2(0.0, px.y)), u = iz(vUv + vec2(0.0, px.y));
-          float lap = max(abs(l + r - 2.0 * c), abs(d + u - 2.0 * c)) / c;
-          gl_FragColor = vec4(ink, smoothstep(thr, thr * 2.0, lap) * (1.0 - smoothstep(fogNear, fogFar, 1.0 / c)) * 0.8);
+          float c = iz(vUv);
+          float l1 = iz(vUv - vec2(px.x, 0.0)), r1 = iz(vUv + vec2(px.x, 0.0)), d1 = iz(vUv - vec2(0.0, px.y)), u1 = iz(vUv + vec2(0.0, px.y));
+          float l2 = iz(vUv - vec2(px.x, 0.0) * 2.0), r2 = iz(vUv + vec2(px.x, 0.0) * 2.0), d2 = iz(vUv - vec2(0.0, px.y) * 2.0), u2 = iz(vUv + vec2(0.0, px.y) * 2.0);
+          float a1 = max(abs(l1 + r1 - 2.0 * c), abs(d1 + u1 - 2.0 * c)) / c, a2 = max(abs(l2 + r2 - 2.0 * c), abs(d2 + u2 - 2.0 * c)) / c;
+          // a speck from a bump shows at one distance only; a real edge shows at both
+          float lap = min(a1, a2);
+          gl_FragColor = vec4(ink, smoothstep(thr, thr * 2.6, lap) * (1.0 - smoothstep(fogNear, fogFar, 1.0 / c)) * 0.78);
         }`,
     });
     edgeScene = new T.Scene(); edgeCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); edgeScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), edgeMat));
+    const RIM = W.RAD * 1.42;
+    ocean = new T.Mesh(new T.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { uMist: uMist, rim: { value: RIM }, deep: { value: new T.Color('#4fb6d6') }, fogNear: { value: 16 }, fogFar: { value: 30 } },
+      vertexShader: 'varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform vec3 uMist, deep; uniform float rim, fogNear, fogFar; varying vec3 vWP; void main(){ float r = length(vWP.xz), a = smoothstep(rim - 5.0, rim + 1.0, r); float f = smoothstep(fogNear, fogFar * 1.3, length(vWP - cameraPosition)); gl_FragColor = vec4(mix(deep, uMist, max(f, 0.25)), a); }',
+    }));
+    ocean.position.y = SEA_Y - 0.06; ocean.renderOrder = -2; ocean.layers.set(1); scene.add(ocean);
+    const cc = A.make(128, 128), cx = cc.getContext('2d'); for (const [x, y, r] of [[64, 74, 40], [38, 80, 26], [92, 80, 28], [56, 56, 26], [80, 58, 22]]) { const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.6, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = g; cx.fillRect(0, 0, 128, 128); }
+    const cloudTex = new T.CanvasTexture(cc); clouds = [];
+    for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283 + Math.random() * 0.2, r = RIM + 2 + Math.random() * 7, s = new T.Sprite(new T.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0.85, fog: true })); s.position.set(Math.cos(a) * r, SEA_Y + 0.4 + Math.random() * 0.8, Math.sin(a) * r); const k = 5 + Math.random() * 5; s.scale.set(k, k * 0.55, 1); s.userData = { a, r, sp: 0.004 + Math.random() * 0.006 }; s.layers.set(1); scene.add(s); clouds.push(s); }
     shadowGeo = new T.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2); shadowMat = new T.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.18, depthWrite: false });
-    camera.layers.enable(1);
+    camera.layers.enable(1); camera.layers.enable(2);
     bindInput(M.canvas);
   }
 
@@ -8657,8 +8676,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     if (y > snow + (W.vnoise(wx * 3, wz * 3) - 0.5) * 0.25 && ny > 0.3) return rgb('#ffffff');
     if (ny < 0.62 || y > 0.95) return rgb(y > 0.55 ? pal.mount : pal.wall);
     if (y < 0.16) return rgb(pal.shore);
-    const base = pal[KEY[Math.min(4, t.kind)]], n = W.vnoise(wx * 0.9 + 7, wz * 0.9 + 3), n2 = W.vnoise(wx * 2.6, wz * 2.6);
-    const c = mixHex(base, pal.grass, t.kind <= 3 ? Math.max(0, n - 0.45) * 1.2 : 0), k = 0.94 + n2 * 0.1;
+    const base = pal[KEY[Math.min(4, t.kind)]], n = W.vnoise(wx * 0.7 + 7, wz * 0.7 + 3), n2 = W.vnoise(wx * 1.3, wz * 1.3);
+    const c = mixHex(base, pal.grass, t.kind <= 3 ? W.sat((n - 0.4) * 1.4) * 0.8 : 0), k = 0.975 + n2 * 0.045;
     return c.map((v) => v * k);
   }
   class Bucket {
@@ -8671,6 +8690,12 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
       const c0 = typeof rgbOf === 'function' ? rgbOf((a[1] + b[1] + c[1]) / 3, ny, mx, mz) : rgbOf, lit = 0.8 + 0.2 * Math.max(0, nx * -0.55 + ny * 0.75 + nz * 0.36);
       for (const p of [a, b, c]) { this.pos.push(p[0], p[1], p[2]); this.nor.push(nx, ny, nz); this.col.push(c0[0] * lit, c0[1] * lit, c0[2] * lit); this.sw.push(0); }
+    }
+    // a, b, c: { p: [x, y, z], n: [x, y, z], c: [r, g, b], s: extra value per vertex }
+    triV(a, b, c) {
+      const ux = b.p[0] - a.p[0], uz = b.p[2] - a.p[2], vx = c.p[0] - a.p[0], vz = c.p[2] - a.p[2];
+      if (uz * vx - ux * vz < 0) [b, c] = [c, b];
+      for (const v of [a, b, c]) { this.pos.push(v.p[0], v.p[1], v.p[2]); this.nor.push(v.n[0], v.n[1], v.n[2]); this.col.push(v.c[0], v.c[1], v.c[2]); this.sw.push(v.s || 0); }
     }
     put(geo, x, y, z, s, ry, c3, sway, sy) {
       const p = geo.attributes.position.array, n = geo.attributes.normal.array, c = Math.cos(ry || 0), sn = Math.sin(ry || 0), h = s * (sy || 1);
@@ -8692,16 +8717,32 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     }
   }
   function buildTile(t) {
-    const water = t.kind === 0, N = water ? 3 : t.kind >= 4 ? 7 : 5, pal = W.REG[t.reg].pal, reg = t.reg;
+    const water = t.kind === 0, N = water ? 4 : t.kind >= 4 ? 7 : 5, pal = W.REG[t.reg].pal, reg = t.reg;
     const land = new Bucket(), det = new Bucket(), wat = new Bucket();
-    const Y = (x, z) => (water ? SEA_Y : Math.max(SEA_Y + 0.02, W.H(t.x + x, t.z + z)));
-    const top = water ? rgb(pal.water) : (y, ny, x, z) => vcol(t, y, ny, t.x + x, t.z + z);
+    // heights are shared by neighbouring points: every sextant sits on one lattice, so a small memo keeps the cost down
+    const memo = new Map(), Hm = (x, z) => { const k = Math.round(x * 1000) * 100003 + Math.round(z * 1000); let v = memo.get(k); if (v == null) { v = W.H(t.x + x, t.z + z); memo.set(k, v); } return v; };
+    const Y = (x, z) => (water ? SEA_Y : Math.max(SEA_Y + 0.02, Hm(x, z)));
     const side = rgb(water ? pal.water : pal.wall), dest = water ? wat : land;
+    const L1 = [CORN[0][0] / N, CORN[0][1] / N], L2 = [CORN[1][0] / N, CORN[1][1] / N], det2 = L1[0] * L2[1] - L1[1] * L2[0];
+    const deep = rgb(pal.water).map((v) => v * 0.97), shallow = mixHex(pal.water, '#e2fff8', 0.5), shoreNb = water ? W.nbs(t).filter((n) => n.kind > 0) : [];
+    const vert = (x, z) => {
+      if (water) {
+        // how close the shore is: distance to the nearest land hex next door (0 far out, 1 right at the edge)
+        let dmin = 9; for (const n of shoreNb) { const dx = t.x + x - n.x, dz = t.z + z - n.z, ax = Math.abs(dx), az = Math.abs(dz); const hd = Math.max(ax, ax * 0.5 + az * 0.8660254); dmin = Math.min(dmin, hd - 0.866); }
+        const k = W.sat(1 - dmin / 1.1), c = deep.map((v, i) => v + (shallow[i] - v) * Math.pow(k, 1.6) * 0.75); return { p: [x, SEA_Y, z], n: [0, 1, 0], c, s: k };
+      }
+      const y = Y(x, z), a = Y(x + L1[0], z + L1[1]), b = Y(x - L1[0], z - L1[1]), c = Y(x + L2[0], z + L2[1]), d = Y(x - L2[0], z - L2[1]), e = Y(x + L2[0] - L1[0], z + L2[1] - L1[1]), f = Y(x - L2[0] + L1[0], z - L2[1] + L1[1]);
+      const g1 = (a - b) / 2, g2 = (c - d) / 2, hx = (g1 * L2[1] - g2 * L1[1]) / det2, hz = (g2 * L1[0] - g1 * L2[0]) / det2, nl = Math.hypot(hx, 1, hz), n = [-hx / nl, 1 / nl, -hz / nl];
+      // baked shade: hollows, the feet of slopes and riverbanks a touch darker
+      const hollow = W.sat(((a + b + c + d + e + f) / 6 - y) * 5.5) * 0.2, bank = W.sat(1 - W.riverD(t.x + x, t.z + z) / 0.55) * 0.1;
+      const lit = 0.88 + 0.12 * Math.max(0, n[0] * -0.55 + n[1] * 0.75 + n[2] * 0.36), k = lit * (1 - hollow - bank);
+      return { p: [x, y, z], n, c: vcol(t, y, n[1], t.x + x, t.z + z).map((v) => v * k) };
+    };
     for (let k = 0; k < 6; k++) {
       const B = CORN[k], C = CORN[(k + 1) % 6], Pt = [];
-      for (let i = 0; i <= N; i++) { Pt.push([]); for (let j = 0; j <= N - i; j++) { const x = (B[0] * i) / N + (C[0] * j) / N, z = (B[1] * i) / N + (C[1] * j) / N; Pt[i].push([x, Y(x, z), z]); } }
-      for (let i = 0; i < N; i++) for (let j = 0; j < N - i; j++) { dest.tri(Pt[i][j], Pt[i + 1][j], Pt[i][j + 1], top); if (i + j < N - 1) dest.tri(Pt[i + 1][j], Pt[i + 1][j + 1], Pt[i][j + 1], top); }
-      for (let s = 0; s < N; s++) { const a = Pt[N - s][s], b = Pt[N - s - 1][s + 1], dep = water ? SEA_Y - 0.12 : -DEPTH; dest.tri(a, b, [b[0], dep, b[2]], side, true); dest.tri(a, [b[0], dep, b[2]], [a[0], dep, a[2]], side, true); }
+      for (let i = 0; i <= N; i++) { Pt.push([]); for (let j = 0; j <= N - i; j++) { const x = (B[0] * i) / N + (C[0] * j) / N, z = (B[1] * i) / N + (C[1] * j) / N; Pt[i].push(vert(x, z)); } }
+      for (let i = 0; i < N; i++) for (let j = 0; j < N - i; j++) { dest.triV(Pt[i][j], Pt[i + 1][j], Pt[i][j + 1]); if (i + j < N - 1) dest.triV(Pt[i + 1][j], Pt[i + 1][j + 1], Pt[i][j + 1]); }
+      for (let s = 0; s < N; s++) { const a = Pt[N - s][s].p, b = Pt[N - s - 1][s + 1].p, dep = water ? SEA_Y - 0.12 : -DEPTH; dest.tri(a, b, [b[0], dep, b[2]], side, true); dest.tri(a, [b[0], dep, b[2]], [a[0], dep, a[2]], side, true); }
     }
     const clear = (x, z, r) => { if (t.poi && Math.hypot(x, z) < 0.6) return false; for (const n of t.road) if (segD(x, z, (n.x - t.x) / 2, (n.z - t.z) / 2) < r) return false; return W.riverD(t.x + x, t.z + z) > r + 0.12; };
     const spots = (n, seed, rad) => { const out = []; for (let i = 0; i < n * 3 && out.length < n; i++) { const a = rnd(t, seed + i) * 6.283, r = Math.sqrt(rnd(t, seed + 50 + i)) * (rad || 0.8), x = Math.cos(a) * r, z = Math.sin(a) * r; if (clear(x, z, 0.2)) out.push([x, z, rnd(t, seed + 90 + i)]); } return out; };
@@ -8734,17 +8775,18 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
         for (const n of t.river) {
           const ex = (n.x - t.x) / 2, ez = (n.z - t.z) / 2, L = Math.hypot(ex, ez), px = -ez / L, pz = ex / L, S = 6, w = 0.2;
           const pt = (k, sd) => { const x = (ex * k) / S + px * w * sd, z = (ez * k) / S + pz * w * sd; return [x, WY(x, z), z]; };
-          for (let k = 0; k < S; k++) { const a = pt(k, -1), b = pt(k, 1), c = pt(k + 1, 1), d = pt(k + 1, -1); wat.tri(a, b, c, wc); wat.tri(a, c, d, wc); }
+          const rv = (q) => ({ p: q, n: [0, 1, 0], c: wc, s: Hm(q[0], q[2]) });
+          for (let k = 0; k < S; k++) { const a = rv(pt(k, -1)), b = rv(pt(k, 1)), c = rv(pt(k + 1, 1)), d = rv(pt(k + 1, -1)); wat.triV(a, b, c); wat.triV(a, c, d); }
         }
         const ring = Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * 6.283, x = Math.cos(a) * 0.2, z = Math.sin(a) * 0.2; return [x, WY(x, z), z]; });
-        for (let i = 0; i < 8; i++) wat.tri([0, WY(0, 0), 0], ring[i], ring[i + 1], wc);
+        for (let i = 0; i < 8; i++) wat.triV({ p: [0, WY(0, 0), 0], n: [0, 1, 0], c: wc, s: Hm(0, 0) }, { p: ring[i], n: [0, 1, 0], c: wc, s: Hm(ring[i][0], ring[i][2]) }, { p: ring[i + 1], n: [0, 1, 0], c: wc, s: Hm(ring[i + 1][0], ring[i + 1][2]) });
         if (t.road.length) { const n = t.road[0], ang = Math.atan2(n.x - t.x, n.z - t.z); land.put(P.plank, 0, Y(0, 0) + 0.2, 0, 1, ang, rgb('#a8724a'), 0); }
       }
     } else if (reg === 'marsh') for (const [x, z, k] of spots(3, 800, 0.8)) det.put(P.lily, x, SEA_Y + 0.03, z, 0.8 + k * 0.6, k * 6, shade('#5cc472', k), 0);
     const grp = new T.Group(); grp.position.set(t.x, 0, t.z); grp.userData.t = t;
     const lm = land.mesh(landMat, t), dm = det.mesh(landMat, t), wm = wat.mesh(t.river.length && !water ? riverMat : waterMat, t);
     if (lm) { lm.castShadow = true; lm.receiveShadow = true; grp.add(lm); }
-    if (dm) { dm.receiveShadow = true; dm.layers.set(1); grp.add(dm); }
+    if (dm) { dm.receiveShadow = true; dm.layers.set(2); grp.add(dm); }
     if (wm) { wm.receiveShadow = true; grp.add(wm); }
     grp.userData.parts = grp.children.slice(); grp.userData.song = -1;
     recolour(grp, t.song || 0);
@@ -8763,7 +8805,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   const fxT = (k, col) => {
     const ck = k + col; if (fxTex.has(ck)) return fxTex.get(ck);
     const c = A.make(64, 64), x = c.getContext('2d'); x.lineWidth = 6; x.strokeStyle = '#2b2140'; x.fillStyle = col;
-    if (k === 'note') { x.beginPath(); x.ellipse(24, 46, 12, 9, -0.4, 0, 6.29); x.fill(); x.stroke(); x.beginPath(); x.moveTo(35, 44); x.lineTo(35, 10); x.lineTo(50, 20); x.stroke(); }
+    if (k === 'smoke') { const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+    else if (k === 'note') { x.beginPath(); x.ellipse(24, 46, 12, 9, -0.4, 0, 6.29); x.fill(); x.stroke(); x.beginPath(); x.moveTo(35, 44); x.lineTo(35, 10); x.lineTo(50, 20); x.stroke(); }
     else { x.beginPath(); x.arc(32, 32, 22, 0, 6.29); x.fill(); x.stroke(); }
     const t = new T.CanvasTexture(c); fxTex.set(ck, t); return t;
   };
@@ -8772,33 +8815,52 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     if (!pool[i]) { const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false, fog: false })); s.center.set(0.5, 0.15); sprScene.add(s); pool[i] = s; }
     const s = pool[i]; s.visible = true; s.userData = {}; s.renderOrder = 0; s.material.depthTest = true; return s;
   };
+  const MOTE = {
+    marsh: { col: '#f2ff9c', size: 0.12, wind: 0.08, rise: 0.05, h0: 0.15, h: 1.3, wob: 0.25, blink: 1 },
+    works: { col: '#ffad48', size: 0.085, wind: 0.1, rise: 0.45, h0: 0.2, h: 3.2, wob: 0.15 },
+    dunes: { col: '#f6e2ac', size: 0.07, wind: 1.3, rise: 0.02, h0: 0.06, h: 0.7, wob: 0.05 },
+    ridge: { col: '#ffffff', size: 0.09, wind: 0.2, rise: -0.35, h0: 0.1, h: 3, wob: 0.2 },
+  };
+  const feet = [];
+  const foot = (i) => { if (!feet[i]) { const m = new T.Mesh(shadowGeo, new T.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0, depthWrite: false })); m.scale.set(0.09, 1, 0.06); m.layers.set(1); scene.add(m); feet[i] = m; } feet[i].visible = true; return feet[i]; };
   const shadow = (i) => { if (!shadows[i]) { const m = new T.Mesh(shadowGeo, shadowMat); m.layers.set(1); scene.add(m); shadows[i] = m; } shadows[i].visible = true; return shadows[i]; };
 
   /* ---------- attach to a screen, and the loop ---------- */
-  let box = null, Wd = 1, Ht = 1, raf = 0, last = 0, first = true;
+  let box = null, Wd = 1, Ht = 1, raf = 0, last = 0, first = true, attachT = 0, qAcc = 0, qN = 0, lowRes = false;
+  M.quality = 3;
   M.attach = (el) => {
     box = el; el.appendChild(M.canvas); first = true;
     for (const t of W.list) { t.b3 = null; if (t.song == null) t.song = M.songOf(t); }
-    tileGroup.clear(); resize(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    tileGroup.clear(); resize(); last = attachT = performance.now(); qAcc = 0; qN = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   };
   M.detach = () => { cancelAnimationFrame(raf); raf = 0; if (M.canvas && M.canvas.parentNode) M.canvas.parentNode.removeChild(M.canvas); box = null; };
   const resize = () => {
-    if (!box) return; const r = box.getBoundingClientRect(); Wd = Math.max(1, r.width); Ht = Math.max(1, r.height); const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!box) return; const r = box.getBoundingClientRect(); Wd = Math.max(1, r.width); Ht = Math.max(1, r.height); const dpr = Math.min(window.devicePixelRatio || 1, lowRes ? 1.25 : 2);
     renderer.setPixelRatio(dpr); renderer.setSize(Wd, Ht, false); camera.aspect = Wd / Ht; camera.updateProjectionMatrix();
     depthRT.setSize(Math.round(Wd * dpr), Math.round(Ht * dpr)); edgeMat.uniforms.px.value.set(1 / (Wd * dpr), 1 / (Ht * dpr));
   };
   window.addEventListener('resize', () => setTimeout(resize, 50));
 
-  const PITCH = 0.94, look = { x: 0, z: 0 };
-  let D = 15;
+  const look = { x: 0, z: 0 }, tmpC = { r: 0, g: 0, b: 0 };
+  let D = 15, shadowK = 1;
+  // zoomed in the camera tips down for a close, dioramic view; zoomed out it looks almost straight down, like a map
+  const pitchOf = (z) => 1.2 - 0.42 * W.sat((z - 0.22) / 1.58);
   const placeCamera = () => {
-    const s2 = Math.max(22, Math.min(Wd, Ht * 0.78) / 11.5) * G.zoom, span = Wd / s2;
+    const s2 = Math.max(22, Math.min(Wd, Ht * 0.78) / 11.5) * G.zoom, span = Wd / s2, PITCH = pitchOf(G.zoom);
     D = Math.max(8, Math.min(90, (span * 0.95) / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect)));
     look.x = G.cam.x; look.z = G.cam.z;
     camera.position.set(G.cam.x, 0.3 + D * Math.sin(PITCH), G.cam.z + D * Math.cos(PITCH)); camera.lookAt(G.cam.x, 0.3, G.cam.z); camera.updateMatrixWorld();
     scene.fog.near = D * 0.95; scene.fog.far = D * 1.6; edgeMat.uniforms.fogNear.value = scene.fog.near; edgeMat.uniforms.fogFar.value = scene.fog.far;
-    sun.position.set(G.cam.x - 11, 11, G.cam.z + 6); sun.target.position.set(G.cam.x, 0, G.cam.z - D * 0.2); sun.target.updateMatrixWorld();
-    const sc = sun.shadow.camera, b = D * 0.9; if (sc.right !== b) { sc.left = -b; sc.right = b; sc.top = b; sc.bottom = -b; sc.near = 1; sc.far = 60; sc.updateProjectionMatrix(); }
+    ocean.material.uniforms.fogNear.value = scene.fog.near; ocean.material.uniforms.fogFar.value = scene.fog.far;
+    // shadows: one small map kept close to where you look, faded out as you zoom away (the hemisphere light makes up the brightness)
+    shadowK = M.quality < 2 ? 0 : 1 - W.sat((D - 46) / 28);
+    sun.intensity = 0.52 * shadowK; hemi.intensity = 0.62 + 0.3 * (1 - shadowK);
+    sun.position.set(G.cam.x - 11, 11, G.cam.z + 6 - D * 0.06); sun.target.position.set(G.cam.x, 0, G.cam.z - D * 0.06); sun.target.updateMatrixWorld();
+    const sc = sun.shadow.camera, b = Math.min(16, Math.max(6, D * 0.42)); if (sc.right !== b) { sc.left = -b; sc.right = b; sc.top = b; sc.bottom = -b; sc.near = 1; sc.far = 60; sc.updateProjectionMatrix(); }
+    // the air takes the colour of the region you look at
+    const w = W.regionW(G.cam.x, G.cam.z); tmpC.r = tmpC.g = tmpC.b = 0;
+    for (const id in w) { const c = rgb(W.REG[id].mist || '#f2eef8'); tmpC.r += c[0] * w[id]; tmpC.g += c[1] * w[id]; tmpC.b += c[2] * w[id]; }
+    mistT.setRGB(tmpC.r / 255, tmpC.g / 255, tmpC.b / 255); mist.lerp(mistT, 0.06); scene.fog.color.copy(mist); uMist.value.copy(mist);
   };
   // land grows out of the mist: a smooth rise, never more than a few new tiles built in one frame
   const RISE = 1.4, SINK = 1.6, ease = (x) => x * x * (3 - 2 * x);
@@ -8811,6 +8873,9 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
 
   function tick(dt) {
     G.now += dt; uT.value += dt;
+    if (G.zoom !== G.zSet) G.zoomT = G.zoom;   // somebody set the zoom directly: go there at once
+    if (G.zoomT != null) G.zoom += (G.zoomT - G.zoom) * (1 - Math.exp(-dt * 11)); G.zSet = G.zoom;
+    if (G.vel && !G.drag) { G.cam.x += G.vel.x * dt; G.cam.z += G.vel.z * dt; const k = Math.exp(-dt * 4.5); G.vel.x *= k; G.vel.z *= k; if (Math.hypot(G.vel.x, G.vel.z) < 0.05 || G.follow) G.vel = null; }
     const b = G.band;
     if (b) {
       let rem = dt * M.speed;
@@ -8818,16 +8883,17 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
         if (!b.to) { if (!b.path.length) break; b.to = b.path.shift(); b.prog = 0; G.dots = b.path.slice(); }
         const len = Math.hypot(b.to.x - b.from.x, b.to.z - b.from.z) || 1, step = Math.min(rem, (1 - b.prog) * len);
         b.prog += step / len; rem -= step;
-        if (b.prog >= 0.999) { b.from = b.to; b.to = null; b.prog = 0; const stop = G.onStep && G.onStep(b.from); if (stop) { b.path = []; G.dots = []; break; } if (!b.path.length) { G.dots = []; const it = b.intent; b.intent = null; if (G.onArrive) G.onArrive(b.from, it); break; } }
+        if (b.prog >= 0.999) { b.from = b.to; b.to = null; b.prog = 0; const stop = G.onStep && G.onStep(b.from); if (stop) { b.path = []; G.dots = []; break; } if (!b.path.length) { G.dots = []; b.arrT = G.now; const it = b.intent; b.intent = null; if (G.onArrive) G.onArrive(b.from, it); break; } }
       }
       const f = b.from, t = b.to || b.from, nx = lerp(f.x, t.x, b.prog), nz = lerp(f.z, t.z, b.prog);
       if (Math.abs(nx - b.x) > 0.001) b.face = nx > b.x ? 1 : -1;
       b.x = nx; b.z = nz;
-      const tr = b.trail[0]; if (Math.hypot(tr.x - b.x, tr.z - b.z) > 0.04) b.trail.unshift({ x: b.x, z: b.z, face: b.face }); if (b.trail.length > 80) b.trail.pop();
+      const tr = b.trail[0]; if (Math.hypot(tr.x - b.x, tr.z - b.z) > 0.04) { b.trail.unshift({ x: b.x, z: b.z, face: b.face }); b.moveT = G.now; } if (b.trail.length > 80) b.trail.pop();
       if (G.follow) { const k = 1 - Math.exp(-dt * 4); G.cam.x += (b.x - G.cam.x) * k; G.cam.z += (b.z - G.cam.z) * k; }
     }
     for (const t of W.list) { const target = M.songOf(t); if (t.song == null) t.song = target; if (t.song < target && G.now >= (t.delay || 0)) t.song = Math.min(target, t.song + dt * 1.6); else if (t.song > target) t.song = target; }
     for (const p of G.fx) { p.life += dt; if (p.life < 0) continue; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.vy -= (p.k === 'puff' ? 1.2 : 0) * dt; }
+    G.dt = dt;
     G.fx = G.fx.filter((p) => p.life < p.max);
   }
   M.at = (dist) => { const b = G.band; let acc = 0; for (let i = 1; i < b.trail.length; i++) { const p = b.trail[i - 1], q = b.trail[i], l = Math.hypot(p.x - q.x, p.z - q.z); if (acc + l >= dist) { const k = (dist - acc) / l; return { x: lerp(p.x, q.x, k), z: lerp(p.z, q.z, k), face: p.face || 1 }; } acc += l; } return b.trail[b.trail.length - 1]; };
@@ -8858,37 +8924,57 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     for (const [, t] of want) { if (builds >= (first ? 400 : G.zoom < 0.6 ? 30 : 6)) break; t.m3 = buildTile(t); builds++; }
     if (want.length > builds) rising = true;
     first = false;
-    // motes
-    const here = M.here(), reg = here ? here.reg : 'marsh';
-    for (let i = 0; i < mPos.length / 3; i++) { const s = mSeed[i], span = R * 0.7; mPos[i * 3] = G.cam.x + (((s[0] * span + now * 0.08 * (0.6 + s[2]) + Math.sin(now * 0.7 + i) * 0.1) % span) + span) % span - span / 2; mPos[i * 3 + 1] = ((((s[1] * 2.6 + now * 0.15 * (0.5 + s[2])) % 2.6) + 2.6) % 2.6) + 0.15; mPos[i * 3 + 2] = G.cam.z + ((((s[2] * span + Math.cos(now * 0.5 + i) * 0.2) % span) + span) % span - span / 2) * 0.8; }
-    moteGeo.attributes.position.needsUpdate = true; moteMat.color.set(reg === 'marsh' ? '#fff6c0' : '#ffffff');
+    // motes: each region has its own — fireflies over the marsh, embers in the foundry, blowing sand in the dunes
+    const reg = W.regionAt(G.cam.x, G.cam.z), MP = MOTE[reg] || MOTE.marsh, wrap = (v, m) => ((v % m) + m) % m;
+    motes.visible = M.quality >= 3 && G.zoom > 0.35;
+    if (motes.visible) {
+      const span = Math.min(R * 0.7, 26);
+      for (let i = 0; i < mPos.length / 3; i++) { const s = mSeed[i]; mPos[i * 3] = G.cam.x + wrap(s[0] * span + now * MP.wind * (0.6 + s[2]) + Math.sin(now * 0.7 + i) * MP.wob, span) - span / 2; mPos[i * 3 + 1] = MP.h0 + wrap(s[1] * MP.h + now * MP.rise * (0.5 + s[2]), MP.h); mPos[i * 3 + 2] = G.cam.z + (wrap(s[2] * span + Math.cos(now * 0.5 + i) * MP.wob * 2, span) - span / 2) * 0.8; }
+      moteGeo.attributes.position.needsUpdate = true; moteMat.color.set(MP.col); moteMat.size = MP.size; moteMat.opacity = MP.blink ? 0.5 + 0.35 * Math.sin(now * 2.3) : 0.8;
+    }
+    for (const c of clouds) { c.visible = M.quality >= 3; const u = c.userData; u.a += u.sp * (G.dt || 0.016); c.position.x = Math.cos(u.a) * u.r; c.position.z = Math.sin(u.a) * u.r; }
+    // footprints behind the band, fading once it stands still
+    let fi = 0;
+    if (G.band && G.band.moveT != null) {
+      const fade = 1 - W.sat((now - G.band.moveT - 1.2) / 2.5);
+      if (fade > 0) for (let i = 0; i < 14; i++) { const q = M.at(0.5 + i * 0.22), t0 = W.at(...W.xzToHex(q.x, q.z)); if (!t0 || t0.kind === 0) continue; const m = foot(fi++), side = i % 2 ? 0.05 : -0.05; m.position.set(q.x, groundY(q.x, q.z + side) + 0.025, q.z + side); m.material.opacity = 0.2 * (1 - i / 14) * fade * popOf(t0); }
+    }
+    for (let i = fi; i < feet.length; i++) feet[i].visible = false;
     // sprites
     let si = 0, sh = 0;
     for (const sp of G.sprites()) {
       const tt = sp.tile || W.at(...W.xzToHex(sp.x, sp.z)), a = popOf(tt) * (sp.alpha == null ? 1 : sp.alpha);
       if (a <= 0.02) continue;
       const y = groundY(sp.x, sp.z) + riseOf(tt), w = sp.size * 1.5 * (sp.scale || 1);
-      const put = (grey, op, nudge) => { const s = sprite(si++); s.material.map = tex(sp.key, grey); s.material.opacity = op; s.position.set(sp.x, y + (sp.hop || 0), sp.z + nudge); s.scale.set(sp.flip ? -w : w, w, 1); s.userData.sp = sp; };
+      const hop = (sp.hop || 0) + (sp.band && G.band && G.band.arrT != null ? Math.max(0, Math.sin(W.sat((now - G.band.arrT) / 0.42) * Math.PI)) * 0.28 : 0);
+      // a place that sings puffs a little smoke, and now and then a note
+      if (sp.pick && sp.pick.place && sp.pick.place.cap && sp.song > 0.99 && M.quality >= 2) { if (Math.random() < (G.dt || 0) * 0.8) G.fx.push({ k: 'smoke', x: sp.x + w * 0.16, z: sp.z - 0.05, y: w * 0.62, vx: 0.12, vz: 0, vy: 0.32, life: 0, max: 2.6, col: '#ffffff' }); if (Math.random() < (G.dt || 0) * 0.08) M.notes(sp.x, sp.z, 1); }
+      const put = (grey, op, nudge) => { const s = sprite(si++); s.material.map = tex(sp.key, grey); s.material.opacity = op; s.position.set(sp.x, y + hop, sp.z + nudge); s.scale.set(sp.flip ? -w : w, w, 1); s.userData.sp = sp; };
       if (sp.band) { put(false, a * 0.35, 0); pool[si - 1].material.depthTest = false; pool[si - 1].renderOrder = -1; }
       if (sp.song != null) { put(true, a, 0); if (sp.song > 0.01) put(false, a * sp.song, 0.01); } else put(!!sp.grey, a, 0);
       if (!sp.noShadow) { const m = shadow(sh++); m.position.set(sp.x, y + 0.02, sp.z); m.scale.set(w * 0.62, 1, w * 0.3); }
     }
     for (const t of G.dots) { if (popOf(t) < 1) continue; const s = sprite(si++); s.material.map = fxT('dot', '#ffffff'); s.material.opacity = 1; const r = 0.2 + Math.sin(now * 6 - t.x) * 0.03; s.position.set(t.x, groundY(t.x, t.z) + 0.12, t.z); s.scale.set(r, r, 1); }
-    for (const p of G.fx) { if (p.life < 0) continue; const k = p.life / p.max, s = sprite(si++); s.material.map = fxT(p.k, p.col); s.material.opacity = 1 - k * k; s.position.set(p.x, groundY(p.x, p.z) + p.y, p.z); const r = p.k === 'puff' ? 0.25 + k * 0.35 : 0.4; s.scale.set(r, r, 1); }
+    for (const p of G.fx) { if (p.life < 0) continue; const k = p.life / p.max, s = sprite(si++); s.material.map = fxT(p.k, p.col); s.material.opacity = p.k === 'smoke' ? 0.55 * Math.sin(Math.PI * Math.min(1, k * 1.4)) : 1 - k * k; s.position.set(p.x, groundY(p.x, p.z) + p.y, p.z); const r = p.k === 'puff' ? 0.25 + k * 0.35 : p.k === 'smoke' ? 0.22 + k * 0.6 : 0.4; s.scale.set(r, r, 1); }
     for (let i = 0; i < pool.length; i++) { if (i >= si) pool[i].visible = false; else pool[i].center.set(0.5, pool[i].userData.sp ? 0.15 : 0.5); }
     for (let i = sh; i < shadows.length; i++) shadows[i].visible = false;
     // shadows are redrawn only when the view or the land has moved
-    if (rising || lastCam.distanceToSquared(camera.position) > 0.01) { renderer.shadowMap.needsUpdate = true; lastCam.copy(camera.position); }
-    renderer.setRenderTarget(depthRT); renderer.setClearColor(mist, 1); renderer.clear();
-    camera.layers.set(0); scene.overrideMaterial = depthOnly; renderer.render(scene, camera); scene.overrideMaterial = null; camera.layers.enableAll();
+    if (shadowK > 0.01 && (rising || lastCam.distanceToSquared(camera.position) > 0.01)) { renderer.shadowMap.needsUpdate = true; lastCam.copy(camera.position); }
+    const edges = M.quality >= 1, far = G.zoom < 0.42 || M.quality < 1;
+    uSway.value = far ? 0 : 1;
+    renderer.setClearColor(mist, 1);
+    if (edges) { renderer.setRenderTarget(depthRT); renderer.clear(); camera.layers.set(0); scene.overrideMaterial = depthOnly; renderer.render(scene, camera); scene.overrideMaterial = null; }
+    camera.layers.enableAll(); if (far) camera.layers.disable(2);
     renderer.setRenderTarget(null); renderer.clear();
-    renderer.render(scene, camera); renderer.render(edgeScene, edgeCam); renderer.render(sprScene, camera);
+    renderer.render(scene, camera); if (edges) renderer.render(edgeScene, edgeCam); renderer.render(sprScene, camera);
   }
   function loop(ms) {
     if (!box) return; const dt = Math.min(0.05, (ms - last) / 1000); last = ms;
     if (!box.isConnected) { M.detach(); return; }
     const r = box.getBoundingClientRect(); if (Math.abs(r.width - Wd) > 1 || Math.abs(r.height - Ht) > 1) resize();
     tick(dt); render(); if (M.onFrame) M.onFrame(dt);
+    // if a phone struggles, drop the extras one by one: motes and clouds, then shadows, then the ink lines and some resolution
+    if (!M.lockQuality && performance.now() - attachT > 4000) { qAcc += dt; qN++; if (qAcc > 2.5) { if (qAcc / qN > 1 / 36 && M.quality > 0) { M.quality--; if (M.quality === 0) { lowRes = true; resize(); } } qAcc = 0; qN = 0; } }
     raf = requestAnimationFrame(loop);
   }
 
@@ -8910,17 +8996,17 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   M.project = (t, hgt) => { if (!v3) return null; const p = popOf(t); if (p <= 0) return null; v3.set(t.x, groundY(t.x, t.z) + riseOf(t) + (hgt || 0), t.z).project(camera); if (v3.z > 1) return null; return { x: (v3.x * 0.5 + 0.5) * Wd, y: (-v3.y * 0.5 + 0.5) * Ht, a: Math.min(1, p * 2) }; };
   function bindInput(el) {
     const pts = new Map(); let down = null, pinch = 0;
-    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); const p = local(e); pts.set(e.pointerId, p); if (pts.size === 1) down = { x: p[0], y: p[1], t: performance.now(), moved: false, last: p }; else { if (down) down.moved = true; pinch = 0; } });
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); const p = local(e); pts.set(e.pointerId, p); if (pts.size === 1) { down = { x: p[0], y: p[1], t: performance.now(), moved: false, last: p }; G.vel = null; G.drag = true; } else { if (down) down.moved = true; pinch = 0; } });
     el.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return; const p = local(e); pts.set(e.pointerId, p);
-      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) G.zoom = Math.max(0.22, Math.min(1.8, G.zoom * (d / pinch))); pinch = d; return; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) G.zoomT = Math.max(0.22, Math.min(1.8, (G.zoomT || G.zoom) * (d / pinch))); pinch = d; return; }
       if (!down) return;
       if (!down.moved && Math.hypot(p[0] - down.x, p[1] - down.y) > 8) { down.moved = true; G.follow = false; }
-      if (down.moved) { const g0 = M.ground(down.last[0], down.last[1]), g1 = M.ground(p[0], p[1]); if (g0 && g1) { G.cam.x += g0[0] - g1[0]; G.cam.z += g0[1] - g1[1]; } down.last = p; }
+      if (down.moved) { const g0 = M.ground(down.last[0], down.last[1]), g1 = M.ground(p[0], p[1]), tn = performance.now(); if (g0 && g1) { const dx = g0[0] - g1[0], dz = g0[1] - g1[1], dts = Math.max(0.008, (tn - (down.lt || tn - 16)) / 1000); G.cam.x += dx; G.cam.z += dz; down.v = { x: dx / dts, z: dz / dts }; } down.lt = tn; down.last = p; }
     });
-    const up = (e) => { pts.delete(e.pointerId); if (down && !down.moved && pts.size === 0 && performance.now() - down.t < 500 && G.onTap) { const p = local(e), hit = M.pick(p[0], p[1]); G.onTap(hit.t, hit.s); } if (pts.size === 0) down = null; pinch = 0; };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); down = null; pinch = 0; });
-    el.addEventListener('wheel', (e) => { e.preventDefault(); G.zoom = Math.max(0.22, Math.min(1.8, G.zoom * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size === 0) { G.drag = false; if (down && down.moved && down.v && performance.now() - (down.lt || 0) < 90) G.vel = { x: down.v.x * 0.9, z: down.v.z * 0.9 }; } if (down && !down.moved && pts.size === 0 && performance.now() - down.t < 500 && G.onTap) { const p = local(e), hit = M.pick(p[0], p[1]); G.onTap(hit.t, hit.s); } if (pts.size === 0) down = null; pinch = 0; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); down = null; pinch = 0; G.drag = false; });
+    el.addEventListener('wheel', (e) => { e.preventDefault(); G.zoomT = Math.max(0.22, Math.min(1.8, (G.zoomT || G.zoom) * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
   }
 })(typeof window !== 'undefined' ? (window.H = window.H || {}) : (globalThis.H = globalThis.H || {}));
 
