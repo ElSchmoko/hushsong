@@ -31,13 +31,13 @@
 
   // ---------- regions ----------
   W.REG = {
-    marsh: { n: 'Reed Marsh', at: [-1, 3], spread: 260, bias: -0.035, amp: 0.85, music: [0, 4, 7, 11],
+    marsh: { mist: '#eef3f2', n: 'Reed Marsh', at: [-1, 3], spread: 260, bias: -0.035, amp: 0.85, music: [0, 4, 7, 11],
       pal: { water: '#5ccfe0', shore: '#ead58c', low: '#9ede6a', forest: '#5cc472', hill: '#b6d66a', mount: '#a3a08a', wall: '#7c6c4c', tree: '#3fae62', tree2: '#7fd86a', grass: '#6fc456', rock: '#b8b4a0' } },
-    works: { n: 'Bell Foundry', at: [36, -12], spread: 150, bias: 0.0, amp: 1.0, music: [0, 3, 7, 10], closed: true,
+    works: { mist: '#f7e8dc', n: 'Bell Foundry', at: [36, -12], spread: 150, bias: 0.0, amp: 1.0, music: [0, 3, 7, 10], closed: true,
       pal: { water: '#62bfe0', shore: '#f5dc9c', low: '#ffd06e', forest: '#f0a24e', hill: '#f2b05a', mount: '#b0786a', wall: '#9a5a40', tree: '#e0783e', tree2: '#ffb050', grass: '#e8b24e', rock: '#c49a86' } },
-    ridge: { n: 'Snowy Ridge', at: [-13, -37], spread: 150, bias: 0.11, amp: 1.25, music: [0, 5, 7, 12], closed: true,
+    ridge: { mist: '#e9f0fa', n: 'Snowy Ridge', at: [-13, -37], spread: 150, bias: 0.11, amp: 1.25, music: [0, 5, 7, 12], closed: true,
       pal: { water: '#7ad4f0', shore: '#e4ecdc', low: '#bdeccd', forest: '#7fd0ae', hill: '#a6cfc0', mount: '#9aa6cc', wall: '#6e7898', tree: '#3d9a86', tree2: '#5cbca0', grass: '#8fd4ae', rock: '#b4bcd8' } },
-    dunes: { n: 'Windy Dunes', at: [22, 34], spread: 150, bias: 0.035, amp: 0.55, music: [0, 2, 7, 9], closed: true,
+    dunes: { mist: '#fbf1dc', n: 'Windy Dunes', at: [22, 34], spread: 150, bias: 0.035, amp: 0.55, music: [0, 2, 7, 9], closed: true,
       pal: { water: '#4fd6d0', shore: '#fbe6a8', low: '#f7d488', forest: '#e6c070', hill: '#f2b874', mount: '#e08a5a', wall: '#b0603e', tree: '#4fb36a', tree2: '#8fd07a', grass: '#d8b860', rock: '#d89a6e' } },
   };
   W.REG_ORDER = ['marsh', 'works', 'ridge', 'dunes'];

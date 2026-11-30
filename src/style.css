@@ -897,3 +897,27 @@ input.namein:focus { outline: calc(var(--u) * 1.5) solid var(--blue); outline-of
 .rd-title { font-family: var(--f-display); font-weight: 800; font-size: calc(var(--u) * 21); line-height: 0.95; color: #fff; -webkit-text-stroke: calc(var(--u) * 3) var(--ink); paint-order: stroke fill; }
 .rd-blurb { font-size: calc(var(--u) * 6.8); line-height: 1.4; max-width: calc(var(--u) * 160); }
 @media (prefers-reduced-motion: reduce) { .rd-actor, .rd-bg.ripple, .rd-flash { animation: none !important; } }
+/* ---- Roads: sieges ---- */
+.rd-siege { background: #2b2140; } .rd-siege .rd-card { bottom: calc(var(--u) * 4); }
+.rd-siege .rd-top, .rd-sghp, .rd-rooms { transition: opacity .4s; }
+.rd-sghp { position: absolute; top: calc(var(--u) * 30); left: calc(var(--u) * 3); right: calc(var(--u) * 3); display: flex; gap: calc(var(--u) * 2); z-index: 2; }
+.rd-sgp { position: relative; flex: 1; display: flex; align-items: center; gap: calc(var(--u) * 1); background: rgba(255,255,255,.86); border: calc(var(--u) * 0.8) solid var(--ink); border-radius: calc(var(--u) * 4); padding: calc(var(--u) * 0.8) calc(var(--u) * 1.6); }
+.rd-sgp.down { opacity: .55; } .rd-sgp .small { font-weight: 700; font-size: calc(var(--u) * 4.2); }
+.rd-sgbar { height: calc(var(--u) * 3.2); border-radius: 999px; background: #d9d2ea; overflow: hidden; } .rd-sgbar i { display: block; height: 100%; background: var(--go, #2ecb6e); transition: background .3s; } .rd-sgbar i.mid { background: #ffc928; } .rd-sgbar i.low { background: #ff6a6a; }
+.rd-sgpop { position: absolute; right: calc(var(--u) * 2); top: calc(var(--u) * -4); font-family: var(--f-display); font-weight: 800; color: #1f9d55; font-size: calc(var(--u) * 5); animation: rdpop 1.4s ease-out forwards; pointer-events: none; }
+@keyframes rdpop { 0% { transform: translateY(6px) scale(.6); opacity: 0; } 20% { transform: translateY(0) scale(1.15); opacity: 1; } 100% { transform: translateY(-18px) scale(1); opacity: 0; } }
+.rd-rooms i.heal { background: #bff3ef; } .rd-rooms i.keep { width: calc(var(--u) * 9); border-radius: calc(var(--u) * 2); }
+.rd-sgfx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.rd-siege::before, .rd-siege::after { content: ''; position: absolute; left: 0; right: 0; height: 0; background: #120d1e; z-index: 2; transition: height .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.rd-siege::before { top: 0; } .rd-siege::after { bottom: 0; }
+.rd-siege.rd-lbox::before, .rd-siege.rd-lbox::after { height: 13%; }
+.rd-siege.rd-dark .rd-ccv { filter: brightness(.55) saturate(.8); transition: filter .5s; } .rd-siege .rd-ccv { transition: filter .8s; }
+.rd-sgtitle { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); text-align: center; color: #fff; text-shadow: 0 3px 0 var(--ink), 0 0 18px rgba(0,0,0,.4); animation: rdtitle .8s cubic-bezier(.2,.9,.2,1.2) both; width: 90%; }
+.rd-sgtitle .disp { font-size: calc(var(--u) * 15); line-height: 1; } .rd-sgtitle .small { font-size: calc(var(--u) * 6); margin-top: calc(var(--u) * 2); font-weight: 700; letter-spacing: .04em; }
+.rd-sgtitle.boss .disp { color: #ffd0d8; font-size: calc(var(--u) * 17); }
+.rd-sgtitle.out { opacity: 0; transform: translate(-50%, -60%); transition: opacity .5s, transform .5s; }
+@keyframes rdtitle { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); letter-spacing: .3em; } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 0; } }
+.rd-sgstamp { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) rotate(-8deg); padding: calc(var(--u) * 4) calc(var(--u) * 10); background: #ffc928; border: calc(var(--u) * 1.6) solid var(--ink); border-radius: calc(var(--u) * 6); box-shadow: 0 calc(var(--u) * 2) 0 var(--ink); text-align: center; animation: rdstamp .55s cubic-bezier(.3,1.6,.5,1) both; }
+.rd-sgstamp .disp { font-size: calc(var(--u) * 20); line-height: 1; } .rd-sgstamp .small { font-weight: 800; font-size: calc(var(--u) * 6); }
+@keyframes rdstamp { 0% { transform: translate(-50%, -50%) rotate(-30deg) scale(3); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); opacity: 1; } }
+.rd-card[hidden] { display: none !important; }

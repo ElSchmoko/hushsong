@@ -85,7 +85,7 @@
   R.JOIN = { base: 0.15, dinFirst: 0.15, same: 0.2, perMeet: 0.05, meetMax: 0.25 };
 
   /* ---------- growing ---------- */
-  R.petNeed = (lv) => 50 + 30 * lv;
+  R.petNeed = (lv) => 50 + 30 * lv + 3 * lv * lv;   // steeper later on, so the band does not outgrow the later regions
   R.playerNeed = (lv) => 120 + 100 * lv;
   R.MAX_PET = 30; R.MAX_PLAYER = 20;
   R.EVO_LV = [0, 10, 25];   // pet level a pet needs before each evolution (and the echoes it costs, as in Hushsong)
@@ -95,6 +95,8 @@
   /* ---------- gear: upgraded at the smith in Hushwick ---------- */
   R.UPGRADE = { c: { to: 'r', notes: 40 }, r: { to: 'e', notes: 160 }, e: { to: 'l', notes: 600, echo: 3 } };
   R.DROP = 0.08;
+  // sieges: what a pet gets back after each battle, what a well heals, and the XP for taking the keep
+  R.SIEGE = { recover: 0.1, heal: 0.35, xp: 80, up: 2 };
   R.SHELL_PRICE = 900; R.SHELL_STEP = 0.5;
 
   /* ---------- buildings: one tap each, three per captured place ---------- */
@@ -146,8 +148,8 @@
       talk: 'See that Racket? Din eat songs. Go and give it one it cannot swallow.' },
     { id: 'friend', n: 'A friend in the noise', goal: 'Win the fight with the wild pet', fence: 5, xp: 40, notes: 20,
       talk: 'That grey little thing with the Din is a pet, stuck under the noise. Win, and it may join you. This one will.' },
-    { id: 'wake', n: 'Wake Hushwick', goal: 'Clear the Din around Hushwick, then beat its keeper', fence: 5, xp: 100, notes: 40, echo: 1,
-      talk: 'Hushwick has two Din groups on its doorstep and a Loud one sitting on the well. Clear the doorstep first.' },
+    { id: 'wake', n: 'Wake Hushwick', goal: 'Clear the Din around Hushwick, then take it back', fence: 5, xp: 100, notes: 40, echo: 1,
+      talk: 'Hushwick has two Din groups on its doorstep, and a Loud one holds the square. Clear the doorstep, then march in. Your band keeps its bruises from fight to fight in there, so watch their health.' },
     { id: 'talent', n: 'A little wiser', goal: 'Pick your first talent', xp: 0, notes: 20,
       talk: 'You grew a little on the way. Every level gives you a talent point. Spend it on something you like.' },
     { id: 'build', n: 'Something to build', goal: 'Build a windmill in Hushwick', xp: 40, notes: 0,
