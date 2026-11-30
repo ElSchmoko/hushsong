@@ -996,6 +996,21 @@ input.namein:focus { outline: calc(var(--u) * 1.5) solid var(--blue); outline-of
 .shx-sub { font-weight: 700; color: #e6def8; }
 .shx-skip { position: absolute; bottom: calc(var(--u) * 8); color: rgba(255,255,255,.45); font-size: calc(var(--u) * 5); transition: opacity .3s; } .shx.open .shx-skip { opacity: 0; }
 .callout.wild { color: #ffe27a; font-size: calc(var(--u) * 14); top: 8%; transform: scale(.8); transition: opacity .15s, transform .35s cubic-bezier(.3,1.6,.5,1); } .callout.wild.on { transform: scale(1); } .callout.wild.ok { color: #8ff0b4; } .callout.wild.no { color: #d6c8f0; }
+/* ---- Roads: the tech tree ---- */
+.rd-pts { margin-left: auto; } .rd-pts.on { background: #ffc928; }
+.rd-ttdot { display: inline-block; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); border-radius: 50%; background: var(--coral, #ff6a6a); margin-left: calc(var(--u) * 1.2); vertical-align: middle; }
+.rd-tt { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 7) calc(var(--u) * 3); margin-top: calc(var(--u) * 4); }
+.rd-ttn { position: relative; display: flex !important; flex-direction: column; align-items: stretch; gap: calc(var(--u) * 1.5); text-align: left; padding: calc(var(--u) * 3) !important; border: calc(var(--u) * 1) solid var(--ink) !important; border-radius: calc(var(--u) * 5); background: #fff !important; min-height: calc(var(--u) * 40); }
+.rd-ttn b { font-family: var(--f-display); font-size: calc(var(--u) * 5.4); line-height: 1.1; display: block; } .rd-ttn .small { font-size: calc(var(--u) * 4.2); line-height: 1.3; color: var(--dim); }
+.rd-ttic { width: calc(var(--u) * 11); height: calc(var(--u) * 11); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: calc(var(--u) * 0.8) solid var(--ink); background: #eee8f6; }
+.rd-ttc { position: absolute; top: calc(var(--u) * 2.4); right: calc(var(--u) * 2.4); min-width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; font-size: calc(var(--u) * 4.2); display: flex; align-items: center; justify-content: center; }
+.rd-ttn.down::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--u) * -8); width: calc(var(--u) * 1.2); height: calc(var(--u) * 7); margin-left: calc(var(--u) * -0.6); background: #c8c0dc; border-radius: 999px; }
+.rd-ttn.has { background: #fff3c4 !important; } .rd-ttn.has .rd-ttic { background: #ffc928; } .rd-ttn.has.down::after { background: #ffc928; }
+.rd-ttn.can { box-shadow: 0 0 0 calc(var(--u) * 1.2) #ffc928; animation: rdttp 1.6s ease-in-out infinite; } .rd-ttn.can .rd-ttic { background: #ffe58f; }
+@keyframes rdttp { 50% { box-shadow: 0 0 0 calc(var(--u) * 2.4) rgba(255,201,40,.45); } }
+.rd-ttn.locked { opacity: .55; border-style: dashed !important; }
+.rd-ttn.fresh { animation: rdttf .7s cubic-bezier(.3,1.6,.5,1); } @keyframes rdttf { 0% { transform: scale(.85); } 100% { transform: scale(1); } }
+.rd-brow.locked { opacity: .6; }
 
 </style>
 <div id="app"><div id="game"><div id="screen"></div><div id="modal" hidden></div><div id="toast" hidden></div></div></div>
@@ -3881,28 +3896,45 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   R.SIEGE = { recover: 0.1, heal: 0.35, xp: 80, up: 2 };
   R.SHELL_PRICE = 900; R.SHELL_STEP = 0.5;
 
-  /* ---------- buildings: one tap each, three per captured place ---------- */
+  /* ---------- buildings: three per captured place (four with the tech for it) ---------- */
+  // tech: the node in the tech tree that unlocks it (none: always there)
   R.BUILDS = {
     windmill: { n: 'Windmill', d: '+3 notes for every battle you win.', cost: 60, art: 'rd_windmill', notes: 3 },
-    bandstand: { n: 'Bandstand', d: '+3% XP for every pet, every battle.', cost: 100, art: 'rd_bandstand', xp: 0.03 },
-    herbs: { n: 'Herb Garden', d: '+3% HP for the band.', cost: 150, art: 'rd_herbs', hp: 0.03 },
+    bandstand: { n: 'Bandstand', d: '+3% XP for every pet, every battle.', cost: 100, art: 'rd_bandstand', xp: 0.03, tech: 'b_stand' },
+    herbs: { n: 'Herb Garden', d: '+3% HP for the band.', cost: 150, art: 'rd_herbs', hp: 0.03, tech: 'b_herbs' },
+    school: { n: 'Music School', d: '+2% join chance for wild pets.', cost: 220, art: 'rd_lantern', join: 0.02, tech: 'b_school' },
+    inn: { n: 'Inn', d: 'Waking a town: pets get back 2% more after every battle.', cost: 260, art: 'rd_hush', recover: 0.02, tech: 'b_inn' },
   };
-  R.BUILD_ORDER = ['windmill', 'bandstand', 'herbs'];
+  R.BUILD_ORDER = ['windmill', 'bandstand', 'herbs', 'school', 'inn'];
 
-  /* ---------- talents: three trees, one point per player level ---------- */
-  R.TREES = [
-    { id: 'lead', n: 'Bandleader', d: 'Battles and pets', talents: [
-      { id: 'warmup', n: 'Warm-Up', d: 'Pets outside the band get half the XP of every battle.' },
-      { id: 'kind', n: 'Kind Words', d: '+5% join chance for wild pets.' },
-      { id: 'opener', n: 'Opening Act', d: 'Your band\'s first turns come sooner.', need: 2 } ] },
-    { id: 'way', n: 'Wayfarer', d: 'The map', talents: [
-      { id: 'feet', n: 'Light Feet', d: 'The band walks 30% faster.' },
-      { id: 'ears', n: 'Keen Ears', d: 'Secrets show up from twice as far away.' },
-      { id: 'nose', n: 'Treasure Nose', d: 'Chests in dungeons hold twice the notes.', need: 2 } ] },
-    { id: 'patron', n: 'Patron', d: 'Holdings', talents: [
-      { id: 'neighbour', n: 'Good Neighbour', d: 'Holdings pay 50% more notes.' },
-      { id: 'hands', n: 'Spare Hands', d: 'Buildings cost 25% less.' },
-      { id: 'crier', n: 'Town Crier', d: '+1 Guard and +2% HP for the band for every place you hold.', need: 2 } ] },
+  /* ---------- the tech tree: one point per player level, spent on passives, the map and buildings ---------- */
+  // br: which branch (column). tier: its row. req: what it needs first. cost: points.
+  R.BRANCHES = [{ id: 'band', n: 'The Band', d: 'Battles and pets', icon: 'ic_team' }, { id: 'road', n: 'The Road', d: 'The map', icon: 'ic_home' }, { id: 'town', n: 'The Towns', d: 'Holdings and buildings', icon: 'ic_note' }];
+  R.TECH = [
+    { id: 'warmup', br: 'band', tier: 0, cost: 1, n: 'Warm-Up', d: 'Pets outside the band get half the XP of every battle.' },
+    { id: 'kind', br: 'band', tier: 0, cost: 1, n: 'Kind Words', d: '+5% join chance for wild pets.' },
+    { id: 'opener', br: 'band', tier: 1, cost: 1, req: ['warmup'], n: 'Opening Act', d: 'Your band\'s first turns come sooner.' },
+    { id: 'tough', br: 'band', tier: 1, cost: 1, req: ['kind'], n: 'Thick Skin', d: '+5% HP for the band.' },
+    { id: 'encore', br: 'band', tier: 2, cost: 2, req: ['opener'], n: 'Second Wind', d: 'Waking a town: pets get back 20% after every battle instead of 10%.' },
+    { id: 'lure', br: 'band', tier: 2, cost: 2, req: ['tough'], n: 'Sweet Melody', d: 'Wild pets turn up with patrols more often.' },
+    { id: 'rally', br: 'band', tier: 3, cost: 2, req: ['encore'], n: 'Back on Your Feet', d: 'Waking a town: a resting pet gets back up after every battle.' },
+    { id: 'charm', br: 'band', tier: 3, cost: 2, req: ['lure'], n: 'Old Friends', d: '+10% join chance for wild pets.' },
+    { id: 'feet', br: 'road', tier: 0, cost: 1, n: 'Light Feet', d: 'The band walks 30% faster.' },
+    { id: 'ears', br: 'road', tier: 0, cost: 1, n: 'Keen Ears', d: 'Secrets show up from twice as far away.' },
+    { id: 'paths', br: 'road', tier: 1, cost: 1, req: ['feet'], n: 'Well-Worn Paths', d: 'On roads the band walks half again as fast.' },
+    { id: 'nose', br: 'road', tier: 1, cost: 1, req: ['ears'], n: 'Treasure Nose', d: 'Chests in dungeons hold twice the notes.' },
+    { id: 'ferry', br: 'road', tier: 2, cost: 2, req: ['paths'], n: 'Coach Service', d: 'From any of your venues, travel straight to another one.' },
+    { id: 'quiet', br: 'road', tier: 2, cost: 2, req: ['nose'], n: 'Quiet Roads', d: 'Patrols bring one Din fewer (never fewer than one).' },
+    { id: 'beacon', br: 'road', tier: 3, cost: 2, req: ['ferry'], n: 'Lit Lanterns', d: 'In lands you hold, the band walks 25% faster.' },
+    { id: 'haggle', br: 'road', tier: 3, cost: 2, req: ['quiet'], n: 'Haggler', d: 'Shells from merchants cost 25% less.' },
+    { id: 'neighbour', br: 'town', tier: 0, cost: 1, n: 'Good Neighbour', d: 'Holdings pay 50% more notes.' },
+    { id: 'b_stand', br: 'town', tier: 0, cost: 1, n: 'Bandstands', d: 'You can build a Bandstand: +3% XP for every pet.' },
+    { id: 'hands', br: 'town', tier: 1, cost: 1, req: ['neighbour'], n: 'Spare Hands', d: 'Buildings cost 25% less.' },
+    { id: 'b_herbs', br: 'town', tier: 1, cost: 1, req: ['b_stand'], n: 'Herb Gardens', d: 'You can build a Herb Garden: +3% HP for the band.' },
+    { id: 'crier', br: 'town', tier: 2, cost: 2, req: ['hands'], n: 'Town Crier', d: '+1 Guard and +2% HP for the band for every place you hold.' },
+    { id: 'b_school', br: 'town', tier: 2, cost: 2, req: ['b_herbs'], n: 'Music Schools', d: 'You can build a Music School: +2% join chance.' },
+    { id: 'expand', br: 'town', tier: 3, cost: 2, req: ['crier'], n: 'Room to Grow', d: 'Every place you hold has room for a fourth building.' },
+    { id: 'b_inn', br: 'town', tier: 3, cost: 2, req: ['b_school'], n: 'Inns', d: 'You can build an Inn: pets get back more health while waking a town.' },
   ];
 
   /* ---------- the Drowned Chapel: a side-scrolling run ---------- */
@@ -3932,8 +3964,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       talk: 'That grey little thing with the Din is a pet, stuck under the noise. Win, and it may join you. This one will.' },
     { id: 'wake', n: 'Wake Hushwick', goal: 'Clear the Din around Hushwick, then take it back', fence: 5, xp: 100, notes: 40, echo: 1,
       talk: 'Hushwick has two Din groups on its doorstep, and a Loud one sits in The Tin Cup. Clear the doorstep, then march in and play your way through town. In there your band keeps its bruises from fight to fight, so watch their health.' },
-    { id: 'talent', n: 'A little wiser', goal: 'Pick your first talent', xp: 0, notes: 20,
-      talk: 'You grew a little on the way. Every level gives you a talent point. Spend it on something you like.' },
+    { id: 'talent', n: 'A little wiser', goal: 'Learn something in the tech tree', xp: 0, notes: 20,
+      talk: 'You grew a little on the way. Every level gives you a point for the tech tree: tricks for the band, the road and the towns you hold. Spend it on something you like.' },
     { id: 'build', n: 'Something to build', goal: 'Build a windmill in Hushwick', xp: 40, notes: 0,
       talk: 'Places you free pay you a little after every battle you win. Build them up and they pay more.' },
     { id: 'smith', n: 'The smith', goal: 'Upgrade a piece of gear at The Tin Cup', xp: 40, notes: 0, gift: 'sticks',
@@ -4185,6 +4217,9 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     };
 
     for (const t of list) t.closed = !!W.REG[t.reg].closed;
+    // open sea or a lake: water that reaches the map's edge is sea, the rest is lakes
+    { const seen = new Set(), q = list.filter((t) => t.kind === 0 && hexDist(t, { q: 0, r: 0 }) >= RAD - 1); for (const t of q) { seen.add(t); t.sea = true; }
+      while (q.length) { const t = q.pop(); for (const n of nbs(t)) if (n.kind === 0 && !seen.has(n)) { seen.add(n); n.sea = true; q.push(n); } } }
     W.walk = (t) => !!t && t.kind >= 1 && t.kind <= 4 && !t.closed;
     W.near = (x, z, ok) => { let best = null, bd = 1e9; for (const t of list) if (W.walk(t) && !t.river.length && !t.poi && (!ok || ok(t))) { const d = Math.hypot(t.x - x, t.z - z); if (d < bd) { bd = d; best = t; } } return best; };
     W.nbs = nbs;
@@ -4296,6 +4331,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     const rnd = H.rng(W.hash(g.home.q * 31 + gen * 7, g.home.r * 17 + gen) * 1e9), P = Rd.place(g.place), n = g.guard ? 2 + (g.lv >= 4 ? 1 : 0) : g.lv <= 2 ? 1 + Math.floor(rnd() * 2) : 2 + Math.floor(rnd() * 2);
     const din = Array.from({ length: n }, () => ({ id: P.din[Math.floor(rnd() * P.din.length)], lvl: Math.max(1, g.lv - (rnd() < 0.4 ? 1 : 0)) }));
     const have = S.pets.length; if (have < 3 && rnd() > 0.1) din.length = Math.min(din.length, Math.max(1, have));
+    if (Rd.has('quiet') && din.length > 1) din.length--;
     return { din, pet: null };
   };
   // A patrol is out on the map unless it was beaten since the last rest. Guards stay beaten; tutorial fights only show during their quest.
@@ -4330,27 +4366,34 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   Rd.capTotal = (reg) => Rd.capsOf(reg || Rd.curReg()).length;
   Rd.capAll = () => R.CAPS.filter((id) => Rd.S.caps[id]).length;
   Rd.bonus = () => {
-    const S = Rd.S, b = { xp: 0, hp: 0, poise: 0, tempo: 0, join: 0, notes: 0 };
+    const S = Rd.S, b = { xp: 0, hp: 0, poise: 0, tempo: 0, join: 0, notes: 0, recover: 0 };
     for (const id of R.CAPS) if (S.caps[id]) {
       const P = Rd.place(id); for (const k in P.bonus) b[k] += P.bonus[k];
-      b.notes += P.yield; for (const bid of S.builds[id] || []) { const B = R.BUILDS[bid]; b.notes += B.notes || 0; b.xp += B.xp || 0; b.hp += B.hp || 0; }
+      b.notes += P.yield; for (const bid of S.builds[id] || []) { const B = R.BUILDS[bid]; b.notes += B.notes || 0; b.xp += B.xp || 0; b.hp += B.hp || 0; b.join += B.join || 0; b.recover += B.recover || 0; }
     }
     if (Rd.has('neighbour')) b.notes = Math.round(b.notes * 1.5);
     if (Rd.has('kind')) b.join += 0.05;
+    if (Rd.has('charm')) b.join += 0.1;
+    if (Rd.has('tough')) b.hp += 0.05;
     if (Rd.has('crier')) { b.poise += Rd.capAll(); b.hp += 0.02 * Rd.capAll(); }
     b.hp += 0.05 * Object.keys(S.bosses).length;   // each region's song, once its boss is gone
     return b;
   };
   Rd.buildCost = (bid) => Math.round(R.BUILDS[bid].cost * (Rd.has('hands') ? 0.75 : 1));
+  Rd.slots = () => (Rd.has('expand') ? 4 : 3);
+  Rd.buildOpen = (bid) => !R.BUILDS[bid].tech || Rd.has(R.BUILDS[bid].tech);
   Rd.build = (placeId, bid) => {
     const S = Rd.S, have = (S.builds[placeId] = S.builds[placeId] || []), c = Rd.buildCost(bid);
-    if (!S.caps[placeId] || have.includes(bid) || S.notes < c) return false;
+    if (!S.caps[placeId] || have.includes(bid) || S.notes < c || !Rd.buildOpen(bid) || have.length >= Rd.slots()) return false;
     S.notes -= c; have.push(bid); Rd.check('build'); return true;
   };
-  Rd.points = () => Rd.S.plv - 1 - Object.keys(Rd.S.talents).length;
-  Rd.treePoints = (tree) => tree.talents.filter((t) => Rd.has(t.id)).length;
-  Rd.canTalent = (tree, t) => !Rd.has(t.id) && Rd.points() > 0 && Rd.treePoints(tree) >= (t.need || 0);
-  Rd.takeTalent = (tree, t) => { if (!Rd.canTalent(tree, t)) return false; Rd.S.talents[t.id] = 1; Rd.check('talent'); return true; };
+  // the tech tree: one point per player level; a node needs the ones above it
+  Rd.tech = (id) => R.TECH.find((t) => t.id === id);
+  Rd.spent = () => Object.keys(Rd.S.talents).reduce((a, id) => a + ((Rd.tech(id) || {}).cost || 1), 0);
+  Rd.points = () => Math.max(0, Rd.S.plv - 1 - Rd.spent());
+  Rd.techOpen = (t) => (t.req || []).every(Rd.has);
+  Rd.canTech = (t) => !Rd.has(t.id) && Rd.techOpen(t) && Rd.points() >= t.cost;
+  Rd.learn = (t) => { if (!Rd.canTech(t)) return false; Rd.S.talents[t.id] = 1; Rd.check('talent'); Rd.save(); return true; };
 
   /* ---------- join chances ---------- */
   Rd.joinChance = (sp, dinFirst) => {
@@ -4366,7 +4409,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   /* ---------- battles ---------- */
   // fight: what is about to be fought. kind: group, keeper, boss, chapel, glade.
   // A wild pet is never shown on the map: it may turn up with the Din when the fight starts.
-  Rd.fightGroup = (g) => { const f = Rd.foes(g); let pet = f.pet; if (!pet && !g.guard && !g.fixed && Math.random() < R.WILD_CHANCE) { const pool = R.WILD[g.home.reg][groundOf(g.home)]; pet = { sp: pool[Math.floor(Math.random() * pool.length)], lvl: g.lv }; if (Rd.S.pets.length < 3 && f.din.length > 1) f.din.pop(); } Rd.S.fight = { kind: 'group', id: g.id, din: f.din, pet }; Rd.save(); };
+  Rd.fightGroup = (g) => { const f = Rd.foes(g); let pet = f.pet; if (!pet && !g.guard && !g.fixed && Math.random() < R.WILD_CHANCE + (Rd.has('lure') ? 0.15 : 0)) { const pool = R.WILD[g.home.reg][groundOf(g.home)]; pet = { sp: pool[Math.floor(Math.random() * pool.length)], lvl: g.lv }; if (Rd.S.pets.length < 3 && f.din.length > 1) f.din.pop(); } Rd.S.fight = { kind: 'group', id: g.id, din: f.din, pet }; Rd.save(); };
   Rd.fightKeeper = (placeId) => { const P = Rd.place(placeId); Rd.S.fight = { kind: 'keeper', id: placeId, din: [{ id: P.keeper, lvl: P.lv[1], loud: 1 }, { id: P.din[0], lvl: P.lv[0] }] }; Rd.save(); };
   Rd.fightBoss = (id) => { const P = Rd.place(id || 'lily'); Rd.S.fight = { kind: 'boss', id: P.id, boss: 1, din: [{ id: P.boss, lvl: P.lv[0] }].concat(P.adds.map((a) => ({ id: a, lvl: P.lv[1] }))) }; Rd.save(); };
   Rd.fightGlade = (id) => { const P = Rd.place(id || 'glade'); Rd.S.fight = { kind: 'glade', id: P.id, din: [], pet: { sp: P.pet, lvl: P.lv, sure: !Rd.owns(P.pet) } }; Rd.save(); };
@@ -4418,11 +4461,11 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     }
     // what the fight was for
     if (f.kind === 'group') { const st = (S.groups[f.id] = S.groups[f.id] || { gen: S.gen }); st.beaten = 1; const g0 = Rd.group(f.id);
-      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const n = opts[Math.floor(rnd() * opts.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
+      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const pool = opts.filter((g) => g.place === g0.place), n = pool[Math.floor(rnd() * pool.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
     if (f.kind === 'siege') {
       // health carries on: what each pet has left, plus a tenth back. A pet that fell stays down until a well.
       const sg = S.siege; out.hpBefore = {}; out.hpAfter = {};
-      for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + R.SIEGE.recover) : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
+      for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; const back = R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + back) : Rd.has('rally') ? 0.1 : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
       sg.room = f.room + 1; out.siegeRoom = sg.room;
       if (f.keeper) { S.caps[f.id] = 1; out.capture = f.id; out.siegeWon = f.id; S.lastVenue = f.id; S.siege = null; out.pups += Rd.gainPlayer(R.SIEGE.xp); out.pxp += R.SIEGE.xp; }
     }
@@ -4491,7 +4534,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   Rd.evolve = (pet, formId) => Rd.evoCheck(pet, formId).ok && H.evolve(Rd.S, pet, formId);
 
   /* ---------- shells ---------- */
-  Rd.shellPrice = () => Math.round(R.SHELL_PRICE * (1 + R.SHELL_STEP * Rd.S.bought));
+  Rd.shellPrice = () => Math.round(R.SHELL_PRICE * (1 + R.SHELL_STEP * Rd.S.bought) * (Rd.has('haggle') ? 0.75 : 1));
   Rd.buyShell = () => { const S = Rd.S, c = Rd.shellPrice(); if (S.notes < c) return null; S.notes -= c; S.bought++; S.shells++; const r = Rd.openShell(); Rd.save(); return r; };
   Rd.openShell = (rnd) => {
     const S = Rd.S; if (S.shells <= 0) return null; S.shells--;
@@ -6519,11 +6562,11 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     else if (!on && UI.mainS) { UI.S = UI.mainS; UI.mainS = null; }
   };
   const roadsNav = (cur) => {
-    const Rd = H.Roads, RS = Rd.S, n = el('div', 'nav rdnav');
+    const Rd = H.Roads, R0 = H.ROADS, RS = Rd.S, n = el('div', 'nav rdnav');
     const evo = RS.pets.some((p) => H.nextForms(p).some((k) => Rd.evoCheck(p, k).ok)) || Object.keys(H.ROADS.BOOKS).some((r) => Rd.regOpen(r) && Rd.bookDone(r) && !RS.flags[Rd.bookFlag(r)]);
-    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['talents', 'ic_star', tr('Talents'), Rd.points()], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
+    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['roadstech', 'ic_star', tr('Tech'), Rd.points() > 0 && R0.TECH.some(Rd.canTech) ? Rd.points() : 0], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
       const b = el('button', 'tab' + (id === cur ? ' on' : '')); b.type = 'button'; if (id === cur) b.setAttribute('aria-current', 'page'); UI.add(b, UI.icon(icon, 1), el('span', '', name)); if (pip) b.appendChild(el('span', 'pip', String(pip)));
-      b.addEventListener('click', () => { if (id === cur && id !== 'talents') return; Au.sfx('tap'); if (id === 'talents') { if (UI.cur && UI.cur.name === 'roads' && UI.Roads.talents) UI.Roads.talents(); else UI.go('roads', { talents: 1 }); } else UI.go(id, {}); }); n.appendChild(b);
+      b.addEventListener('click', () => { if (id === cur) return; Au.sfx('tap'); UI.go(id, {}); }); n.appendChild(b);
     }
     return n;
   };
@@ -6679,7 +6722,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   };
   UI.langKey = (cls) => { const b = UI.key('', () => UI.langPicker(), cls || 'soft sm'); UI.add(b, UI.icon('ic_lang', 0.9), UI.el('span', '', UI.langName())); b.setAttribute('aria-label', tr('Language') + ': ' + UI.langName()); return b; };
   // which build this is: tools/pwa.js writes the app's build number over the placeholder (a plain test build keeps it)
-  const BUILD = '61';
+  const BUILD = '66';
   UI.buildText = () => (/^\d+$/.test(BUILD) ? tr('Build {n}', { n: BUILD }) : tr('Test build'));
   UI.settings = (extra) => {
     const S = UI.S, st = S.settings, apply = () => { Au.vol.music = st.music; Au.vol.sfx = st.sfx; Au.vol.sound = st.sound; Au.applyVol(); UI.save(); };
@@ -9025,7 +9068,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
         for (let i = 0; i < 8; i++) wat.triV({ p: [0, WY(0, 0), 0], n: [0, 1, 0], c: wc, s: Hm(0, 0) }, { p: ring[i], n: [0, 1, 0], c: wc, s: Hm(ring[i][0], ring[i][2]) }, { p: ring[i + 1], n: [0, 1, 0], c: wc, s: Hm(ring[i + 1][0], ring[i + 1][2]) });
         if (t.road.length) { const n = t.road[0], ang = Math.atan2(n.x - t.x, n.z - t.z); land.put(P.plank, 0, Y(0, 0) + 0.2, 0, 1, ang, rgb('#a8724a'), 0); }
       }
-    } else if (reg === 'marsh') for (const [x, z, k] of spots(3, 800, 0.8)) det.put(P.lily, x, SEA_Y + 0.03, z, 0.8 + k * 0.6, k * 6, shade('#5cc472', k), 0);
+    } else if (reg === 'marsh' && !t.sea) for (const [x, z, k] of spots(3, 800, 0.8)) det.put(P.lily, x, SEA_Y + 0.03, z, 0.8 + k * 0.6, k * 6, shade('#5cc472', k), 0);
     const grp = new T.Group(); grp.position.set(t.x, 0, t.z); grp.userData.t = t;
     const lm = land.mesh(landMat, t), dm = det.mesh(landMat, t), wm = wat.mesh(t.river.length && !water ? riverMat : waterMat, t);
     if (lm) { lm.castShadow = true; lm.receiveShadow = true; grp.add(lm); }
@@ -9040,6 +9083,52 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     for (const m of grp.userData.parts) { const c = m.geometry.attributes.color.array, b = m.userData.base, g = m.userData.grey; for (let i = 0; i < c.length; i++) c[i] = (g[i] + (b[i] - g[i]) * k) / 255; m.geometry.attributes.color.needsUpdate = true; }
     grp.userData.song = song;
   }
+
+  /* ---------- far away: the whole island as a few big, simple pieces ---------- */
+  // Zoomed out, thousands of detailed tiles cost far too many draw calls. Instead the island is cut into chunks;
+  // each is one mesh of flat-shaded hexes (a centre and six corners, corners shared so the land is seamless).
+  // Built a few chunks per frame in the background; recoloured when a tile's song changes.
+  let lodGroup = null, lodOn = false, lodQueue = null, lodTick = 0; const lodChunks = [];
+  const LOD_IN = 0.42, LOD_OUT = 0.5, CH = 12;
+  function lodPrep() {
+    lodGroup = new T.Group(); lodGroup.visible = false; scene.add(lodGroup);
+    const by = new Map(); for (const t of W.list) { const key = Math.floor(t.x / CH) + ',' + Math.floor(t.z / CH); if (!by.has(key)) by.set(key, []); by.get(key).push(t); }
+    lodQueue = [...by.values()];
+  }
+  const cornerY = new Map();
+  const cy = (x, z) => { const k = Math.round(x * 100) * 100003 + Math.round(z * 100); let v = cornerY.get(k); if (v == null) { v = Math.max(SEA_Y + 0.01, W.H(x, z)); cornerY.set(k, v); } return v; };
+  function lodBuild(tiles) {
+    const parts = [[], []];   // land, water
+    for (const t of tiles) {
+      const water = t.kind === 0, pal = W.REG[t.reg].pal, yc = water ? SEA_Y : cy(t.x, t.z);
+      const base = water ? rgb(pal.water) : t.kind === 5 ? rgb(yc > 1.95 && t.reg !== 'dunes' ? '#ffffff' : pal.mount) : vcol(t, yc, 1, t.x, t.z), grey = greyOf(base);
+      const pts = CORN.map(([cx0, cz0]) => { const x = t.x + cx0 * 1.0, z = t.z + cz0 * 1.0; return [x, water ? SEA_Y : cy(x, z), z]; });
+      const P0 = parts[water ? 1 : 0], start = P0.length;
+      for (let k = 0; k < 6; k++) { const a = [t.x, yc, t.z], b = pts[k], c = pts[(k + 1) % 6]; P0.push({ t, v: [a, c, b], base, grey }); }
+      // roads and rivers as plain strips, so the map still reads from far away
+      if (!water) for (const [list, hex, w] of [[t.river, pal.water, 0.24], [t.road, '#f2dca8', 0.16]]) { const c3 = rgb(hex), g3 = greyOf(c3);
+        for (const n of list) { const ex = (n.x - t.x) / 2, ez = (n.z - t.z) / 2, L = Math.hypot(ex, ez), px = (-ez / L) * w, pz = (ex / L) * w, y0 = yc + 0.03, y1 = cy(t.x + ex, t.z + ez) + 0.03;
+          const A0 = [t.x - px, y0, t.z - pz], B0 = [t.x + px, y0, t.z + pz], C0 = [t.x + ex + px, y1, t.z + ez + pz], D0 = [t.x + ex - px, y1, t.z + ez - pz]; P0.push({ t, v: [A0, B0, C0], base: c3, grey: g3 }, { t, v: [A0, C0, D0], base: c3, grey: g3 }); } }
+      t.lodN = 6;
+    }
+    const out = [];
+    parts.forEach((list, wi) => {
+      if (!list.length) return;
+      const pos = new Float32Array(list.length * 9), nor = new Float32Array(list.length * 9), col = new Float32Array(list.length * 9), ref = [];
+      list.forEach((tri, i) => { const [a, b, c] = tri.v, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; } const l = Math.hypot(nx, ny, nz) || 1;
+        [a, b, c].forEach((p, j) => { pos.set(p, i * 9 + j * 3); nor.set([nx / l, ny / l, nz / l], i * 9 + j * 3); }); ref.push(tri); });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeBoundingSphere();
+      const m = new T.Mesh(g, wi ? waterMat : landMat); m.receiveShadow = false; m.userData = { ref, songs: new Float32Array(ref.length).fill(-1) }; lodGroup.add(m); out.push(m);
+    });
+    return out;
+  }
+  // colour each tile of a chunk by how much it sings (only where that changed)
+  function lodColour(m) {
+    const { ref, songs } = m.userData, c = m.geometry.attributes.color.array; let dirty = false;
+    for (let i = 0; i < ref.length; i++) { const tri = ref[i], s0 = tri.t.song || 0; if (Math.abs(songs[i] - s0) < 0.02) continue; songs[i] = s0; dirty = true; const k = 0.3 + 0.7 * s0; for (let j = 0; j < 3; j++) for (let q = 0; q < 3; q++) c[i * 9 + j * 3 + q] = (tri.grey[q] + (tri.base[q] - tri.grey[q]) * k) / 255; }
+    if (dirty) m.geometry.attributes.color.needsUpdate = true;
+  }
+  function lodStep(n) { if (!lodQueue) lodPrep(); for (let i = 0; i < n && lodQueue.length; i++) for (const m of lodBuild(lodQueue.shift())) { lodChunks.push(m); lodColour(m); } }
 
   /* ---------- sprites: Hushsong's own sticker art, facing the camera ---------- */
   const texCache = new Map();
@@ -9106,8 +9195,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     mistT.setRGB(tmpC.r / 255, tmpC.g / 255, tmpC.b / 255); mist.lerp(mistT, 0.06); scene.fog.color.copy(mist); uMist.value.copy(mist);
   };
   // land grows out of the mist: a smooth rise, never more than a few new tiles built in one frame
-  const RISE = 1.4, SINK = 1.6, ease = (x) => x * x * (3 - 2 * x);
-  const popOf = (t) => (t && t.b3 != null ? Math.min(W.sat((G.now - t.b3) / RISE), t.sink != null ? 1 - W.sat((G.now - t.sink) / SINK) : 1) : 0);
+  const RISE = 0.6, SINK = 0.7, ease = (x) => x * x * (3 - 2 * x);
+  const popOf = (t) => (lodOn && t ? 1 : t && t.b3 != null ? Math.min(W.sat((G.now - t.b3) / RISE), t.sink != null ? 1 - W.sat((G.now - t.sink) / SINK) : 1) : 0);
   const riseOf = (t) => -(1 - ease(popOf(t))) * 1.1;
   M.popOf = popOf;
   const groundY = (x, z) => { const t = W.at(...W.xzToHex(x, z)); return !t || t.kind === 0 ? SEA_Y : Math.max(SEA_Y + 0.02, W.H(x, z)); };
@@ -9121,7 +9210,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     if (G.vel && !G.drag) { G.cam.x += G.vel.x * dt; G.cam.z += G.vel.z * dt; const k = Math.exp(-dt * 4.5); G.vel.x *= k; G.vel.z *= k; if (Math.hypot(G.vel.x, G.vel.z) < 0.05 || G.follow) G.vel = null; }
     const b = G.band;
     if (b) {
-      let rem = dt * M.speed;
+      const nxt = b.to || b.path[0]; let rem = dt * M.speed * (M.speedK && nxt ? M.speedK(b.from, nxt) : 1);
       while (rem > 0) {
         if (!b.to) { if (!b.path.length) break; b.to = b.path.shift(); b.prog = 0; G.dots = b.path.slice(); }
         const len = Math.hypot(b.to.x - b.from.x, b.to.z - b.from.z) || 1, step = Math.min(rem, (1 - b.prog) * len);
@@ -9146,7 +9235,12 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     placeCamera();
     const now = G.now, R = D * 2.2; let rising = false, builds = 0;
     const want = [];
-    for (const t of W.list) {
+    // far away: the simple island; the chunks are built in the background from the start, a few per frame
+    lodStep(lodOn ? 12 : 2);
+    if (!lodOn && G.zoom < LOD_IN && !lodQueue.length) lodOn = true; else if (lodOn && G.zoom > LOD_OUT) { lodOn = false; for (const t of W.list) t.b3 = null; }
+    lodGroup.visible = lodOn; tileGroup.visible = !lodOn;
+    if (lodOn && (lodTick = (lodTick + 1) % 6) === 0) for (const m of lodChunks) lodColour(m);
+    for (const t of (lodOn ? [] : W.list)) {
       if (Math.abs(t.x - G.cam.x) > R || Math.abs(t.z - G.cam.z) > R) { if (t.m3 && t.m3.parent) tileGroup.remove(t.m3); t.b3 = null; continue; }
       v3.set(t.x, t.kind ? Math.min(1.2, W.STEP[t.kind] * 2) : SEA_Y, t.z).project(camera);
       const on = v3.z < 1 && v3.x > -1.3 && v3.x < 1.3 && v3.y > -1.45 && v3.y < 1.3;
@@ -9164,7 +9258,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     }
     // build the nearest missing tiles first, a few per frame, so the frame rate stays smooth
     want.sort((a, b) => a[0] - b[0]);
-    for (const [, t] of want) { if (builds >= (first ? 400 : G.zoom < 0.6 ? 30 : 6)) break; t.m3 = buildTile(t); builds++; }
+    for (const [, t] of want) { if (builds >= (first ? 400 : G.zoom < 0.6 ? 30 : 10)) break; t.m3 = buildTile(t); builds++; }
     if (want.length > builds) rising = true;
     first = false;
     // motes: each region has its own — fireflies over the marsh, embers in the foundry, blowing sand in the dunes
@@ -9203,7 +9297,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     for (let i = sh; i < shadows.length; i++) shadows[i].visible = false;
     // shadows are redrawn only when the view or the land has moved
     if (shadowK > 0.01 && (rising || lastCam.distanceToSquared(camera.position) > 0.01)) { renderer.shadowMap.needsUpdate = true; lastCam.copy(camera.position); }
-    const edges = M.quality >= 1, far = G.zoom < 0.42 || M.quality < 1;
+    const edges = M.quality >= 1 && !lodOn, far = G.zoom < 0.42 || M.quality < 1;
     uSway.value = far ? 0 : 1;
     renderer.setClearColor(mist, 1);
     if (edges) { renderer.setRenderTarget(depthRT); renderer.clear(); camera.layers.set(0); scene.overrideMaterial = depthOnly; renderer.render(scene, camera); scene.overrideMaterial = null; }
@@ -9231,7 +9325,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     const sps = pool.filter((s) => s.visible && s.userData.sp && s.userData.sp.pick);
     const hs = ray.intersectObjects(sps, false);
     if (hs.length) return { s: hs[0].object.userData.sp, t: null };
-    const ht = ray.intersectObjects(tileGroup.children, true);
+    const ht = ray.intersectObjects(lodOn ? lodGroup.children : tileGroup.children, true);
     if (ht.length) return { t: W.at(...W.xzToHex(ht[0].point.x, ht[0].point.z)) || null, s: null };
     return { t: null, s: null };
   };
@@ -9297,7 +9391,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       if (P.cap || P.stage || P.dungeon) out.push({ key: P.art, x: t.x, z: t.z - 0.4, tile: t, size: P.stage ? 2.4 : 2.2, song: P.dungeon ? (S.chapel.cleared ? 1 : 0) : t.song, pick: { place: P } });
       if (P.cap && !S.caps[P.id] && S.quest >= qIndex('wake')) out.push({ key: P.keeper, x: t.x + 1.05, z: t.z + 0.1, tile: t, size: 1.15, hop: Math.abs(Math.sin(now * 2)) * 0.04, pick: { place: P }, flip: true });
       if (P.stage && Rd.bossOpen(P.reg) && !Rd.bossDone(P.reg)) out.push({ key: P.boss, x: t.x + 1.1, z: t.z + 0.15, tile: t, size: 1.3, hop: Math.abs(Math.sin(now * 1.5)) * 0.05, pick: { place: P }, flip: true });
-      if (P.cap && S.caps[P.id]) (S.builds[P.id] || []).forEach((bid, i) => { const o = [[-1.15, 0.35], [1.15, 0.45], [0.1, 1.0]][i]; out.push({ key: R.BUILDS[bid].art, x: t.x + o[0], z: t.z + o[1], tile: t, size: 0.9, song: t.song }); });
+      if (P.cap && S.caps[P.id]) (S.builds[P.id] || []).forEach((bid, i) => { const o = [[-1.15, 0.35], [1.15, 0.45], [0.1, 1.0], [-0.9, -0.75]][i]; out.push({ key: R.BUILDS[bid].art, x: t.x + o[0], z: t.z + o[1], tile: t, size: 0.9, song: t.song }); });
       if (P.secret && S.found[P.id + '_seen'] && !S.found[P.id]) {
         if (P.secret === 'page') out.push({ key: 'rd_page', x: t.x, z: t.z, tile: t, size: 0.65, hop: 0.15 + Math.sin(now * 3) * 0.06, pick: { place: P } });
         else { out.push({ key: 'rd_glade', x: t.x, z: t.z - 0.2, tile: t, size: 1.3, pick: { place: P } }); out.push({ key: P.pet, x: t.x + 0.55, z: t.z + 0.2, tile: t, size: 0.8, grey: true, hop: Math.abs(Math.sin(now * 2.2)) * 0.06, pick: { place: P } }); }
@@ -9338,6 +9432,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     labels = R.PLACES.filter((P) => P.cap || P.stage || P.dungeon).map((P) => { const l = el('div', 'rd-lab' + (P.dungeon ? ' dun' : P.stage ? ' boss' : '')); l.textContent = placeName(P); labelBox.appendChild(l); return { P, l }; });
 
     M.songOf = songOf; M.G.sprites = sprites; M.speed = Rd.has('feet') ? 3.1 : 2.4;
+    M.speedK = (a, b) => (Rd.has('paths') && a.road.includes(b) ? 1.5 : 1) * (Rd.has('beacon') && b.owner && Rd.S.caps[b.owner] ? 1.25 : 1);
     const here = S.pos ? W.at(S.pos.q, S.pos.r) : Rd.poiT('hush');
     if (!M.G.band || M.here() !== here) M.placeBand(here);
     M.G.onTap = onTap; M.G.onStep = onStep; M.G.onArrive = onArrive; M.onFrame = frame;
@@ -9492,7 +9587,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     if (out.echo) rew.appendChild(UI.echoes(out.echo));
     kids.push(rew);
     if (out.holdNotes) kids.push(txt('small dim center', tr('{n} of those notes came from your holdings.', { n: out.holdNotes })));
-    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A talent point to spend.', { n: S.plv }))));
+    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A point for the tech tree.', { n: S.plv }))));
     const pets = el('div', 'rd-pxp'); for (const r of out.pets.filter((x) => x.band)) { const p = Rd.pet(r.id); if (!p) continue; pets.appendChild(add(el('div', 'rd-pxr'), UI.sp(p.form, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', H.FORMS[p.form].n + ' · ' + tr('Lv {n}', { n: p.lvl })), UI.meter(p.xp / R.petNeed(p.lvl))), r.ups ? el('span', 'chip up', tr('Level up!')) : el('span', 'dim small', '+' + r.xp))); }
     kids.push(pets);
     if (out.item) kids.push(UI.itemRow(out.item));
@@ -9541,7 +9636,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       const d = done[0]; Rd.done = done.slice(1);
       Au.sfx('win');
       const rew = box('row wrap center'); if (d.q.notes) rew.appendChild(UI.notes(d.q.notes)); if (d.q.echo) rew.appendChild(UI.echoes(d.q.echo)); if (d.q.xp) rew.appendChild(el('span', 'chip', tr('+{n} XP', { n: d.q.xp })));
-      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A talent point to spend.', { n: Rd.S.plv })) : null,
+      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A point for the tech tree.', { n: Rd.S.plv })) : null,
         key(tr('Continue'), () => { UI.closeModal(); nextUp(); }, 'go wide big'));
     }
     const q = Rd.quest(); if (q && !Rd.S.flags['talk_' + q.id]) RU.talk();
@@ -9554,7 +9649,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     const extra = q.gift && Rd.S.flags['gift_' + q.id] ? UI.itemRow(Rd.S.items.find((x) => x.type === q.gift) || Rd.S.items[0]) : null;
     UI.modal(add(el('div', 'rd-talk'), UI.sp(R.TILLY.sprite, 1.3), add(el('div', 'grow'), el('b', '', tr(R.TILLY.n)), el('div', '', tr(q.talk)))), extra,
       add(el('div', 'rd-qnext'), UI.icon('ic_bang', 0.8), add(el('div', 'grow'), el('b', '', tr(q.n)), el('span', '', tr(q.goal)))),
-      key(q.id === 'talent' ? tr('Pick a talent') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
+      key(q.id === 'talent' ? tr('Open the tech tree') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
   };
 
   /* ---------- venue: rest, build, the smith, the merchant ---------- */
@@ -9565,11 +9660,15 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     kids.push(box('rd-hold', UI.icon('ic_note', 0.9), txt('small grow', tr('Pays <b>{n} notes</b> after every battle you win. Gives the band <b>{b}</b>.', { n: P.yield, b: bonusText[bk](P.bonus[bk]) }))));
     kids.push(key(tr('Rest here'), () => { Rd.rest(P.id); UI.closeModal(); UI.toast(tr('Rested. The Din creep back onto the roads.')); Au.sfx('heal'); refresh(); }, 'soft wide'));
     kids.push(txt('label', tr('Build')));
+    const built = S.builds[P.id] || [], full = built.length >= Rd.slots();
+    kids.push(txt('small dim', tr('{n} of {m} spots used.', { n: built.length, m: Rd.slots() })));
     for (const bid of R.BUILD_ORDER) {
-      const B = R.BUILDS[bid], have = (S.builds[P.id] || []).includes(bid), c = Rd.buildCost(bid);
-      const b = key(have ? tr('Built') : String(c), () => { if (Rd.build(P.id, bid)) { Au.sfx('buy'); UI.closeModal(); RU.venue(P); refresh(); nextLater(); } }, have ? 'soft sm' : 'gold sm'); b.disabled = have || S.notes < c; if (!have) b.prepend(UI.icon('ic_note', 0.7));
+      const B = R.BUILDS[bid], have = built.includes(bid), c = Rd.buildCost(bid), open = Rd.buildOpen(bid);
+      if (!open && !have) { kids.push(box('rd-brow row locked', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr('Learn {t} in the tech tree first.', { t: tr(Rd.tech(B.tech).n) }))), UI.icon('ic_lock', 0.9))); continue; }
+      const b = key(have ? tr('Built') : full ? tr('No room') : String(c), () => { if (Rd.build(P.id, bid)) { Au.sfx('buy'); UI.closeModal(); RU.venue(P); refresh(); nextLater(); } }, have ? 'soft sm' : 'gold sm'); b.disabled = have || full || S.notes < c; if (!have && !full) b.prepend(UI.icon('ic_note', 0.7));
       kids.push(box('rd-brow row', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr(B.d))), b));
     }
+    if (Rd.has('ferry')) { const others = R.CAPS.filter((id) => id !== P.id && S.caps[id]); if (others.length) { kids.push(txt('label', tr('Coach service'))); for (const id of others) kids.push(key(tr('Travel to {place}', { place: placeName(Rd.place(id)) }), () => { const t = Rd.poiT(id); S.pos = { q: t.q, r: t.r }; S.lastVenue = id; Rd.save(); M.placeBand(t); M.G.follow = true; UI.closeModal(); Au.sfx('good'); UI.toast(tr('The coach drops you at {place}.', { place: placeName(Rd.place(id)) })); refresh(); }, 'soft wide sm')); } }
     if (P.smith) { kids.push(txt('label', tr('The smith'))); kids.push(key(tr('Upgrade gear'), () => { UI.closeModal(); RU.smith(); }, 'blue wide')); }
     if (P.merchant) { kids.push(txt('label', tr('Shell merchant'))); const c = Rd.shellPrice(), b = key(tr('Buy a shell'), () => { const r = Rd.buyShell(); if (r) { Au.sfx('buy'); UI.closeModal(); refresh(); RU.reveal(r); } }, 'gold wide'); b.appendChild(UI.purse('ic_note', c)); b.disabled = S.notes < c; kids.push(b, txt('small dim', tr('"Very rare," he says. The price goes up each time.'))); }
     kids.push(key(tr('Close'), () => { UI.closeModal(); nextUp(); }, 'soft wide'));
@@ -9600,22 +9699,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   };
 
   /* ---------- talents ---------- */
-  RU.talents = () => {
-    const pts = Rd.points(), kids = [txt('disp big', tr('Talents')), txt('dim small', pts ? tr('<b>{n} points</b> to spend. One more every player level.', { n: pts }) : tr('One point every player level.'))];
-    for (const tree of R.TREES) {
-      const col = add(el('div', 'rd-tree'), add(el('div', 'rd-th'), el('b', '', tr(tree.n)), el('span', 'dim small', tr(tree.d))));
-      for (const t of tree.talents) {
-        const has = Rd.has(t.id), can = Rd.canTalent(tree, t), b = el('button', 'rd-tal' + (has ? ' has' : can ? ' can' : '')); b.type = 'button';
-        add(b, UI.icon(has ? 'ic_check' : can ? 'ic_plus' : 'ic_lock', 0.75), add(el('div', 'grow'), el('b', '', tr(t.n)), el('div', 'small', tr(t.d)), t.need && !has ? el('div', 'small dim', tr('Needs {n} talents in this tree', { n: t.need })) : null));
-        b.disabled = !can; b.addEventListener('click', () => { if (Rd.takeTalent(tree, t)) { Au.sfx('stamp'); M.speed = Rd.has('feet') ? 3.1 : 2.4; RU.talents(); refresh(); nextLater(); } });
-        col.appendChild(b);
-      }
-      kids.push(col);
-    }
-    kids.push(txt('small dim center', tr('More talents in each tree come with later previews.')));
-    kids.push(key(tr('Close'), () => { UI.closeModal(); nextUp(); }, 'soft wide'));
-    UI.modal(...kids);
-  };
+  RU.talents = () => UI.go('roadstech', {});
+
 
 })(typeof window !== 'undefined' ? (window.H = window.H || {}) : (globalThis.H = globalThis.H || {}));
 
@@ -9671,6 +9756,39 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     };
     go(0);
     return { leave: () => clearInterval(typer) };
+  };
+
+  /* ---------- the tech tree: three branches, two paths in each, four steps down ---------- */
+  UI.screens.roadstech = (root, pr) => {
+    if (!Rd.S) Rd.load(); const S = Rd.S; let br = pr.br || 'band'; UI.music('camp', R.REGIONS[Rd.hereReg()].bg);
+    const can = (b) => R.TECH.some((t) => t.br === b && Rd.canTech(t));
+    const sheet = (t) => {
+      const has = Rd.has(t.id), open = Rd.techOpen(t), reqs = (t.req || []).map((id) => tr(Rd.tech(id).n));
+      const b = key(has ? tr('Learned') : (t.cost === 1 ? tr('Learn · 1 point') : tr('Learn · {n} points', { n: t.cost })), () => { if (!Rd.learn(t)) return; Au.sfx('stamp'); UI.closeModal(); draw(t.id); }, has ? 'soft wide' : 'gold wide big'); b.disabled = has || !Rd.canTech(t);
+      UI.modal(txt('label', tr(R.BRANCHES.find((x) => x.id === t.br).n)), txt('disp big', tr(t.n)), txt('', tr(t.d)),
+        !has && !open ? txt('small bad', tr('Needs {list} first.', { list: H.T.list(reqs) })) : !has && Rd.points() < t.cost ? txt('small dim', tr('You have {n} of {m} points. Every player level gives one more.', { n: Rd.points(), m: t.cost })) : null,
+        b, key(tr('Close'), UI.closeModal, 'soft wide'));
+    };
+    const draw = (justLearned) => {
+      root.innerHTML = '';
+      const bar = el('div', 'bar'); add(bar, txt('disp', tr('Tech tree')), add(el('span', 'chip rd-pts' + (Rd.points() ? ' on' : '')), UI.icon('ic_star', 0.8), tr('{n} points', { n: Rd.points() }))); root.appendChild(bar);
+      const seg = el('div', 'seg'); seg.style.gridTemplateColumns = '1fr 1fr 1fr';
+      for (const B of R.BRANCHES) { const b = el('button', B.id === br ? 'on' : '', tr(B.n)); b.type = 'button'; if (can(B.id)) b.appendChild(el('i', 'rd-ttdot')); b.addEventListener('click', () => { if (br === B.id) return; br = B.id; UI.cur.params.br = br; Au.sfx('tap'); draw(); }); seg.appendChild(b); }
+      root.appendChild(seg);
+      const body = el('div', 'scroll'), pad = el('div', 'pad'), B = R.BRANCHES.find((x) => x.id === br);
+      pad.appendChild(txt('small dim center', tr(B.d) + ' · ' + tr('One point every player level. A step needs the one above it.')));
+      // two paths side by side, four steps down, a line between each step and the next
+      const list = R.TECH.filter((t) => t.br === br), tree = el('div', 'rd-tt');
+      for (let tier = 0; tier < 4; tier++) for (let col = 0; col < 2; col++) {
+        const row = list.filter((t) => t.tier === tier), t = row[col]; if (!t) { tree.appendChild(el('div')); continue; }
+        const has = Rd.has(t.id), ok = Rd.canTech(t), open = Rd.techOpen(t), n = el('button', 'rd-ttn ' + (has ? 'has' : ok ? 'can' : open ? 'open' : 'locked') + (justLearned === t.id ? ' fresh' : '')); n.type = 'button';
+        add(n, add(el('div', 'rd-ttic'), UI.icon(has ? 'ic_check' : open ? 'ic_star' : 'ic_lock', 0.85)), add(el('div', 'grow'), el('b', '', tr(t.n)), el('div', 'small', tr(t.d))), el('span', 'rd-ttc', String(t.cost)));
+        if (tier < 3) n.classList.add('down');
+        n.addEventListener('click', () => { Au.sfx('tap'); sheet(t); }); tree.appendChild(n);
+      }
+      pad.appendChild(tree); body.appendChild(pad); add(root, body, UI.nav('roadstech'));
+    };
+    draw();
   };
 
   /* ---------- records: the quest log and achievements, laid out like the main game's Records ---------- */

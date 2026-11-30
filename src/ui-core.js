@@ -75,11 +75,11 @@
     else if (!on && UI.mainS) { UI.S = UI.mainS; UI.mainS = null; }
   };
   const roadsNav = (cur) => {
-    const Rd = H.Roads, RS = Rd.S, n = el('div', 'nav rdnav');
+    const Rd = H.Roads, R0 = H.ROADS, RS = Rd.S, n = el('div', 'nav rdnav');
     const evo = RS.pets.some((p) => H.nextForms(p).some((k) => Rd.evoCheck(p, k).ok)) || Object.keys(H.ROADS.BOOKS).some((r) => Rd.regOpen(r) && Rd.bookDone(r) && !RS.flags[Rd.bookFlag(r)]);
-    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['talents', 'ic_star', tr('Talents'), Rd.points()], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
+    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['roadstech', 'ic_star', tr('Tech'), Rd.points() > 0 && R0.TECH.some(Rd.canTech) ? Rd.points() : 0], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
       const b = el('button', 'tab' + (id === cur ? ' on' : '')); b.type = 'button'; if (id === cur) b.setAttribute('aria-current', 'page'); UI.add(b, UI.icon(icon, 1), el('span', '', name)); if (pip) b.appendChild(el('span', 'pip', String(pip)));
-      b.addEventListener('click', () => { if (id === cur && id !== 'talents') return; Au.sfx('tap'); if (id === 'talents') { if (UI.cur && UI.cur.name === 'roads' && UI.Roads.talents) UI.Roads.talents(); else UI.go('roads', { talents: 1 }); } else UI.go(id, {}); }); n.appendChild(b);
+      b.addEventListener('click', () => { if (id === cur) return; Au.sfx('tap'); UI.go(id, {}); }); n.appendChild(b);
     }
     return n;
   };

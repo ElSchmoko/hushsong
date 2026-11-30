@@ -51,6 +51,39 @@
     return { leave: () => clearInterval(typer) };
   };
 
+  /* ---------- the tech tree: three branches, two paths in each, four steps down ---------- */
+  UI.screens.roadstech = (root, pr) => {
+    if (!Rd.S) Rd.load(); const S = Rd.S; let br = pr.br || 'band'; UI.music('camp', R.REGIONS[Rd.hereReg()].bg);
+    const can = (b) => R.TECH.some((t) => t.br === b && Rd.canTech(t));
+    const sheet = (t) => {
+      const has = Rd.has(t.id), open = Rd.techOpen(t), reqs = (t.req || []).map((id) => tr(Rd.tech(id).n));
+      const b = key(has ? tr('Learned') : (t.cost === 1 ? tr('Learn · 1 point') : tr('Learn · {n} points', { n: t.cost })), () => { if (!Rd.learn(t)) return; Au.sfx('stamp'); UI.closeModal(); draw(t.id); }, has ? 'soft wide' : 'gold wide big'); b.disabled = has || !Rd.canTech(t);
+      UI.modal(txt('label', tr(R.BRANCHES.find((x) => x.id === t.br).n)), txt('disp big', tr(t.n)), txt('', tr(t.d)),
+        !has && !open ? txt('small bad', tr('Needs {list} first.', { list: H.T.list(reqs) })) : !has && Rd.points() < t.cost ? txt('small dim', tr('You have {n} of {m} points. Every player level gives one more.', { n: Rd.points(), m: t.cost })) : null,
+        b, key(tr('Close'), UI.closeModal, 'soft wide'));
+    };
+    const draw = (justLearned) => {
+      root.innerHTML = '';
+      const bar = el('div', 'bar'); add(bar, txt('disp', tr('Tech tree')), add(el('span', 'chip rd-pts' + (Rd.points() ? ' on' : '')), UI.icon('ic_star', 0.8), tr('{n} points', { n: Rd.points() }))); root.appendChild(bar);
+      const seg = el('div', 'seg'); seg.style.gridTemplateColumns = '1fr 1fr 1fr';
+      for (const B of R.BRANCHES) { const b = el('button', B.id === br ? 'on' : '', tr(B.n)); b.type = 'button'; if (can(B.id)) b.appendChild(el('i', 'rd-ttdot')); b.addEventListener('click', () => { if (br === B.id) return; br = B.id; UI.cur.params.br = br; Au.sfx('tap'); draw(); }); seg.appendChild(b); }
+      root.appendChild(seg);
+      const body = el('div', 'scroll'), pad = el('div', 'pad'), B = R.BRANCHES.find((x) => x.id === br);
+      pad.appendChild(txt('small dim center', tr(B.d) + ' · ' + tr('One point every player level. A step needs the one above it.')));
+      // two paths side by side, four steps down, a line between each step and the next
+      const list = R.TECH.filter((t) => t.br === br), tree = el('div', 'rd-tt');
+      for (let tier = 0; tier < 4; tier++) for (let col = 0; col < 2; col++) {
+        const row = list.filter((t) => t.tier === tier), t = row[col]; if (!t) { tree.appendChild(el('div')); continue; }
+        const has = Rd.has(t.id), ok = Rd.canTech(t), open = Rd.techOpen(t), n = el('button', 'rd-ttn ' + (has ? 'has' : ok ? 'can' : open ? 'open' : 'locked') + (justLearned === t.id ? ' fresh' : '')); n.type = 'button';
+        add(n, add(el('div', 'rd-ttic'), UI.icon(has ? 'ic_check' : open ? 'ic_star' : 'ic_lock', 0.85)), add(el('div', 'grow'), el('b', '', tr(t.n)), el('div', 'small', tr(t.d))), el('span', 'rd-ttc', String(t.cost)));
+        if (tier < 3) n.classList.add('down');
+        n.addEventListener('click', () => { Au.sfx('tap'); sheet(t); }); tree.appendChild(n);
+      }
+      pad.appendChild(tree); body.appendChild(pad); add(root, body, UI.nav('roadstech'));
+    };
+    draw();
+  };
+
   /* ---------- records: the quest log and achievements, laid out like the main game's Records ---------- */
   UI.screens.roadsrecords = (root) => {
     if (!Rd.S) Rd.load(); const S = Rd.S; UI.music('camp', R.REGIONS[Rd.hereReg()].bg);

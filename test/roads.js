@@ -18,7 +18,7 @@ function play(seed, starter) {
     const items = S.items.slice().sort((a, b) => H.RARITY_ORDER.indexOf(b.rar) - H.RARITY_ORDER.indexOf(a.rar)); for (const p of S.pets) p.gear = [null, null];
     let k = 0; for (let slot = 0; slot < 2; slot++) for (const id of S.band) { const p = Rd.pet(id); if (p && items[k]) p.gear[slot] = items[k++].id; }
     for (const p of S.pets) for (const f of H.childrenOf(p.form)) if (Rd.evolve(p, f)) break;
-    while (Rd.points() > 0) { const opts = []; for (const tr of R.TREES) for (const t of tr.talents) if (Rd.canTalent(tr, t)) opts.push([tr, t]); if (!opts.length) break; Rd.takeTalent(...opts[0]); }
+    while (Rd.points() > 0) { const t = R.TECH.find(Rd.canTech); if (!t) break; Rd.learn(t); }
     for (const P of R.PLACES) if (S.caps[P.id]) for (const b of R.BUILD_ORDER) if (S.notes >= Rd.buildCost(b) + 50) Rd.build(P.id, b);
     for (const it of S.items) if (it.rar === 'c' && S.notes > 200) Rd.upgrade(it, rnd);
     while (S.shells) Rd.openShell(rnd);

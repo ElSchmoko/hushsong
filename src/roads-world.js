@@ -148,6 +148,9 @@
     };
 
     for (const t of list) t.closed = !!W.REG[t.reg].closed;
+    // open sea or a lake: water that reaches the map's edge is sea, the rest is lakes
+    { const seen = new Set(), q = list.filter((t) => t.kind === 0 && hexDist(t, { q: 0, r: 0 }) >= RAD - 1); for (const t of q) { seen.add(t); t.sea = true; }
+      while (q.length) { const t = q.pop(); for (const n of nbs(t)) if (n.kind === 0 && !seen.has(n)) { seen.add(n); n.sea = true; q.push(n); } } }
     W.walk = (t) => !!t && t.kind >= 1 && t.kind <= 4 && !t.closed;
     W.near = (x, z, ok) => { let best = null, bd = 1e9; for (const t of list) if (W.walk(t) && !t.river.length && !t.poi && (!ok || ok(t))) { const d = Math.hypot(t.x - x, t.z - z); if (d < bd) { bd = d; best = t; } } return best; };
     W.nbs = nbs;
