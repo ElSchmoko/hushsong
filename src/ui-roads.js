@@ -53,7 +53,7 @@
   };
 
   /* ---------- the screen ---------- */
-  let card = null, labels = [], tracker = null, chipEls = null, regionLabels = [];
+  let card = null, labels = [], tracker = null, chipEls = null, regionLabels = [], navEl = null;
   UI.screens.roads = (root, pr) => {
     if (!Rd.S) Rd.load();
     const S = Rd.S;
@@ -76,9 +76,7 @@
     // bottom: the card and the dock
     card = el('div', 'rd-card'); const bottom = el('div', 'rd-bottom'); root.appendChild(bottom); bottom.appendChild(card);
     const ctr = el('button', 'rd-centre'); ctr.type = 'button'; ctr.setAttribute('aria-label', tr('Back to the band')); ctr.appendChild(UI.icon('ic_home', 1)); ctr.addEventListener('click', () => { Au.sfx('tap'); M.G.follow = true; M.G.zoom = Math.max(M.G.zoom, 0.8); }); root.appendChild(ctr);
-    const dock = el('div', 'rd-dock'), dk = (icon, label, fn, pip) => { const b = el('button', 'rd-dk'); b.type = 'button'; add(b, UI.icon(icon, 1.05), el('span', '', label)); if (pip) b.appendChild(el('span', 'pip', String(pip))); b.addEventListener('click', () => { Au.sfx('tap'); fn(); }); return b; };
-    add(dock, dk('ic_team', tr('Band'), () => UI.go('roadsband', {})), dk('ic_star', tr('Talents'), () => RU.talents(), Rd.points() || 0), dk('ic_record', tr('Songbook'), () => RU.book(), Rd.bookDone() && !S.flags.book ? '!' : 0));
-    bottom.appendChild(dock);
+    navEl = UI.nav('roads'); bottom.appendChild(navEl);
     regionLabels = W.REG_ORDER.map((id) => { const R0 = W.REG[id], l = el('div', 'rd-reg' + (R0.closed ? ' closed' : '')); labelBox.appendChild(l); const t = W.list.filter((u) => u.reg === id && u.kind).sort((a, b) => Math.hypot(a.x - R0.at[0], a.z - R0.at[1]) - Math.hypot(b.x - R0.at[0], b.z - R0.at[1]))[0]; return { id, l, t }; });
     // place names over the map
     labels = R.PLACES.filter((P) => P.cap || P.stage || P.dungeon).map((P) => { const l = el('div', 'rd-lab' + (P.dungeon ? ' dun' : P.stage ? ' boss' : '')); l.textContent = placeName(P); labelBox.appendChild(l); return { P, l }; });
@@ -90,10 +88,11 @@
     M.attach(mapBox);
     refresh(); idle();
     // after a battle: the result, then whatever it set going
-    if (pr.res) setTimeout(() => RU.result(pr.res), 60); else setTimeout(nextUp, 300);
+    if (pr.res) setTimeout(() => RU.result(pr.res), 60); else if (pr.talents) setTimeout(RU.talents, 60); else setTimeout(nextUp, 300);
     return { leave: () => { M.detach(); M.onFrame = null; } };
   };
   const refresh = () => {
+    if (navEl && navEl.isConnected) { const n2 = UI.nav('roads'); navEl.replaceWith(n2); navEl = n2; }
     const S = Rd.S; if (!chipEls) return;
     chipEls.lv.innerHTML = ''; add(chipEls.lv, el('b', '', tr('Lv {n}', { n: S.plv })), UI.meter(S.plv >= R.MAX_PLAYER ? 1 : S.pxp / R.playerNeed(S.plv))); if (Rd.points()) chipEls.lv.appendChild(el('span', 'pip', String(Rd.points())));
     chipEls.notes.querySelector('.pn').textContent = UI.fmt(S.notes); chipEls.echo.querySelector('.pn').textContent = UI.fmt(S.echo);
@@ -357,21 +356,4 @@
     UI.modal(...kids);
   };
 
-  /* ---------- the songbook ---------- */
-  RU.book = () => {
-    const S = Rd.S, kids = [txt('disp big', tr('Songbook')), txt('dim small', tr('The pets of each region. Find them all for a shell.'))];
-    for (const reg of Object.keys(R.BOOKS)) {
-      if (!Rd.regOpen(reg)) continue;
-      const list = R.BOOKS[reg], grid = el('div', 'rd-book'), n = list.filter((sp) => S.book[sp] === 3).length;
-      for (const sp of list) {
-        const st = S.book[sp] || 0, c = el('div', 'rd-bk s' + st);
-        add(c, UI.sp(sp, 0.7, { anim: false, variant: st === 0 ? 'sil' : '' }), el('b', '', st ? petName(sp) : '???'), el('span', 'small', [tr('Not seen'), tr('Seen'), tr('Met'), tr('In your band')][st]));
-        grid.appendChild(c);
-      }
-      kids.push(txt('label', tr(W.REG[reg].n) + ' · ' + n + '/' + list.length), grid);
-      if (Rd.bookDone(reg) && !S.flags[Rd.bookFlag(reg)]) kids.push(key(tr('Claim a shell'), () => { const r = Rd.claimBook(reg); refresh(); UI.closeModal(); if (r) RU.reveal(r); }, 'gold wide big'));
-    }
-    kids.push(key(tr('Close'), UI.closeModal, 'soft wide'));
-    UI.modal(...kids);
-  };
 })(typeof window !== 'undefined' ? (window.H = window.H || {}) : (globalThis.H = globalThis.H || {}));

@@ -130,7 +130,7 @@
   H.spareItems = (S) => S.items.filter((it) => !H.itemOwner(S, it.id)).sort((a, b) => H.itemRank(b) - H.itemRank(a) || a.type.localeCompare(b.type));
   // Stats as the pet page shows them, with equipment and stars counted.
   H.petSheet = (S, pet) => {
-    const b = H.petStats(pet, S.level), m = { hp: 0, vol: 0, tempo: 0, poise: 0, crit: 0 };   // what the stat boxes show
+    const b = H.petStats(pet, pet.lvl || S.level), m = { hp: 0, vol: 0, tempo: 0, poise: 0, crit: 0 };   // what the stat boxes show
     for (const p of H.petPerks(pet, S)) if (p.mod) for (const k in m) if (p.mod[k]) m[k] += p.mod[k];
     return { hp: Math.round(b.hp * (1 + m.hp)), vol: Math.round(b.vol * (1 + m.vol)), poise: Math.round(b.poise + m.poise), tempo: Math.round(b.tempo * (1 + m.tempo)), crit: Math.round((0.05 + m.crit) * 100) };
   };
