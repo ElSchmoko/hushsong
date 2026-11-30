@@ -99,28 +99,45 @@
   R.SIEGE = { recover: 0.1, heal: 0.35, xp: 80, up: 2 };
   R.SHELL_PRICE = 900; R.SHELL_STEP = 0.5;
 
-  /* ---------- buildings: one tap each, three per captured place ---------- */
+  /* ---------- buildings: three per captured place (four with the tech for it) ---------- */
+  // tech: the node in the tech tree that unlocks it (none: always there)
   R.BUILDS = {
     windmill: { n: 'Windmill', d: '+3 notes for every battle you win.', cost: 60, art: 'rd_windmill', notes: 3 },
-    bandstand: { n: 'Bandstand', d: '+3% XP for every pet, every battle.', cost: 100, art: 'rd_bandstand', xp: 0.03 },
-    herbs: { n: 'Herb Garden', d: '+3% HP for the band.', cost: 150, art: 'rd_herbs', hp: 0.03 },
+    bandstand: { n: 'Bandstand', d: '+3% XP for every pet, every battle.', cost: 100, art: 'rd_bandstand', xp: 0.03, tech: 'b_stand' },
+    herbs: { n: 'Herb Garden', d: '+3% HP for the band.', cost: 150, art: 'rd_herbs', hp: 0.03, tech: 'b_herbs' },
+    school: { n: 'Music School', d: '+2% join chance for wild pets.', cost: 220, art: 'rd_lantern', join: 0.02, tech: 'b_school' },
+    inn: { n: 'Inn', d: 'Waking a town: pets get back 2% more after every battle.', cost: 260, art: 'rd_hush', recover: 0.02, tech: 'b_inn' },
   };
-  R.BUILD_ORDER = ['windmill', 'bandstand', 'herbs'];
+  R.BUILD_ORDER = ['windmill', 'bandstand', 'herbs', 'school', 'inn'];
 
-  /* ---------- talents: three trees, one point per player level ---------- */
-  R.TREES = [
-    { id: 'lead', n: 'Bandleader', d: 'Battles and pets', talents: [
-      { id: 'warmup', n: 'Warm-Up', d: 'Pets outside the band get half the XP of every battle.' },
-      { id: 'kind', n: 'Kind Words', d: '+5% join chance for wild pets.' },
-      { id: 'opener', n: 'Opening Act', d: 'Your band\'s first turns come sooner.', need: 2 } ] },
-    { id: 'way', n: 'Wayfarer', d: 'The map', talents: [
-      { id: 'feet', n: 'Light Feet', d: 'The band walks 30% faster.' },
-      { id: 'ears', n: 'Keen Ears', d: 'Secrets show up from twice as far away.' },
-      { id: 'nose', n: 'Treasure Nose', d: 'Chests in dungeons hold twice the notes.', need: 2 } ] },
-    { id: 'patron', n: 'Patron', d: 'Holdings', talents: [
-      { id: 'neighbour', n: 'Good Neighbour', d: 'Holdings pay 50% more notes.' },
-      { id: 'hands', n: 'Spare Hands', d: 'Buildings cost 25% less.' },
-      { id: 'crier', n: 'Town Crier', d: '+1 Guard and +2% HP for the band for every place you hold.', need: 2 } ] },
+  /* ---------- the tech tree: one point per player level, spent on passives, the map and buildings ---------- */
+  // br: which branch (column). tier: its row. req: what it needs first. cost: points.
+  R.BRANCHES = [{ id: 'band', n: 'The Band', d: 'Battles and pets', icon: 'ic_team' }, { id: 'road', n: 'The Road', d: 'The map', icon: 'ic_home' }, { id: 'town', n: 'The Towns', d: 'Holdings and buildings', icon: 'ic_note' }];
+  R.TECH = [
+    { id: 'warmup', br: 'band', tier: 0, cost: 1, n: 'Warm-Up', d: 'Pets outside the band get half the XP of every battle.' },
+    { id: 'kind', br: 'band', tier: 0, cost: 1, n: 'Kind Words', d: '+5% join chance for wild pets.' },
+    { id: 'opener', br: 'band', tier: 1, cost: 1, req: ['warmup'], n: 'Opening Act', d: 'Your band\'s first turns come sooner.' },
+    { id: 'tough', br: 'band', tier: 1, cost: 1, req: ['kind'], n: 'Thick Skin', d: '+5% HP for the band.' },
+    { id: 'encore', br: 'band', tier: 2, cost: 2, req: ['opener'], n: 'Second Wind', d: 'Waking a town: pets get back 20% after every battle instead of 10%.' },
+    { id: 'lure', br: 'band', tier: 2, cost: 2, req: ['tough'], n: 'Sweet Melody', d: 'Wild pets turn up with patrols more often.' },
+    { id: 'rally', br: 'band', tier: 3, cost: 2, req: ['encore'], n: 'Back on Your Feet', d: 'Waking a town: a resting pet gets back up after every battle.' },
+    { id: 'charm', br: 'band', tier: 3, cost: 2, req: ['lure'], n: 'Old Friends', d: '+10% join chance for wild pets.' },
+    { id: 'feet', br: 'road', tier: 0, cost: 1, n: 'Light Feet', d: 'The band walks 30% faster.' },
+    { id: 'ears', br: 'road', tier: 0, cost: 1, n: 'Keen Ears', d: 'Secrets show up from twice as far away.' },
+    { id: 'paths', br: 'road', tier: 1, cost: 1, req: ['feet'], n: 'Well-Worn Paths', d: 'On roads the band walks half again as fast.' },
+    { id: 'nose', br: 'road', tier: 1, cost: 1, req: ['ears'], n: 'Treasure Nose', d: 'Chests in dungeons hold twice the notes.' },
+    { id: 'ferry', br: 'road', tier: 2, cost: 2, req: ['paths'], n: 'Coach Service', d: 'From any of your venues, travel straight to another one.' },
+    { id: 'quiet', br: 'road', tier: 2, cost: 2, req: ['nose'], n: 'Quiet Roads', d: 'Patrols bring one Din fewer (never fewer than one).' },
+    { id: 'beacon', br: 'road', tier: 3, cost: 2, req: ['ferry'], n: 'Lit Lanterns', d: 'In lands you hold, the band walks 25% faster.' },
+    { id: 'haggle', br: 'road', tier: 3, cost: 2, req: ['quiet'], n: 'Haggler', d: 'Shells from merchants cost 25% less.' },
+    { id: 'neighbour', br: 'town', tier: 0, cost: 1, n: 'Good Neighbour', d: 'Holdings pay 50% more notes.' },
+    { id: 'b_stand', br: 'town', tier: 0, cost: 1, n: 'Bandstands', d: 'You can build a Bandstand: +3% XP for every pet.' },
+    { id: 'hands', br: 'town', tier: 1, cost: 1, req: ['neighbour'], n: 'Spare Hands', d: 'Buildings cost 25% less.' },
+    { id: 'b_herbs', br: 'town', tier: 1, cost: 1, req: ['b_stand'], n: 'Herb Gardens', d: 'You can build a Herb Garden: +3% HP for the band.' },
+    { id: 'crier', br: 'town', tier: 2, cost: 2, req: ['hands'], n: 'Town Crier', d: '+1 Guard and +2% HP for the band for every place you hold.' },
+    { id: 'b_school', br: 'town', tier: 2, cost: 2, req: ['b_herbs'], n: 'Music Schools', d: 'You can build a Music School: +2% join chance.' },
+    { id: 'expand', br: 'town', tier: 3, cost: 2, req: ['crier'], n: 'Room to Grow', d: 'Every place you hold has room for a fourth building.' },
+    { id: 'b_inn', br: 'town', tier: 3, cost: 2, req: ['b_school'], n: 'Inns', d: 'You can build an Inn: pets get back more health while waking a town.' },
   ];
 
   /* ---------- the Drowned Chapel: a side-scrolling run ---------- */
@@ -150,8 +167,8 @@
       talk: 'That grey little thing with the Din is a pet, stuck under the noise. Win, and it may join you. This one will.' },
     { id: 'wake', n: 'Wake Hushwick', goal: 'Clear the Din around Hushwick, then take it back', fence: 5, xp: 100, notes: 40, echo: 1,
       talk: 'Hushwick has two Din groups on its doorstep, and a Loud one sits in The Tin Cup. Clear the doorstep, then march in and play your way through town. In there your band keeps its bruises from fight to fight, so watch their health.' },
-    { id: 'talent', n: 'A little wiser', goal: 'Pick your first talent', xp: 0, notes: 20,
-      talk: 'You grew a little on the way. Every level gives you a talent point. Spend it on something you like.' },
+    { id: 'talent', n: 'A little wiser', goal: 'Learn something in the tech tree', xp: 0, notes: 20,
+      talk: 'You grew a little on the way. Every level gives you a point for the tech tree: tricks for the band, the road and the towns you hold. Spend it on something you like.' },
     { id: 'build', n: 'Something to build', goal: 'Build a windmill in Hushwick', xp: 40, notes: 0,
       talk: 'Places you free pay you a little after every battle you win. Build them up and they pay more.' },
     { id: 'smith', n: 'The smith', goal: 'Upgrade a piece of gear at The Tin Cup', xp: 40, notes: 0, gift: 'sticks',

@@ -278,7 +278,7 @@
         for (let i = 0; i < 8; i++) wat.triV({ p: [0, WY(0, 0), 0], n: [0, 1, 0], c: wc, s: Hm(0, 0) }, { p: ring[i], n: [0, 1, 0], c: wc, s: Hm(ring[i][0], ring[i][2]) }, { p: ring[i + 1], n: [0, 1, 0], c: wc, s: Hm(ring[i + 1][0], ring[i + 1][2]) });
         if (t.road.length) { const n = t.road[0], ang = Math.atan2(n.x - t.x, n.z - t.z); land.put(P.plank, 0, Y(0, 0) + 0.2, 0, 1, ang, rgb('#a8724a'), 0); }
       }
-    } else if (reg === 'marsh') for (const [x, z, k] of spots(3, 800, 0.8)) det.put(P.lily, x, SEA_Y + 0.03, z, 0.8 + k * 0.6, k * 6, shade('#5cc472', k), 0);
+    } else if (reg === 'marsh' && !t.sea) for (const [x, z, k] of spots(3, 800, 0.8)) det.put(P.lily, x, SEA_Y + 0.03, z, 0.8 + k * 0.6, k * 6, shade('#5cc472', k), 0);
     const grp = new T.Group(); grp.position.set(t.x, 0, t.z); grp.userData.t = t;
     const lm = land.mesh(landMat, t), dm = det.mesh(landMat, t), wm = wat.mesh(t.river.length && !water ? riverMat : waterMat, t);
     if (lm) { lm.castShadow = true; lm.receiveShadow = true; grp.add(lm); }
@@ -293,6 +293,52 @@
     for (const m of grp.userData.parts) { const c = m.geometry.attributes.color.array, b = m.userData.base, g = m.userData.grey; for (let i = 0; i < c.length; i++) c[i] = (g[i] + (b[i] - g[i]) * k) / 255; m.geometry.attributes.color.needsUpdate = true; }
     grp.userData.song = song;
   }
+
+  /* ---------- far away: the whole island as a few big, simple pieces ---------- */
+  // Zoomed out, thousands of detailed tiles cost far too many draw calls. Instead the island is cut into chunks;
+  // each is one mesh of flat-shaded hexes (a centre and six corners, corners shared so the land is seamless).
+  // Built a few chunks per frame in the background; recoloured when a tile's song changes.
+  let lodGroup = null, lodOn = false, lodQueue = null, lodTick = 0; const lodChunks = [];
+  const LOD_IN = 0.42, LOD_OUT = 0.5, CH = 12;
+  function lodPrep() {
+    lodGroup = new T.Group(); lodGroup.visible = false; scene.add(lodGroup);
+    const by = new Map(); for (const t of W.list) { const key = Math.floor(t.x / CH) + ',' + Math.floor(t.z / CH); if (!by.has(key)) by.set(key, []); by.get(key).push(t); }
+    lodQueue = [...by.values()];
+  }
+  const cornerY = new Map();
+  const cy = (x, z) => { const k = Math.round(x * 100) * 100003 + Math.round(z * 100); let v = cornerY.get(k); if (v == null) { v = Math.max(SEA_Y + 0.01, W.H(x, z)); cornerY.set(k, v); } return v; };
+  function lodBuild(tiles) {
+    const parts = [[], []];   // land, water
+    for (const t of tiles) {
+      const water = t.kind === 0, pal = W.REG[t.reg].pal, yc = water ? SEA_Y : cy(t.x, t.z);
+      const base = water ? rgb(pal.water) : t.kind === 5 ? rgb(yc > 1.95 && t.reg !== 'dunes' ? '#ffffff' : pal.mount) : vcol(t, yc, 1, t.x, t.z), grey = greyOf(base);
+      const pts = CORN.map(([cx0, cz0]) => { const x = t.x + cx0 * 1.0, z = t.z + cz0 * 1.0; return [x, water ? SEA_Y : cy(x, z), z]; });
+      const P0 = parts[water ? 1 : 0], start = P0.length;
+      for (let k = 0; k < 6; k++) { const a = [t.x, yc, t.z], b = pts[k], c = pts[(k + 1) % 6]; P0.push({ t, v: [a, c, b], base, grey }); }
+      // roads and rivers as plain strips, so the map still reads from far away
+      if (!water) for (const [list, hex, w] of [[t.river, pal.water, 0.24], [t.road, '#f2dca8', 0.16]]) { const c3 = rgb(hex), g3 = greyOf(c3);
+        for (const n of list) { const ex = (n.x - t.x) / 2, ez = (n.z - t.z) / 2, L = Math.hypot(ex, ez), px = (-ez / L) * w, pz = (ex / L) * w, y0 = yc + 0.03, y1 = cy(t.x + ex, t.z + ez) + 0.03;
+          const A0 = [t.x - px, y0, t.z - pz], B0 = [t.x + px, y0, t.z + pz], C0 = [t.x + ex + px, y1, t.z + ez + pz], D0 = [t.x + ex - px, y1, t.z + ez - pz]; P0.push({ t, v: [A0, B0, C0], base: c3, grey: g3 }, { t, v: [A0, C0, D0], base: c3, grey: g3 }); } }
+      t.lodN = 6;
+    }
+    const out = [];
+    parts.forEach((list, wi) => {
+      if (!list.length) return;
+      const pos = new Float32Array(list.length * 9), nor = new Float32Array(list.length * 9), col = new Float32Array(list.length * 9), ref = [];
+      list.forEach((tri, i) => { const [a, b, c] = tri.v, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; } const l = Math.hypot(nx, ny, nz) || 1;
+        [a, b, c].forEach((p, j) => { pos.set(p, i * 9 + j * 3); nor.set([nx / l, ny / l, nz / l], i * 9 + j * 3); }); ref.push(tri); });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeBoundingSphere();
+      const m = new T.Mesh(g, wi ? waterMat : landMat); m.receiveShadow = false; m.userData = { ref, songs: new Float32Array(ref.length).fill(-1) }; lodGroup.add(m); out.push(m);
+    });
+    return out;
+  }
+  // colour each tile of a chunk by how much it sings (only where that changed)
+  function lodColour(m) {
+    const { ref, songs } = m.userData, c = m.geometry.attributes.color.array; let dirty = false;
+    for (let i = 0; i < ref.length; i++) { const tri = ref[i], s0 = tri.t.song || 0; if (Math.abs(songs[i] - s0) < 0.02) continue; songs[i] = s0; dirty = true; const k = 0.3 + 0.7 * s0; for (let j = 0; j < 3; j++) for (let q = 0; q < 3; q++) c[i * 9 + j * 3 + q] = (tri.grey[q] + (tri.base[q] - tri.grey[q]) * k) / 255; }
+    if (dirty) m.geometry.attributes.color.needsUpdate = true;
+  }
+  function lodStep(n) { if (!lodQueue) lodPrep(); for (let i = 0; i < n && lodQueue.length; i++) for (const m of lodBuild(lodQueue.shift())) { lodChunks.push(m); lodColour(m); } }
 
   /* ---------- sprites: Hushsong's own sticker art, facing the camera ---------- */
   const texCache = new Map();
@@ -359,8 +405,8 @@
     mistT.setRGB(tmpC.r / 255, tmpC.g / 255, tmpC.b / 255); mist.lerp(mistT, 0.06); scene.fog.color.copy(mist); uMist.value.copy(mist);
   };
   // land grows out of the mist: a smooth rise, never more than a few new tiles built in one frame
-  const RISE = 1.4, SINK = 1.6, ease = (x) => x * x * (3 - 2 * x);
-  const popOf = (t) => (t && t.b3 != null ? Math.min(W.sat((G.now - t.b3) / RISE), t.sink != null ? 1 - W.sat((G.now - t.sink) / SINK) : 1) : 0);
+  const RISE = 0.6, SINK = 0.7, ease = (x) => x * x * (3 - 2 * x);
+  const popOf = (t) => (lodOn && t ? 1 : t && t.b3 != null ? Math.min(W.sat((G.now - t.b3) / RISE), t.sink != null ? 1 - W.sat((G.now - t.sink) / SINK) : 1) : 0);
   const riseOf = (t) => -(1 - ease(popOf(t))) * 1.1;
   M.popOf = popOf;
   const groundY = (x, z) => { const t = W.at(...W.xzToHex(x, z)); return !t || t.kind === 0 ? SEA_Y : Math.max(SEA_Y + 0.02, W.H(x, z)); };
@@ -374,7 +420,7 @@
     if (G.vel && !G.drag) { G.cam.x += G.vel.x * dt; G.cam.z += G.vel.z * dt; const k = Math.exp(-dt * 4.5); G.vel.x *= k; G.vel.z *= k; if (Math.hypot(G.vel.x, G.vel.z) < 0.05 || G.follow) G.vel = null; }
     const b = G.band;
     if (b) {
-      let rem = dt * M.speed;
+      const nxt = b.to || b.path[0]; let rem = dt * M.speed * (M.speedK && nxt ? M.speedK(b.from, nxt) : 1);
       while (rem > 0) {
         if (!b.to) { if (!b.path.length) break; b.to = b.path.shift(); b.prog = 0; G.dots = b.path.slice(); }
         const len = Math.hypot(b.to.x - b.from.x, b.to.z - b.from.z) || 1, step = Math.min(rem, (1 - b.prog) * len);
@@ -399,7 +445,12 @@
     placeCamera();
     const now = G.now, R = D * 2.2; let rising = false, builds = 0;
     const want = [];
-    for (const t of W.list) {
+    // far away: the simple island; the chunks are built in the background from the start, a few per frame
+    lodStep(lodOn ? 12 : 2);
+    if (!lodOn && G.zoom < LOD_IN && !lodQueue.length) lodOn = true; else if (lodOn && G.zoom > LOD_OUT) { lodOn = false; for (const t of W.list) t.b3 = null; }
+    lodGroup.visible = lodOn; tileGroup.visible = !lodOn;
+    if (lodOn && (lodTick = (lodTick + 1) % 6) === 0) for (const m of lodChunks) lodColour(m);
+    for (const t of (lodOn ? [] : W.list)) {
       if (Math.abs(t.x - G.cam.x) > R || Math.abs(t.z - G.cam.z) > R) { if (t.m3 && t.m3.parent) tileGroup.remove(t.m3); t.b3 = null; continue; }
       v3.set(t.x, t.kind ? Math.min(1.2, W.STEP[t.kind] * 2) : SEA_Y, t.z).project(camera);
       const on = v3.z < 1 && v3.x > -1.3 && v3.x < 1.3 && v3.y > -1.45 && v3.y < 1.3;
@@ -417,7 +468,7 @@
     }
     // build the nearest missing tiles first, a few per frame, so the frame rate stays smooth
     want.sort((a, b) => a[0] - b[0]);
-    for (const [, t] of want) { if (builds >= (first ? 400 : G.zoom < 0.6 ? 30 : 6)) break; t.m3 = buildTile(t); builds++; }
+    for (const [, t] of want) { if (builds >= (first ? 400 : G.zoom < 0.6 ? 30 : 10)) break; t.m3 = buildTile(t); builds++; }
     if (want.length > builds) rising = true;
     first = false;
     // motes: each region has its own — fireflies over the marsh, embers in the foundry, blowing sand in the dunes
@@ -456,7 +507,7 @@
     for (let i = sh; i < shadows.length; i++) shadows[i].visible = false;
     // shadows are redrawn only when the view or the land has moved
     if (shadowK > 0.01 && (rising || lastCam.distanceToSquared(camera.position) > 0.01)) { renderer.shadowMap.needsUpdate = true; lastCam.copy(camera.position); }
-    const edges = M.quality >= 1, far = G.zoom < 0.42 || M.quality < 1;
+    const edges = M.quality >= 1 && !lodOn, far = G.zoom < 0.42 || M.quality < 1;
     uSway.value = far ? 0 : 1;
     renderer.setClearColor(mist, 1);
     if (edges) { renderer.setRenderTarget(depthRT); renderer.clear(); camera.layers.set(0); scene.overrideMaterial = depthOnly; renderer.render(scene, camera); scene.overrideMaterial = null; }
@@ -484,7 +535,7 @@
     const sps = pool.filter((s) => s.visible && s.userData.sp && s.userData.sp.pick);
     const hs = ray.intersectObjects(sps, false);
     if (hs.length) return { s: hs[0].object.userData.sp, t: null };
-    const ht = ray.intersectObjects(tileGroup.children, true);
+    const ht = ray.intersectObjects(lodOn ? lodGroup.children : tileGroup.children, true);
     if (ht.length) return { t: W.at(...W.xzToHex(ht[0].point.x, ht[0].point.z)) || null, s: null };
     return { t: null, s: null };
   };

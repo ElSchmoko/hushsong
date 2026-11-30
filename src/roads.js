@@ -57,6 +57,7 @@
     const rnd = H.rng(W.hash(g.home.q * 31 + gen * 7, g.home.r * 17 + gen) * 1e9), P = Rd.place(g.place), n = g.guard ? 2 + (g.lv >= 4 ? 1 : 0) : g.lv <= 2 ? 1 + Math.floor(rnd() * 2) : 2 + Math.floor(rnd() * 2);
     const din = Array.from({ length: n }, () => ({ id: P.din[Math.floor(rnd() * P.din.length)], lvl: Math.max(1, g.lv - (rnd() < 0.4 ? 1 : 0)) }));
     const have = S.pets.length; if (have < 3 && rnd() > 0.1) din.length = Math.min(din.length, Math.max(1, have));
+    if (Rd.has('quiet') && din.length > 1) din.length--;
     return { din, pet: null };
   };
   // A patrol is out on the map unless it was beaten since the last rest. Guards stay beaten; tutorial fights only show during their quest.
@@ -91,27 +92,34 @@
   Rd.capTotal = (reg) => Rd.capsOf(reg || Rd.curReg()).length;
   Rd.capAll = () => R.CAPS.filter((id) => Rd.S.caps[id]).length;
   Rd.bonus = () => {
-    const S = Rd.S, b = { xp: 0, hp: 0, poise: 0, tempo: 0, join: 0, notes: 0 };
+    const S = Rd.S, b = { xp: 0, hp: 0, poise: 0, tempo: 0, join: 0, notes: 0, recover: 0 };
     for (const id of R.CAPS) if (S.caps[id]) {
       const P = Rd.place(id); for (const k in P.bonus) b[k] += P.bonus[k];
-      b.notes += P.yield; for (const bid of S.builds[id] || []) { const B = R.BUILDS[bid]; b.notes += B.notes || 0; b.xp += B.xp || 0; b.hp += B.hp || 0; }
+      b.notes += P.yield; for (const bid of S.builds[id] || []) { const B = R.BUILDS[bid]; b.notes += B.notes || 0; b.xp += B.xp || 0; b.hp += B.hp || 0; b.join += B.join || 0; b.recover += B.recover || 0; }
     }
     if (Rd.has('neighbour')) b.notes = Math.round(b.notes * 1.5);
     if (Rd.has('kind')) b.join += 0.05;
+    if (Rd.has('charm')) b.join += 0.1;
+    if (Rd.has('tough')) b.hp += 0.05;
     if (Rd.has('crier')) { b.poise += Rd.capAll(); b.hp += 0.02 * Rd.capAll(); }
     b.hp += 0.05 * Object.keys(S.bosses).length;   // each region's song, once its boss is gone
     return b;
   };
   Rd.buildCost = (bid) => Math.round(R.BUILDS[bid].cost * (Rd.has('hands') ? 0.75 : 1));
+  Rd.slots = () => (Rd.has('expand') ? 4 : 3);
+  Rd.buildOpen = (bid) => !R.BUILDS[bid].tech || Rd.has(R.BUILDS[bid].tech);
   Rd.build = (placeId, bid) => {
     const S = Rd.S, have = (S.builds[placeId] = S.builds[placeId] || []), c = Rd.buildCost(bid);
-    if (!S.caps[placeId] || have.includes(bid) || S.notes < c) return false;
+    if (!S.caps[placeId] || have.includes(bid) || S.notes < c || !Rd.buildOpen(bid) || have.length >= Rd.slots()) return false;
     S.notes -= c; have.push(bid); Rd.check('build'); return true;
   };
-  Rd.points = () => Rd.S.plv - 1 - Object.keys(Rd.S.talents).length;
-  Rd.treePoints = (tree) => tree.talents.filter((t) => Rd.has(t.id)).length;
-  Rd.canTalent = (tree, t) => !Rd.has(t.id) && Rd.points() > 0 && Rd.treePoints(tree) >= (t.need || 0);
-  Rd.takeTalent = (tree, t) => { if (!Rd.canTalent(tree, t)) return false; Rd.S.talents[t.id] = 1; Rd.check('talent'); return true; };
+  // the tech tree: one point per player level; a node needs the ones above it
+  Rd.tech = (id) => R.TECH.find((t) => t.id === id);
+  Rd.spent = () => Object.keys(Rd.S.talents).reduce((a, id) => a + ((Rd.tech(id) || {}).cost || 1), 0);
+  Rd.points = () => Math.max(0, Rd.S.plv - 1 - Rd.spent());
+  Rd.techOpen = (t) => (t.req || []).every(Rd.has);
+  Rd.canTech = (t) => !Rd.has(t.id) && Rd.techOpen(t) && Rd.points() >= t.cost;
+  Rd.learn = (t) => { if (!Rd.canTech(t)) return false; Rd.S.talents[t.id] = 1; Rd.check('talent'); Rd.save(); return true; };
 
   /* ---------- join chances ---------- */
   Rd.joinChance = (sp, dinFirst) => {
@@ -127,7 +135,7 @@
   /* ---------- battles ---------- */
   // fight: what is about to be fought. kind: group, keeper, boss, chapel, glade.
   // A wild pet is never shown on the map: it may turn up with the Din when the fight starts.
-  Rd.fightGroup = (g) => { const f = Rd.foes(g); let pet = f.pet; if (!pet && !g.guard && !g.fixed && Math.random() < R.WILD_CHANCE) { const pool = R.WILD[g.home.reg][groundOf(g.home)]; pet = { sp: pool[Math.floor(Math.random() * pool.length)], lvl: g.lv }; if (Rd.S.pets.length < 3 && f.din.length > 1) f.din.pop(); } Rd.S.fight = { kind: 'group', id: g.id, din: f.din, pet }; Rd.save(); };
+  Rd.fightGroup = (g) => { const f = Rd.foes(g); let pet = f.pet; if (!pet && !g.guard && !g.fixed && Math.random() < R.WILD_CHANCE + (Rd.has('lure') ? 0.15 : 0)) { const pool = R.WILD[g.home.reg][groundOf(g.home)]; pet = { sp: pool[Math.floor(Math.random() * pool.length)], lvl: g.lv }; if (Rd.S.pets.length < 3 && f.din.length > 1) f.din.pop(); } Rd.S.fight = { kind: 'group', id: g.id, din: f.din, pet }; Rd.save(); };
   Rd.fightKeeper = (placeId) => { const P = Rd.place(placeId); Rd.S.fight = { kind: 'keeper', id: placeId, din: [{ id: P.keeper, lvl: P.lv[1], loud: 1 }, { id: P.din[0], lvl: P.lv[0] }] }; Rd.save(); };
   Rd.fightBoss = (id) => { const P = Rd.place(id || 'lily'); Rd.S.fight = { kind: 'boss', id: P.id, boss: 1, din: [{ id: P.boss, lvl: P.lv[0] }].concat(P.adds.map((a) => ({ id: a, lvl: P.lv[1] }))) }; Rd.save(); };
   Rd.fightGlade = (id) => { const P = Rd.place(id || 'glade'); Rd.S.fight = { kind: 'glade', id: P.id, din: [], pet: { sp: P.pet, lvl: P.lv, sure: !Rd.owns(P.pet) } }; Rd.save(); };
@@ -179,11 +187,11 @@
     }
     // what the fight was for
     if (f.kind === 'group') { const st = (S.groups[f.id] = S.groups[f.id] || { gen: S.gen }); st.beaten = 1; const g0 = Rd.group(f.id);
-      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const n = opts[Math.floor(rnd() * opts.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
+      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const pool = opts.filter((g) => g.place === g0.place), n = pool[Math.floor(rnd() * pool.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
     if (f.kind === 'siege') {
       // health carries on: what each pet has left, plus a tenth back. A pet that fell stays down until a well.
       const sg = S.siege; out.hpBefore = {}; out.hpAfter = {};
-      for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + R.SIEGE.recover) : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
+      for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; const back = R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + back) : Rd.has('rally') ? 0.1 : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
       sg.room = f.room + 1; out.siegeRoom = sg.room;
       if (f.keeper) { S.caps[f.id] = 1; out.capture = f.id; out.siegeWon = f.id; S.lastVenue = f.id; S.siege = null; out.pups += Rd.gainPlayer(R.SIEGE.xp); out.pxp += R.SIEGE.xp; }
     }
@@ -252,7 +260,7 @@
   Rd.evolve = (pet, formId) => Rd.evoCheck(pet, formId).ok && H.evolve(Rd.S, pet, formId);
 
   /* ---------- shells ---------- */
-  Rd.shellPrice = () => Math.round(R.SHELL_PRICE * (1 + R.SHELL_STEP * Rd.S.bought));
+  Rd.shellPrice = () => Math.round(R.SHELL_PRICE * (1 + R.SHELL_STEP * Rd.S.bought) * (Rd.has('haggle') ? 0.75 : 1));
   Rd.buyShell = () => { const S = Rd.S, c = Rd.shellPrice(); if (S.notes < c) return null; S.notes -= c; S.bought++; S.shells++; const r = Rd.openShell(); Rd.save(); return r; };
   Rd.openShell = (rnd) => {
     const S = Rd.S; if (S.shells <= 0) return null; S.shells--;
