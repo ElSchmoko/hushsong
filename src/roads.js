@@ -132,8 +132,7 @@
   Rd.fightBoss = (id) => { const P = Rd.place(id || 'lily'); Rd.S.fight = { kind: 'boss', id: P.id, boss: 1, din: [{ id: P.boss, lvl: P.lv[0] }].concat(P.adds.map((a) => ({ id: a, lvl: P.lv[1] }))) }; Rd.save(); };
   Rd.fightGlade = (id) => { const P = Rd.place(id || 'glade'); Rd.S.fight = { kind: 'glade', id: P.id, din: [], pet: { sp: P.pet, lvl: P.lv, sure: !Rd.owns(P.pet) } }; Rd.save(); };
   Rd.fightRoom = (i) => { const rm = R.CHAPEL.rooms[i]; Rd.S.fight = rm.t === 'boss' ? { kind: 'chapel', room: i, boss: 1, din: [{ id: rm.boss, lvl: rm.lv }].concat(rm.adds.map((a) => ({ id: a, lvl: rm.lv - 1 }))) }
-    : rm.t === 'pet' ? { kind: 'chapel', room: i, din: [], pet: { sp: rm.pet, lvl: rm.lv, sure: !Rd.owns(rm.pet) } }
-      : { kind: 'chapel', room: i, din: rm.din.map((id, k) => ({ id, lvl: rm.lv, loud: rm.loud && k === 0 })) }; Rd.save(); };
+      : { kind: 'chapel', room: i, din: rm.din.map((id, k) => ({ id, lvl: rm.lv, loud: rm.loud && k === 0 })), pet: Math.random() < R.CHAPEL.petChance ? { sp: R.CHAPEL.pet, lvl: rm.lv } : null }; Rd.save(); };
   Rd.stage = () => {
     const S = Rd.S, f = S.fight, t = S.pos && W.at(S.pos.q, S.pos.r), reg = t ? t.reg : 'marsh', sing = !!(S.bosses[reg] || (t && t.owner && S.caps[t.owner]) || (f && f.kind === 'chapel' && S.chapel.cleared));
     return { region: f && f.kind === 'chapel' ? 'caves' : R.REGIONS[reg].bg, boss: !!(f && f.boss), level: f ? Math.max(...f.din.map((d) => d.lvl), f.pet ? f.pet.lvl : 1) : 1, sing };
@@ -145,7 +144,7 @@
     if (f.pet) { const u = H.buildRivalUnit(f.pet.sp, f.pet.lvl, 0.85); u.name = H.T('Wild {pet}', { pet: H.FORMS[f.pet.sp].n }); u.wild = f.pet.sp; enemies.push(u); S.book[f.pet.sp] = Math.max(S.book[f.pet.sp] || 0, 2); }
     const live = pets.filter(Boolean), ens = live.length === 3 ? H.ensembleOf(live.map((p) => H.SPECIES[Rd.species(p)].family)) : null;
     const battle = new H.Battle({ allies, enemies, rng: rnd, ensemble: ens ? ens.id : null });
-    for (const u of battle.units) if (u.side === 0 && u.petId == null && pets[u.slot]) u.petId = pets[u.slot].id;   // which pet is which, for health that carries over
+    for (const u of battle.units) { if (u.side === 0 && u.petId == null && pets[u.slot]) u.petId = pets[u.slot].id; if (u.spec && u.spec.wild) u.wild = u.spec.wild; }   // the battle copies only some fields from what it is given   // which pet is which, for health that carries over
     if (sg) for (const u of battle.units) if (u.side === 0 && u.petId) u.hp = Math.max(1, Math.round(u.max * Rd.siegeHp(Rd.pet(u.petId))));
     // note who falls in which order: a wild pet is easier to win over once its Din are beaten
     battle.fallOrder = []; const emit = battle.emit.bind(battle);
@@ -228,7 +227,7 @@
   };
   Rd.chapelDone = () => {
     const S = Rd.S, first = !S.chapel.cleared, out = { first, echo: 0 };
-    if (first) { S.chapel.cleared = 1; S.echo += R.CHAPEL.reward.echo; out.echo = R.CHAPEL.reward.echo; }
+    if (first) { S.chapel.cleared = 1; S.echo += R.CHAPEL.reward.echo; out.echo = R.CHAPEL.reward.echo; S.shells += R.CHAPEL.reward.shells; out.shell = Rd.openShell(); }
     S.chapel.runs++; S.chapel.room = 0; Rd.check('chapel'); Rd.save(); return out;
   };
 

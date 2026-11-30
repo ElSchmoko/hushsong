@@ -126,7 +126,6 @@
         if (i < room) return; const X = i * ROOM - cam, done = i < room; if (X < -60 || X > Wu + 60 || done) return;
         if (rm.t === 'fight') rm.din.forEach((d, j) => spr(d, X + j * 26, floorY + 4 + (j % 2) * 6, 44, true));
         if (rm.t === 'chest') spr(opened[i] ? 'nd_rest' : 'ev_crate', X, floorY + 4, 36);
-        if (rm.t === 'pet') spr(rm.pet, X, floorY + 2, 42, true, true);
         if (rm.t === 'boss') { spr(rm.boss, X + 10, floorY + 6, 80, true); rm.adds.forEach((d, j) => spr(d, X - 34 - j * 24, floorY + 4, 40, true)); }
       });
       // candles that flicker in the foreground
@@ -145,11 +144,10 @@
     const advance = () => { room++; S.chapel.room = room; Rd.save(); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('done', j < room)); goal = room * ROOM - LEAD; waiting = false; if (room >= C.rooms.length) goal = room * ROOM; };
     const arrive = () => {
       waiting = true; if (shown === room) return; shown = room;
-      if (room >= C.rooms.length) { const out = Rd.chapelDone(); if (out.first) return UI.go('roadsstory', { scene: 'chapel' }); UI.toast(tr('Out into the daylight.')); return UI.go('roads', {}); }
+      if (room >= C.rooms.length) { const out = Rd.chapelDone(); if (out.first) return out.shell ? RU.reveal(out.shell, () => UI.go('roadsstory', { scene: 'chapel' })) : UI.go('roadsstory', { scene: 'chapel' }); UI.toast(tr('Out into the daylight.')); return UI.go('roads', {}); }
       const rm = C.rooms[room];
-      if (rm.t === 'fight') setInfo(H.T.list(rm.din.map((d) => H.DIN[d].n)), tr('Din in the dark, level {n}.', { n: rm.lv }), [[tr('Fight'), fight, 'coral']]);
+      if (rm.t === 'fight') setInfo(H.T.list(rm.din.map((d) => H.DIN[d].n)), tr('Din in the dark, level {n}.', { n: rm.lv }) + ' ' + (Rd.owns(C.pet) ? '' : tr('Somewhere down here a {pet} still sings.', { pet: S.book[C.pet] ? H.FORMS[C.pet].n : '???' })), [[tr('Fight'), fight, 'coral']]);
       if (rm.t === 'chest') setInfo(tr('An old chest'), tr('It is wet, but it opens.'), [[tr('Open'), () => { const r = Rd.chapelChest(room); opened[room] = 1; Au.sfx('coin'); UI.modal(UI.sp('ev_crate', 1.3), txt('disp center', tr('Inside')), box('row wrap center', UI.notes(r.notes)), r.item ? UI.itemRow(r.item) : null, key(tr('Take it'), () => { UI.closeModal(); room = S.chapel.room - 1; advance(); }, 'go wide')); }, 'gold']]);
-      if (rm.t === 'pet') setInfo(tr('Wild {pet}', { pet: H.FORMS[rm.pet].n }), Rd.owns(rm.pet) ? tr('Another {pet}, singing to itself.', { pet: H.FORMS[rm.pet].n }) : tr('A little songbook sings to itself, all grey. Win it over and it comes along.'), [[tr('Fight'), fight, 'coral']]);
       if (rm.t === 'boss') setInfo(H.DIN[rm.boss].n, tr('The noise at the bottom of the chapel. Level {n}.', { n: rm.lv }), [[tr('Fight'), fight, 'coral']]);
     };
     // back from a battle: the result first, then onwards

@@ -124,19 +124,19 @@
   ];
 
   /* ---------- the Drowned Chapel: a side-scrolling run ---------- */
-  // rooms in order. fight: Din in the way. chest: a reward. pet: a wild pet alone. boss: the end.
+  // rooms in order. fight: Din in the way. chest: a reward. boss: the end.
+  // pet: the dungeon's own pet. It lives nowhere else, and may turn up in any of the dungeon's fights.
   R.CHAPEL = {
-    n: 'Drowned Chapel', lv: 5,
+    n: 'Drowned Chapel', lv: 5, pet: 'doo', petChance: 0.2,
     rooms: [
       { t: 'fight', din: ['drip', 'squeal'], lv: 5 },
       { t: 'chest', notes: 40 },
       { t: 'fight', din: ['squeal', 'gibber', 'drip'], lv: 5 },
-      { t: 'pet', pet: 'doo', lv: 6 },
       { t: 'fight', din: ['drip', 'drip'], lv: 6, loud: 1 },
       { t: 'chest', notes: 60, item: 'r' },
       { t: 'boss', boss: 'rumble', adds: ['drip'], lv: 7 },
     ],
-    reward: { echo: 2 },
+    reward: { echo: 2, shells: 1 },
   };
 
   /* ---------- quests: the first hours, one thing at a time ---------- */
@@ -225,7 +225,7 @@
       { bg: '$reg', mode: 'sing', cast: [['$band', 0.5, 'hop']], line: '$story1' },
     ],
     chapel: [
-      { bg: 'caves', mode: 'hush', cast: [['doo', 0.5, 'hum']], line: 'Deep in the chapel, a little songbook kept singing all alone. It flutters over to your band.' },
+      { bg: 'caves', mode: 'hush', cast: [['shell', 0.5, 'hum']], line: 'At the bottom of the chapel, under the water, an old shell is still humming. Your band carries it up into the light.' },
       { bg: 'caves', mode: 'sing', cast: [['$band', 0.5, 'hop']], line: 'The chapel bells ring under the water. Up above, the whole marsh hears them.' },
     ],
     bossopen: [

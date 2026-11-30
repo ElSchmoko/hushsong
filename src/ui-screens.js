@@ -389,7 +389,7 @@
       if (busy || !S.shells) return; busy = true; boxEl.innerHTML = ''; foot.innerHTML = ''; boxEl.appendChild(el('div', 'rays'));
       const sh = UI.sp('shell', 2, { anim: false }); sh.classList.add('wob'); add(boxEl, sh, txt('disp big', '. . .')); Au.sfx('crack');
       setTimeout(() => { if (UI.cur.name !== 'shells') return; Au.sfx('crack'); }, 380);
-      setTimeout(() => { if (UI.cur.name !== 'shells') return; busy = false; if (!S.pets.length) choose(); else show(H.openShell(S, rnd)); }, window.__hsSpeed ? 30 : 820);
+      setTimeout(() => { if (UI.cur.name !== 'shells') return; busy = false; if (!S.pets.length) choose(); else { const r = H.openShell(S, rnd); if (window.__hsSpeed) return show(r); UI.save(); UI.shellShow({ form: r.pet.form, sp: r.sp, isNew: r.isNew, echo: r.echo }, () => show(r)); } }, window.__hsSpeed ? 30 : 380);
     };
     // The very first shell: three pets look out, and you take one.
     const choose = () => {

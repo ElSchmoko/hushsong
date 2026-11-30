@@ -206,7 +206,7 @@
     }
     if (P.dungeon) {
       if (S.quest < qIndex('wake') + 1) return setCard(placeName(P), tr('Dungeon · closed'), tr('Water fills the doorway. Come back once Hushwick is awake.'));
-      return setCard(placeName(P), tr('Dungeon') + (S.chapel.cleared ? ' · ' + tr('cleared') : ''), tr('A side-scrolling run: Din in the dark, a chest or two, and something that still sings at the end.'), [[tr('Go in'), () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadschapel', {})); }, 'gold']]);
+      return setCard(placeName(P), tr('Dungeon') + (S.chapel.cleared ? ' · ' + tr('cleared') : ''), tr('A side-scrolling run: Din in the dark, a chest or two, and something loud at the bottom.') + ' ' + (S.chapel.cleared ? '' : tr('The first time through, a shell waits at the end.') + ' ') + (Rd.owns(R.CHAPEL.pet) ? '' : tr('A rare pet lives down here. It sometimes turns up in a fight.')), [[tr('Go in'), () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadschapel', {})); }, 'gold']]);
     }
     if (P.secret === 'pet') {
       if (S.found[P.id]) return setCard(tr(P.n), tr('Secret · found'), tr('Just a stump and some flowers now.'));
@@ -240,15 +240,17 @@
     const pets = el('div', 'rd-pxp'); for (const r of out.pets.filter((x) => x.band)) { const p = Rd.pet(r.id); if (!p) continue; pets.appendChild(add(el('div', 'rd-pxr'), UI.sp(p.form, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', H.FORMS[p.form].n + ' · ' + tr('Lv {n}', { n: p.lvl })), UI.meter(p.xp / R.petNeed(p.lvl))), r.ups ? el('span', 'chip up', tr('Level up!')) : el('span', 'dim small', '+' + r.xp))); }
     kids.push(pets);
     if (out.item) kids.push(UI.itemRow(out.item));
-    if (out.shellOpen) kids.push(box('rd-lvup row', UI.sp(out.shellOpen.sp, 0.6, { anim: false }), txt('small', out.shellOpen.dup ? tr('<b>A shell!</b> {pet} again: +1 echo for it.', { pet: petName(out.shellOpen.sp) }) : tr('<b>A shell!</b> {pet} joins your band.', { pet: petName(out.shellOpen.sp) }))));
+    if (out.shellOpen) kids.push(box('rd-lvup row', UI.sp('shell', 0.6, { anim: false }), txt('small', tr('<b>A shell!</b> It opens when you go on.'))));
     const after = () => {
+      if (out.shellOpen && !out.shellShown) { out.shellShown = 1; UI.closeModal(); return RU.reveal(out.shellOpen, after); }
       UI.closeModal(); refresh();
       if (done) return done();
       if (out.capture) return capture(out.capture);
       if (out.boss) return UI.go('roadsstory', { scene: out.bossReg === 'marsh' ? 'finale' : 'finale_' + out.bossReg });
       idle(); nextUp();
     };
-    if (out.wild) {
+    if (out.wild && out.wild.shown && out.wild.joined) kids.push(box('rd-lvup row', UI.sp(out.wild.sp, 0.6, { anim: false }), txt('small', out.wild.dup ? tr('<b>{pet}</b> sang along: +1 echo for it.', { pet: petName(out.wild.sp) }) : tr('<b>{pet}</b> joined your band.', { pet: petName(out.wild.sp) }))));
+    if (out.wild && !out.wild.shown) {
       kids.push(key(tr('Continue'), () => joinScene(out.wild, after), 'go wide big'));
     } else kids.push(key(tr('Continue'), after, 'go wide big'));
     UI.modal(...kids);
@@ -330,7 +332,8 @@
     UI.modal(...kids);
   };
   // a shell opens the moment you get it
-  RU.reveal = (r) => { Au.sfx('win'); UI.confetti(30); UI.modal(UI.sp(r.sp, 1.8), txt('disp center', r.dup ? tr('{pet} again', { pet: petName(r.sp) }) : tr('{pet} joins your band!', { pet: petName(r.sp) })), txt('dim center', r.dup ? tr('It turns into an echo for {pet}.', { pet: petName(r.sp) }) : tr('Find it in your band.')), key(tr('Nice'), UI.closeModal, 'go wide')); };
+  // an opened shell, played out in full: r is { sp, pet, dup } from Rd.openShell
+  RU.reveal = (r, after) => { if (!r) return after && after(); UI.closeModal(); UI.shellShow({ form: r.pet ? r.pet.form : r.sp, sp: r.sp, isNew: !r.dup, echo: H.ECHO_DUP }, () => { refresh(); if (after) after(); }); };
   RU.shells = () => {
     const S = Rd.S;
     if (!S.shells) return UI.modal(UI.sp('shell', 1.4), txt('disp', tr('No shells')), txt('dim', tr('Shells are rare. Bosses, some quests, the Songbook and one merchant in Reedwick have them.')), key(tr('Close'), UI.closeModal, 'soft wide'));
