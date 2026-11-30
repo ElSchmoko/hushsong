@@ -66,7 +66,25 @@
   // an equipment row: icon, name, rarity, what it does
   UI.itemRow = (it, tag, right) => { const b = el(tag || 'div', 'item r-' + it.rar); if (tag === 'button') b.type = 'button'; UI.add(b, UI.icon(A.itemIcon(it), 1.25), el('div', 'grow', `<div class="rar">${H.RARITY[it.rar].n}</div><b>${H.itemName(it)}</b><div>${H.itemText(it)}</div>`)); if (right) { right.classList.add('who'); b.appendChild(right); } return b; };
   // the tab bar under the main screens
+  /* The Roads preview borrows the Band, Pets, Pet and Bag screens: while it is open, UI.S is its own save
+     (with the main save's settings), and UI.mainS keeps the main save safe. Battles always see the main save. */
+  const SHARED = { team: 1, pets: 1, pet: 1, bag: 1 };
+  UI.mainS = null; UI.rdOn = false;
+  UI.useRoads = (on) => {
+    if (on && H.Roads) { if (!H.Roads.S) H.Roads.load(); if (!UI.mainS) UI.mainS = UI.S; UI.S = H.Roads.view(UI.mainS); }
+    else if (!on && UI.mainS) { UI.S = UI.mainS; UI.mainS = null; }
+  };
+  const roadsNav = (cur) => {
+    const Rd = H.Roads, RS = Rd.S, n = el('div', 'nav rdnav');
+    const evo = RS.pets.some((p) => H.nextForms(p).some((k) => Rd.evoCheck(p, k).ok)) || Object.keys(H.ROADS.BOOKS).some((r) => Rd.regOpen(r) && Rd.bookDone(r) && !RS.flags[Rd.bookFlag(r)]);
+    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['talents', 'ic_star', tr('Talents'), Rd.points()], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
+      const b = el('button', 'tab' + (id === cur ? ' on' : '')); b.type = 'button'; if (id === cur) b.setAttribute('aria-current', 'page'); UI.add(b, UI.icon(icon, 1), el('span', '', name)); if (pip) b.appendChild(el('span', 'pip', String(pip)));
+      b.addEventListener('click', () => { if (id === cur && id !== 'talents') return; Au.sfx('tap'); if (id === 'talents') { if (UI.cur && UI.cur.name === 'roads' && UI.Roads.talents) UI.Roads.talents(); else UI.go('roads', { talents: 1 }); } else UI.go(id, {}); }); n.appendChild(b);
+    }
+    return n;
+  };
   UI.nav = (cur) => {
+    if (UI.mainS) return roadsNav(cur);
     const S = UI.S, n = el('div', 'nav');
     for (const [id, icon, name, pip] of [['home', 'ic_home', tr('Home'), H.recordsReady(S) ? '!' : 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), H.canEvolveAny(S) ? '!' : 0], ['shells', 'ic_shell', tr('Shells'), S.shells], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(S).length ? '!' : 0]]) {
       const b = el('button', 'tab' + (id === cur ? ' on' : '')); b.type = 'button'; if (id === cur) b.setAttribute('aria-current', 'page'); UI.add(b, UI.icon(icon, icon === 'ic_shell' ? 1.16 : 1), el('span', '', name)); if (pip) b.appendChild(el('span', 'pip', String(pip))); UI.coach(b, id === 'shells' && S.flags.coach === 'shell' && cur !== 'shells', tr('Open your shell here'));
@@ -125,12 +143,14 @@
     UI.S = S; return S;
   };
   let saveT = null;
-  UI.save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(UI.S)); } catch (e) { /* storage unavailable: play on without saving */ } }, 120); };
+  UI.save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(UI.mainS || UI.S)); if (UI.mainS) H.Roads.save(); } catch (e) { /* storage unavailable: play on without saving */ } }, 120); };
   UI.wipe = () => { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } UI.S = H.newState(); };
 
   UI.go = (name, params) => {
     const scr = document.getElementById('screen'); if (UI.cur && UI.cur.leave) UI.cur.leave();
-    scr.innerHTML = ''; UI.closeModal(); UI.cur = { name, params: params || {} }; if (name === 'battle') document.querySelectorAll('.confetti').forEach((c) => c.remove());
+    scr.innerHTML = ''; UI.closeModal(); UI.cur = { name, params: params || {} };
+    if (name.indexOf('roads') === 0) UI.rdOn = true; else if (!SHARED[name] && name !== 'battle') UI.rdOn = false;
+    UI.useRoads(UI.rdOn && name !== 'battle'); if (name === 'battle') document.querySelectorAll('.confetti').forEach((c) => c.remove());
     let out;
     try { out = UI.screens[name](scr, params || {}) || {}; }
     catch (e) { console.error(e); if (name === 'home' || name === 'title') throw e; UI.toast(tr('Something went wrong there. Back to Home.')); return UI.go('home'); }
@@ -149,6 +169,7 @@
     if (name === 'intro' || (name === 'shells' && !UI.S.pets.length)) return true;   // the first minutes: the story and the first shell lead on by themselves
     if (name === 'story' || name === 'bossreward') { const k = document.querySelector('#screen .key.go'); if (k) k.click(); return true; }
     const b = document.querySelector('#screen .backk'); if (b) { b.click(); return true; }
+    if (UI.rdOn && STEP[name]) { Au.sfx('back'); UI.go('roads', {}); return true; }
     if (STEP[name]) { Au.sfx('back'); UI.go(STEP[name], {}); return true; }
     return false;
   };
@@ -248,7 +269,7 @@
       try { history.replaceState({ hs: 'root' }, ''); history.pushState({ hs: 'top' }, ''); } catch (e) { /* no history */ }
       window.addEventListener('popstate', () => { if (UI.back()) { try { history.pushState({ hs: 'top' }, ''); } catch (e) { /* no history */ } } else history.back(); });
     }
-    if (H.Net) { H.Net.flush(UI.S, UI.save); window.addEventListener('online', () => H.Net.flush(UI.S, UI.save)); }
+    if (H.Net) { H.Net.flush(UI.S, UI.save); window.addEventListener('online', () => H.Net.flush(UI.mainS || UI.S, UI.save)); }
     const st = UI.S.settings; Au.vol.music = st.music; Au.vol.sfx = st.sfx; Au.vol.sound = st.sound;
     // On a phone the keyboard shrinks the window: while a text field has focus, keep the layout as it is (a redraw would drop the field and close the keyboard), and look again once typing is done.
     const typing = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'); };

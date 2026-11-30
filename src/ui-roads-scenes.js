@@ -1,4 +1,4 @@
-/* Hushsong Roads (preview) — the story player, the band screen and the side-scrolling Drowned Chapel. */
+/* Hushsong Roads (preview) — the story player, the Records screen and the side-scrolling Drowned Chapel. */
 (function (H) {
   'use strict';
   const UI = H.UI, A = H.Art, Au = H.Audio, el = UI.el, add = UI.add, box = UI.box, txt = UI.txt, key = UI.key, tr = (s, v) => H.T(s, v);
@@ -51,60 +51,41 @@
     return { leave: () => clearInterval(typer) };
   };
 
-  /* ---------- the band: three in the band, everyone else waiting ---------- */
-  UI.screens.roadsband = (root) => {
-    if (!Rd.S) Rd.load(); const S = Rd.S;
-    root.appendChild(UI.topbar(tr('Your band'), () => UI.go('roads', {})));
-    const sc = el('div', 'scroll pad'); root.appendChild(sc);
-    const slots = el('div', 'rd-slots');
-    S.band.forEach((id, k) => {
-      const p = id && Rd.pet(id), b = el('button', 'rd-slot'); b.type = 'button';
-      if (p) add(b, UI.sp(p.form, 1.1), el('b', '', H.FORMS[p.form].n), el('span', 'small', tr('Lv {n}', { n: p.lvl }))); else add(b, UI.icon('ic_plus', 1.2), el('span', 'small dim', tr('Empty')));
-      b.addEventListener('click', () => { Au.sfx('tap'); p ? petSheet(p) : pickFor(k); }); slots.appendChild(b);
-    });
-    add(sc, txt('label', tr('In the band')), slots, txt('label', tr('All pets ({n})', { n: S.pets.length })));
-    const list = el('div', 'rd-plist');
-    for (const p of S.pets.slice().sort((a, b) => b.lvl - a.lvl)) {
-      const b = el('button', 'rd-prow' + (S.band.includes(p.id) ? ' inb' : '')); b.type = 'button';
-      add(b, UI.sp(p.form, 0.6, { anim: false }), add(el('div', 'grow'), el('b', '', H.FORMS[p.form].n), box('row', UI.famChip(H.SPECIES[Rd.species(p)].family), el('span', 'small', tr('Lv {n}', { n: p.lvl })))), UI.meter(p.xp / R.petNeed(p.lvl)));
-      b.addEventListener('click', () => { Au.sfx('tap'); petSheet(p); }); list.appendChild(b);
-    }
-    sc.appendChild(list);
-    if (Rd.has('warmup')) sc.appendChild(txt('small dim center', tr('Warm-Up: pets outside the band get half the XP.'))); else sc.appendChild(txt('small dim center', tr('Only pets in the band get XP from battles.')));
-    const pickFor = (k) => {
-      const kids = [txt('disp', tr('Who goes in?'))];
-      for (const p of S.pets.filter((x) => !S.band.includes(x.id))) { const b = el('button', 'rd-prow'); b.type = 'button'; add(b, UI.sp(p.form, 0.6, { anim: false }), add(el('div', 'grow'), el('b', '', H.FORMS[p.form].n), el('span', 'small', tr('Lv {n}', { n: p.lvl })))); b.addEventListener('click', () => { Rd.setBand(k, p.id); Rd.save(); UI.closeModal(); UI.redraw(); }); kids.push(b); }
-      if (kids.length === 1) kids.push(txt('dim', tr('Everyone is already in the band.')));
-      kids.push(key(tr('Close'), UI.closeModal, 'soft wide')); UI.modal(...kids);
+  /* ---------- records: the quest log and achievements, laid out like the main game's Records ---------- */
+  UI.screens.roadsrecords = (root) => {
+    if (!Rd.S) Rd.load(); const S = Rd.S; UI.music('camp', R.REGIONS[Rd.hereReg()].bg);
+    const order = { ready: 0, open: 1, claimed: 2 };
+    const reward = (r) => { const rew = el('div', 'row small rew'); if (r.shells) rew.appendChild(UI.purse('ic_shell', '+' + r.shells, tr('Shells'))); if (r.echo) rew.appendChild(UI.purse('ic_echo', '+' + r.echo, tr('Echoes'))); if (r.notes) rew.appendChild(UI.purse('ic_note', '+' + r.notes, tr('Notes'))); return rew; };
+    const claim = (r) => {
+      const got = Rd.claimRec(r.id); if (!got) return; Au.sfx('win'); draw();
+      UI.modal(box('row center spinin', UI.icon('ic_record', 4)), txt('disp big center', tr(r.n)), txt('center', tr(r.d)), reward(r), key(tr('Great'), () => { UI.closeModal(); if (got.shell) RU.reveal(got.shell); }, 'go wide big'));
     };
-    const petSheet = (p) => {
-      const kit = H.kitOf(p.form), st = H.petStats(p, p.lvl), m = { hp: 0, vol: 0, poise: 0, tempo: 0 }; for (const pk of H.petPerks(p, S)) if (pk.mod) for (const k in m) if (pk.mod[k]) m[k] += pk.mod[k];
-      const kids = [add(el('div', 'rd-phead'), UI.sp(p.form, 1.3), add(el('div', 'grow col'), txt('disp', H.FORMS[p.form].n), box('row wrap', UI.famChip(H.SPECIES[Rd.species(p)].family), UI.roleChip(kit.role), el('span', 'chip', tr('Lv {n}', { n: p.lvl }))), UI.meter(p.xp / R.petNeed(p.lvl))))];
-      kids.push(el('div', 'stats', UI.statsHTML([[Math.round(st.hp * (1 + m.hp)), H.T.k('HP')], [Math.round(st.vol * (1 + m.vol)), H.T.k('Power')], [Math.round(st.poise + m.poise), H.T.k('Guard')], [Math.round(st.tempo * (1 + m.tempo)), H.T.k('Speed')]])));
-      for (const [kind, ab] of [['beat', kit.beat], ['phrase', kit.phrase], ['finale', kit.finale]]) if (ab) kids.push(UI.moveCard(kind, ab));
-      if (kit.passive) kids.push(UI.moveCard('passive', kit.passive));
-      kids.push(txt('label', tr('Gear')));
-      [0, 1].forEach((slot) => {
-        const id = p.gear[slot], it = id && S.items.find((x) => x.id === id), b = el('button', 'rd-gslot'); b.type = 'button';
-        if (it) b.appendChild(UI.itemRow(it)); else add(b, UI.icon('ic_plus', 0.9), el('span', 'dim', tr('Empty slot')));
-        b.addEventListener('click', () => gearFor(p, slot)); kids.push(b);
+    const draw = () => {
+      const keep = root.querySelector('.scroll'), top = keep ? keep.scrollTop : 0;
+      root.innerHTML = ''; const bar = el('div', 'bar'); add(bar, txt('disp', tr('Records')), ...UI.wallet()); root.appendChild(bar);
+      const body = el('div', 'scroll'), pad = el('div', 'pad'); pad.style.paddingTop = '0';
+      // the quest log: done ones ticked, the current one open, later ones hidden
+      const qs = R.QUESTS.filter((q) => !q.end), done = Math.min(S.quest, qs.length);
+      pad.appendChild(box('row between cathd', txt('disp', tr('Quests')), txt('chip', done + ' / ' + qs.length)));
+      R.QUESTS.forEach((q, i) => {
+        if (i > S.quest) return; const cur = i === S.quest, c = el('div', 'rec ' + (cur ? 'open' : 'claimed'));
+        add(c, UI.icon(cur ? 'ic_bang' : 'ic_record', 1.5), add(el('div', 'grow col'), el('b', 'rn', tr(q.n)), el('div', 'small', tr(q.goal)), cur && !q.end ? el('div', 'small dim', tr(q.talk)) : null), cur ? null : UI.icon('ic_check', 1.2));
+        pad.appendChild(c);
       });
-      const ch = H.childrenOf(p.form);
-      if (ch.length) { kids.push(txt('label', tr('Evolve'))); for (const f of ch) { const c = Rd.evoCheck(p, f), b = key('', () => { if (Rd.evolve(p, f)) { Au.sfx('evolve'); UI.confetti(30); Rd.save(); UI.closeModal(); UI.redraw(); } }, c.ok ? 'gold wide' : 'soft wide'); add(b, UI.sp(f, 0.5, { anim: false }), el('span', 'grow', H.FORMS[f].n + ' · ' + H.ROLES[H.kitOf(f).role].n), el('span', 'small', c.ok ? tr('{n} echoes', { n: c.cost }) : c.why || '')); b.disabled = !c.ok; kids.push(b); } }
-      const inBand = S.band.indexOf(p.id);
-      if (inBand < 0) kids.push(box('row', ...[0, 1, 2].map((k) => key(tr('Slot {n}', { n: k + 1 }), () => { Rd.setBand(k, p.id); Rd.save(); UI.closeModal(); UI.redraw(); }, 'go grow'))));
-      else if (S.band.filter(Boolean).length > 1) kids.push(key(tr('Take out of the band'), () => { S.band[inBand] = null; Rd.save(); UI.closeModal(); UI.redraw(); }, 'soft wide'));
-      kids.push(key(tr('Close'), UI.closeModal, 'soft wide')); UI.modal(...kids);
+      if (S.quest < R.QUESTS.length - 1) pad.appendChild(txt('small dim center', tr('{n} more quests ahead.', { n: R.QUESTS.length - 1 - S.quest })));
+      for (const [cat, name] of R.RECORD_CATS) {
+        const list = R.RECORDS.filter((r) => r.cat === cat), n = list.filter((r) => S.recs[r.id]).length;
+        pad.appendChild(box('row between cathd', txt('disp', tr(name)), txt('chip', n + ' / ' + list.length)));
+        list.slice().sort((a, b) => order[Rd.recState(a)] - order[Rd.recState(b)]).forEach((r) => {
+          const state = Rd.recState(r), [a, b] = r.prog(S), c = el('div', 'rec ' + state), m = UI.meter(Math.min(1, a / b)); m.classList.add('gold');
+          add(c, UI.icon(state === 'open' ? 'ic_recordoff' : 'ic_record', 1.5), add(el('div', 'grow col'), el('b', 'rn', tr(r.n)), el('div', 'small', tr(r.d)), state === 'claimed' || b === 1 ? null : box('row', add(el('div', 'grow'), m), txt('small dim', `${UI.fmt(Math.min(a, b))} / ${UI.fmt(b)}`)), state === 'claimed' ? null : reward(r)));
+          if (state === 'ready') c.appendChild(key(tr('Claim'), () => claim(r), 'go sm')); else if (state === 'claimed') c.appendChild(UI.icon('ic_check', 1.2));
+          pad.appendChild(c);
+        });
+      }
+      body.appendChild(pad); add(root, body, UI.nav('roadsrecords')); body.scrollTop = top;
     };
-    const gearFor = (p, slot) => {
-      const kids = [txt('disp', tr('Gear for {pet}', { pet: H.FORMS[p.form].n }))];
-      if (p.gear[slot]) kids.push(key(tr('Take it off'), () => { p.gear[slot] = null; Rd.save(); UI.closeModal(); petSheet(p); }, 'soft wide'));
-      const spare = S.items.filter((it) => !Rd.itemOwner(it.id));
-      for (const it of spare) { const b = UI.itemRow(it, 'button'); b.addEventListener('click', () => { Rd.equip(p, slot, it.id); Rd.save(); UI.closeModal(); petSheet(p); }); kids.push(b); }
-      if (!spare.length) kids.push(txt('dim', tr('No spare gear. Din sometimes drop some, and chests hold more.')));
-      kids.push(key(tr('Back'), () => { UI.closeModal(); petSheet(p); }, 'soft wide')); UI.modal(...kids);
-    };
-    return {};
+    draw();
   };
 
   /* ---------- the Drowned Chapel: a side-scrolling run ---------- */

@@ -8,7 +8,7 @@
   /* ---------- the save ---------- */
   Rd.fresh = () => ({ v: 1, started: 0, pets: [], band: [null, null, null], nextId: 1, items: [], nextItem: 1, notes: 0, echo: 0, petEcho: {}, seen: {}, shells: 0, bought: 0,
     plv: 1, pxp: 0, talents: {}, quest: 0, caps: {}, builds: {}, book: {}, meets: {}, groups: {}, gen: 1, hum: {}, found: {}, pos: null, lastVenue: 'hush',
-    chapel: { room: 0, cleared: 0, runs: 0 }, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {} });
+    chapel: { room: 0, cleared: 0, runs: 0 }, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {}, ens: {}, stats: {}, recs: {} });
   Rd.load = () => {
     let S = null; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
     if (!S || S.v !== 1) S = Rd.fresh();
@@ -213,8 +213,8 @@
   /* ---------- evolving: a pet needs the level and the echoes ---------- */
   Rd.evoCheck = (pet, formId) => {
     const f = H.FORMS[formId], need = R.EVO_LV[f.tier] || 99;
-    if (pet.lvl < need) return { ok: false, why: H.T('Needs level {n}', { n: need }) };
-    return H.evoCheck(Rd.S, pet, formId);
+    const c = H.evoCheck(Rd.S, pet, formId);
+    return pet.lvl < need ? Object.assign({}, c, { ok: false, lv: need }) : c;
   };
   Rd.evolve = (pet, formId) => Rd.evoCheck(pet, formId).ok && H.evolve(Rd.S, pet, formId);
 
@@ -255,6 +255,22 @@
   Rd.bookFlag = (reg) => (reg && reg !== 'marsh' ? 'book_' + reg : 'book');
   Rd.bookDone = (reg) => R.BOOKS[reg || 'marsh'].every((sp) => Rd.S.book[sp] === 3);
   Rd.claimBook = (reg) => { const S = Rd.S, fl = Rd.bookFlag(reg); if (!Rd.bookDone(reg) || S.flags[fl]) return false; S.flags[fl] = 1; S.shells++; const r = Rd.openShell(); Rd.save(); return r; };
+
+  /* ---------- borrowed main-game screens: the fields they read ---------- */
+  Rd.view = (main) => {
+    const S = Rd.S;
+    if (!Object.getOwnPropertyDescriptor(S, 'team')) Object.defineProperty(S, 'team', { get: () => S.band, set: (v) => { S.band = v; }, enumerable: false, configurable: true });
+    Object.defineProperty(S, 'settings', { get: () => (main && main.settings) || {}, enumerable: false, configurable: true });
+    return S;
+  };
+
+  /* ---------- records: achievements with a reward each ---------- */
+  Rd.recState = (r) => (Rd.S.recs[r.id] ? 'claimed' : (() => { const [a, b] = r.prog(Rd.S); return a >= b ? 'ready' : 'open'; })());
+  Rd.recsReady = () => R.RECORDS.some((r) => Rd.recState(r) === 'ready');
+  Rd.claimRec = (id) => {
+    const S = Rd.S, r = R.RECORDS.find((x) => x.id === id); if (!r || Rd.recState(r) !== 'ready') return null;
+    S.recs[id] = 1; S.echo += r.echo || 0; S.notes += r.notes || 0; let shell = null; if (r.shells) { S.shells += r.shells; shell = Rd.openShell(); } Rd.save(); return { r, shell };
+  };
 
   /* ---------- quests ---------- */
   Rd.quest = () => R.QUESTS[Rd.S.quest] || null;

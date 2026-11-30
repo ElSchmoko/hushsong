@@ -183,6 +183,33 @@
   /* ---------- story scenes: what the story screen plays ---------- */
   // bg: a Hushsong backdrop; mode: grey (no music), hush, sing. Each beat: who is on stage, and the line under it.
   R.TILLY = { n: 'Tilly', sprite: 'warble' };
+  /* ---------- records: achievements on the road, each with a reward ---------- */
+  const maxLv = (S) => S.pets.reduce((m, p) => Math.max(m, p.lvl), 0), capN = (S) => Object.keys(S.caps).length;
+  const secrets = (k) => R.PLACES.filter((p) => p.secret === k).map((p) => p.id);
+  R.RECORD_CATS = [['road', 'On the road'], ['band', 'The band'], ['land', 'The land']];
+  R.RECORDS = [
+    { id: 'win10', cat: 'road', n: 'Warming Up', d: 'Win 10 battles.', prog: (S) => [S.wins, 10], echo: 1 },
+    { id: 'win50', cat: 'road', n: 'On Tour', d: 'Win 50 battles.', prog: (S) => [S.wins, 50], notes: 300 },
+    { id: 'win150', cat: 'road', n: 'Never Quiet', d: 'Win 150 battles.', prog: (S) => [S.wins, 150], shells: 1 },
+    { id: 'chapel3', cat: 'road', n: 'Bell Ringer', d: 'Reach the end of the Drowned Chapel 3 times.', prog: (S) => [S.chapel.runs, 3], echo: 1 },
+    { id: 'pages', cat: 'road', n: 'Lost Pages', d: 'Find every torn page.', prog: (S) => [secrets('page').filter((id) => S.found[id]).length, secrets('page').length], echo: 2 },
+    { id: 'hidden', cat: 'road', n: 'Hidden Friends', d: 'Win over every secret pet.', prog: (S) => [secrets('pet').filter((id) => S.found[id]).length, secrets('pet').length], shells: 1 },
+    { id: 'pets5', cat: 'band', n: 'Five-Piece', d: 'Have 5 pets.', prog: (S) => [S.pets.length, 5], echo: 1 },
+    { id: 'pets12', cat: 'band', n: 'Big Band', d: 'Have 12 pets.', prog: (S) => [S.pets.length, 12], shells: 1 },
+    { id: 'lv10', cat: 'band', n: 'Seasoned', d: 'Get a pet to level 10.', prog: (S) => [maxLv(S), 10], echo: 1 },
+    { id: 'lv25', cat: 'band', n: 'Headliner', d: 'Get a pet to level 25.', prog: (S) => [maxLv(S), 25], echo: 3 },
+    { id: 'evo', cat: 'band', n: 'Growing Up', d: 'Evolve a pet.', prog: (S) => [S.pets.some((p) => p.t1) ? 1 : 0, 1], notes: 150 },
+    { id: 'rare', cat: 'band', n: 'Polished', d: 'Own a Rare piece of equipment or better.', prog: (S) => [S.items.some((i) => i.rar !== 'c') ? 1 : 0, 1], notes: 100 },
+    { id: 'tal5', cat: 'band', n: 'Well Read', d: 'Take 5 talents.', prog: (S) => [Object.keys(S.talents).length, 5], notes: 250 },
+    { id: 'caps5', cat: 'land', n: 'Good Neighbours', d: 'Capture 5 places.', prog: (S) => [capN(S), 5], echo: 1 },
+    { id: 'caps10', cat: 'land', n: 'Landlord', d: 'Capture 10 places.', prog: (S) => [capN(S), 10], echo: 2 },
+    { id: 'caps15', cat: 'land', n: 'Every Corner Sings', d: 'Capture 15 places.', prog: (S) => [capN(S), 15], shells: 1 },
+    { id: 'build9', cat: 'land', n: 'Builder', d: 'Put up 9 buildings.', prog: (S) => [Object.values(S.builds).reduce((a, l) => a + l.length, 0), 9], notes: 300 },
+    { id: 'muffle', cat: 'land', n: 'Lily Pad Hero', d: 'Beat Muffle.', prog: (S) => [S.bosses.marsh ? 1 : 0, 1], echo: 2 },
+    { id: 'shush', cat: 'land', n: 'Loud and Proud', d: 'Beat Shush.', prog: (S) => [S.bosses.works ? 1 : 0, 1], echo: 2 },
+    { id: 'gale', cat: 'land', n: 'Calm After the Storm', d: 'Beat Gale.', prog: (S) => [S.bosses.dunes ? 1 : 0, 1], echo: 3 },
+  ];
+
   R.SCENES = {
     prologue: [
       { bg: 'fen', mode: 'grey', cast: [['racket', 0.22, 'drift'], ['hiss', 0.78, 'drift']], line: 'The world went quiet. The Din came, and they ate every song in Reed Marsh.' },
