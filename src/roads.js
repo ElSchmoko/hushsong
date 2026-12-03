@@ -8,7 +8,7 @@
   /* ---------- the save ---------- */
   Rd.fresh = () => ({ v: 1, started: 0, pets: [], band: [null, null, null], nextId: 1, items: [], nextItem: 1, notes: 0, echo: 0, petEcho: {}, seen: {}, shells: 0, bought: 0,
     plv: 1, pxp: 0, talents: {}, quest: 0, caps: {}, builds: {}, book: {}, meets: {}, groups: {}, gen: 1, hum: {}, found: {}, pos: null, lastVenue: 'hush',
-    chapel: { room: 0, cleared: 0, runs: 0 }, siege: null, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {}, ens: {}, stats: {}, recs: {} });
+    chapel: { room: 0, cleared: 0, runs: 0 }, dung: {}, siege: null, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {}, ens: {}, stats: {}, recs: {} });
   Rd.load = () => {
     let S = null; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
     if (!S || S.v !== 1) S = Rd.fresh();
@@ -101,6 +101,7 @@
     if (Rd.has('kind')) b.join += 0.05;
     if (Rd.has('charm')) b.join += 0.1;
     if (Rd.has('tough')) b.hp += 0.05;
+    if (Rd.has('headline')) { b.hp += 0.1; b.xp += 0.1; }
     if (Rd.has('crier')) { b.poise += Rd.capAll(); b.hp += 0.02 * Rd.capAll(); }
     b.hp += 0.05 * Object.keys(S.bosses).length;   // each region's song, once its boss is gone
     return b;
@@ -111,13 +112,13 @@
   Rd.build = (placeId, bid) => {
     const S = Rd.S, have = (S.builds[placeId] = S.builds[placeId] || []), c = Rd.buildCost(bid);
     if (!S.caps[placeId] || have.includes(bid) || S.notes < c || !Rd.buildOpen(bid) || have.length >= Rd.slots()) return false;
-    S.notes -= c; have.push(bid); Rd.check('build'); return true;
+    S.notes -= c; have.push(bid); const B = R.BUILDS[bid]; if (B.echoOnce) S.echo += B.echoOnce; Rd.check('build'); return B.echoOnce ? { echo: B.echoOnce } : true;
   };
   // the tech tree: one point per player level; a node needs the ones above it
   Rd.tech = (id) => R.TECH.find((t) => t.id === id);
   Rd.spent = () => Object.keys(Rd.S.talents).reduce((a, id) => a + ((Rd.tech(id) || {}).cost || 1), 0);
   Rd.points = () => Math.max(0, Rd.S.plv - 1 - Rd.spent());
-  Rd.techOpen = (t) => (t.req || []).every(Rd.has);
+  Rd.techOpen = (t) => (t.any ? (t.req || []).some(Rd.has) : (t.req || []).every(Rd.has));
   Rd.canTech = (t) => !Rd.has(t.id) && Rd.techOpen(t) && Rd.points() >= t.cost;
   Rd.learn = (t) => { if (!Rd.canTech(t)) return false; Rd.S.talents[t.id] = 1; Rd.check('talent'); Rd.save(); return true; };
 
@@ -139,15 +140,18 @@
   Rd.fightKeeper = (placeId) => { const P = Rd.place(placeId); Rd.S.fight = { kind: 'keeper', id: placeId, din: [{ id: P.keeper, lvl: P.lv[1], loud: 1 }, { id: P.din[0], lvl: P.lv[0] }] }; Rd.save(); };
   Rd.fightBoss = (id) => { const P = Rd.place(id || 'lily'); Rd.S.fight = { kind: 'boss', id: P.id, boss: 1, din: [{ id: P.boss, lvl: P.lv[0] }].concat(P.adds.map((a) => ({ id: a, lvl: P.lv[1] }))) }; Rd.save(); };
   Rd.fightGlade = (id) => { const P = Rd.place(id || 'glade'); Rd.S.fight = { kind: 'glade', id: P.id, din: [], pet: { sp: P.pet, lvl: P.lv, sure: !Rd.owns(P.pet) } }; Rd.save(); };
-  Rd.fightRoom = (i) => { const rm = R.CHAPEL.rooms[i]; Rd.S.fight = rm.t === 'boss' ? { kind: 'chapel', room: i, boss: 1, din: [{ id: rm.boss, lvl: rm.lv }].concat(rm.adds.map((a) => ({ id: a, lvl: rm.lv - 1 }))) }
-      : { kind: 'chapel', room: i, din: rm.din.map((id, k) => ({ id, lvl: rm.lv, loud: rm.loud && k === 0 })), pet: Math.random() < R.CHAPEL.petChance ? { sp: R.CHAPEL.pet, lvl: rm.lv } : null }; Rd.save(); };
+  // dungeons: the chapel keeps its old save slot; the others live in S.dung
+  Rd.ds = (dg) => (!dg || dg === 'chapel' ? Rd.S.chapel : (Rd.S.dung[dg] = Rd.S.dung[dg] || { room: 0, cleared: 0, runs: 0 }));
+  Rd.fightRoom = (i, dg) => { dg = dg || 'chapel'; const D = R.DUNGEONS[dg], rm = D.rooms[i]; Rd.S.fight = rm.t === 'boss' ? { kind: 'chapel', dg, room: i, boss: 1, din: [{ id: rm.boss, lvl: rm.lv }].concat(rm.adds.map((a) => ({ id: a, lvl: rm.lv - 1 }))) }
+      : { kind: 'chapel', dg, room: i, din: rm.din.map((id, k) => ({ id, lvl: rm.lv, loud: rm.loud && k === 0 })), pet: Math.random() < D.petChance ? { sp: D.pet, lvl: rm.lv } : null }; Rd.save(); };
   Rd.stage = () => {
-    const S = Rd.S, f = S.fight, t = S.pos && W.at(S.pos.q, S.pos.r), reg = t ? t.reg : 'marsh', sing = !!(S.bosses[reg] || (t && t.owner && S.caps[t.owner]) || (f && f.kind === 'chapel' && S.chapel.cleared));
+    const S = Rd.S, f = S.fight, t = S.pos && W.at(S.pos.q, S.pos.r), reg = t ? t.reg : 'marsh', sing = !!(S.bosses[reg] || (t && t.owner && S.caps[t.owner]) || (f && f.kind === 'chapel' && Rd.ds(f.dg).cleared));
     return { region: f && f.kind === 'chapel' ? 'caves' : R.REGIONS[reg].bg, boss: !!(f && f.boss), level: f ? Math.max(...f.din.map((d) => d.lvl), f.pet ? f.pet.lvl : 1) : 1, sing };
   };
   Rd.startBattle = (rnd) => {
     const S = Rd.S, f = S.fight, b = Rd.bonus(), sg = f.kind === 'siege' && S.siege, pets = Rd.bandPets().map((p) => (p && sg && Rd.siegeHp(p) <= 0 ? null : p));
     const allies = pets.map((p) => { if (!p) return null; const u = H.buildPetUnit(p, p.lvl, S); u.perks = u.perks.concat([{ mod: { hp: b.hp, poise: b.poise, tempo: b.tempo } }]); if (Rd.has('opener')) u.perks.push({ startGauge: 0.3 }); return u; });
+    if (f.pet && f.din.length > 2) f.din = f.din.slice(0, 2);   // three on a side at most: with a wild pet, two Din
     const enemies = f.din.map((d) => H.buildDinUnit(d.id, d.lvl, d.loud));
     if (f.pet) { const u = H.buildRivalUnit(f.pet.sp, f.pet.lvl, 0.85); u.name = H.T('Wild {pet}', { pet: H.FORMS[f.pet.sp].n }); u.wild = f.pet.sp; enemies.push(u); S.book[f.pet.sp] = Math.max(S.book[f.pet.sp] || 0, 2); }
     const live = pets.filter(Boolean), ens = live.length === 3 ? H.ensembleOf(live.map((p) => H.SPECIES[Rd.species(p)].family)) : null;
@@ -164,7 +168,7 @@
   Rd.finishBattle = (win, battle, rnd) => {
     const S = Rd.S, f = S.fight, out = { win, kind: f.kind, room: f.room, notes: 0, pxp: 0, pets: [], item: null, wild: null, capture: null, boss: false };
     rnd = rnd || Math.random; S.fight = null;
-    if (!win) { out.back = S.lastVenue; if (f.kind === 'chapel') S.chapel.room = 0; if (f.kind === 'siege') { out.siegeLost = f.id; S.siege = null; } Rd.save(); return out; }
+    if (!win) { out.back = S.lastVenue; out.dg = f.dg; if (f.kind === 'chapel') Rd.ds(f.dg).room = 0; if (f.kind === 'siege') { out.siegeLost = f.id; S.siege = null; } Rd.save(); return out; }
     S.wins++;
     const b = Rd.bonus(), mult = (d) => (d.loud ? 1.5 : 1) * (H.DIN[d.id] && H.DIN[d.id].boss ? 3 : 1);
     let xp = 0; for (const d of f.din) { xp += R.dinXp(d.lvl) * mult(d); out.notes += Math.round(R.dinNotes(d.lvl) * mult(d)); }
@@ -187,18 +191,18 @@
     }
     // what the fight was for
     if (f.kind === 'group') { const st = (S.groups[f.id] = S.groups[f.id] || { gen: S.gen }); st.beaten = 1; const g0 = Rd.group(f.id);
-      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const pool = opts.filter((g) => g.place === g0.place), n = pool[Math.floor(rnd() * pool.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
+      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const nearDoor = (g) => R.CAPS.some((id) => !S.caps[id] && W.hexDist(g.home, Rd.poiT(id)) <= 2), pool = opts.filter((g) => g.place === g0.place && !nearDoor(g)), n = pool[Math.floor(rnd() * pool.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
     if (f.kind === 'siege') {
       // health carries on: what each pet has left, plus a fifth back. A pet that fell stays down until the fountain.
       const sg = S.siege; out.hpBefore = {}; out.hpAfter = {};
       for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; const back = R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + back) : Rd.has('rally') ? 0.1 : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
       sg.room = f.room + 1; out.siegeRoom = sg.room;
-      if (f.keeper) { S.caps[f.id] = 1; out.capture = f.id; out.siegeWon = f.id; S.lastVenue = f.id; S.siege = null; out.pups += Rd.gainPlayer(R.SIEGE.xp); out.pxp += R.SIEGE.xp; }
+      if (f.keeper) { S.caps[f.id] = 1; out.capture = f.id; out.siegeWon = f.id; S.lastVenue = f.id; S.siege = null; const we = R.WAKE_ECHO[Rd.place(f.id).size] || 1; S.echo += we; out.echo = (out.echo || 0) + we; out.pups += Rd.gainPlayer(R.SIEGE.xp); out.pxp += R.SIEGE.xp; }
     }
     if (f.kind === 'keeper') { S.caps[f.id] = 1; out.capture = f.id; S.lastVenue = f.id; out.pups += Rd.gainPlayer(50); out.pxp += 50; }
     if (f.kind === 'boss') { const reg = Rd.place(f.id).reg, nx = R.REGIONS[reg].opens; S.bosses[reg] = 1; if (reg === 'marsh') S.boss = 1; if (nx) { S.open[nx] = 1; W.setOpen(S.open); out.opens = nx; } out.boss = true; out.bossReg = reg; S.shells += 1; out.shellOpen = Rd.openShell(rnd); S.echo += 3; out.echo = 3; }
     if (f.kind === 'glade') { S.found[f.id] = 1; }
-    if (f.kind === 'chapel') { S.chapel.room = f.room + 1; out.chapelNext = S.chapel.room; }
+    if (f.kind === 'chapel') { const DS = Rd.ds(f.dg); DS.room = f.room + 1; out.chapelNext = DS.room; out.dg = f.dg || 'chapel'; }
     Rd.check('battle', out); Rd.save(); return out;
   };
 
@@ -228,15 +232,15 @@
   Rd.siegeLeave = () => { Rd.S.siege = null; Rd.save(); };
 
   /* ---------- the chapel ---------- */
-  Rd.chapelStart = () => { Rd.S.chapel.room = 0; Rd.save(); };
-  Rd.chapelChest = (i, rnd) => {
-    const S = Rd.S, rm = R.CHAPEL.rooms[i], first = !S.chapel.cleared, out = { notes: Math.round(rm.notes * (first ? 1 : 0.5) * (Rd.has('nose') ? 2 : 1)) };
-    S.notes += out.notes; if (rm.item && first) out.item = Rd.addItem(rm.item, rnd || Math.random); S.chapel.room = i + 1; Rd.save(); return out;
+  Rd.chapelStart = (dg) => { Rd.ds(dg).room = 0; Rd.save(); };
+  Rd.chapelChest = (i, rnd, dg) => {
+    const S = Rd.S, DS = Rd.ds(dg), rm = R.DUNGEONS[dg || 'chapel'].rooms[i], first = !DS.cleared, out = { notes: Math.round(rm.notes * (first ? 1 : 0.5) * (Rd.has('nose') ? 2 : 1)) };
+    S.notes += out.notes; if (rm.item && first) out.item = Rd.addItem(rm.item, rnd || Math.random); DS.room = i + 1; Rd.save(); return out;
   };
-  Rd.chapelDone = () => {
-    const S = Rd.S, first = !S.chapel.cleared, out = { first, echo: 0 };
-    if (first) { S.chapel.cleared = 1; S.echo += R.CHAPEL.reward.echo; out.echo = R.CHAPEL.reward.echo; S.shells += R.CHAPEL.reward.shells; out.shell = Rd.openShell(); }
-    S.chapel.runs++; S.chapel.room = 0; Rd.check('chapel'); Rd.save(); return out;
+  Rd.chapelDone = (dg) => {
+    const S = Rd.S, DS = Rd.ds(dg), D = R.DUNGEONS[dg || 'chapel'], first = !DS.cleared, out = { first, echo: 0 };
+    if (first) { DS.cleared = 1; S.echo += D.reward.echo; out.echo = D.reward.echo; S.shells += D.reward.shells; out.shell = Rd.openShell(); }
+    DS.runs++; DS.room = 0; Rd.check('chapel'); Rd.save(); return out;
   };
 
   /* ---------- gear ---------- */

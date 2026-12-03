@@ -81,7 +81,7 @@
           .replace('#include <color_fragment>', `#include <color_fragment>
             { vec2 r = vec2(1.7320508, 3.0), h = r * 0.5; vec2 a = mod(vWP.xz, r) - h, b = mod(vWP.xz - h, r) - h; vec2 g = dot(a, a) < dot(b, b) ? a : b;
               float dist = length(vWP - cameraPosition), gw = 0.03 + dist * 0.0016;
-              float e = 1.0 - smoothstep(gw * 0.4, gw, abs(hexd(g) - 0.8660254)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.13, 0.25), e * ${grid} * (1.0 - smoothstep(22.0, 55.0, dist))); }
+              float e = 1.0 - smoothstep(gw * 0.4, gw, abs(hexd(g) - 0.8660254)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.13, 0.25), e * ${grid.toFixed(3)} * (1.0 - smoothstep(22.0, 55.0, dist))); }
             { float c = vn(vWP.xz * 0.07 + uT * vec2(0.05, 0.02)) * 0.65 + vn(vWP.xz * 0.17 - uT * vec2(0.03, 0.04)) * 0.35; diffuseColor.rgb *= 1.0 - smoothstep(0.52, 0.7, c) * 0.12; }` +
             (opt.wave ? '\n{ float fd = 1.0 - smoothstep(10.0, 26.0, length(vWP - cameraPosition)); float n = sin(vWP.x * 2.2 + uT * 1.5) * sin(vWP.z * 1.7 - uT * 1.2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(0.8, 0.97, n) * 0.35 * fd); }' : '') +
             // shore foam: vSw is how close the water is to land (0 deep, 1 at the shore); a line laps in and out
@@ -94,7 +94,8 @@
       };
       return mat;
     };
-    landMat = make(0.1, { sway: true }); waterMat = make(0.05, { wave: true, foam: true }); riverMat = make(0, { wave: true, flow: true });
+    // no grid lines: the hexes stay underneath, for walking and for who holds what
+    landMat = make(0, { sway: true }); waterMat = make(0, { wave: true, foam: true }); riverMat = make(0, { wave: true, flow: true });
     tileGroup = new T.Group(); scene.add(tileGroup);
     // low-poly pieces, built once
     const M4 = new T.Matrix4(), Qn = new T.Quaternion(), Eu = new T.Euler(), Vs = new T.Vector3(), Vp = new T.Vector3();
@@ -543,7 +544,8 @@
   M.project = (t, hgt) => { if (!v3) return null; const p = popOf(t); if (p <= 0) return null; v3.set(t.x, groundY(t.x, t.z) + riseOf(t) + (hgt || 0), t.z).project(camera); if (v3.z > 1) return null; return { x: (v3.x * 0.5 + 0.5) * Wd, y: (-v3.y * 0.5 + 0.5) * Ht, a: Math.min(1, p * 2) }; };
   function bindInput(el) {
     const pts = new Map(); let down = null, pinch = 0;
-    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); const p = local(e); pts.set(e.pointerId, p); if (pts.size === 1) { down = { x: p[0], y: p[1], t: performance.now(), moved: false, last: p }; G.vel = null; G.drag = true; } else { if (down) down.moved = true; pinch = 0; } });
+    // a first finger starts afresh: a finger lifted while a sheet was open must not linger as a 'second' one
+    el.addEventListener('pointerdown', (e) => { if (e.isPrimary) { pts.clear(); pinch = 0; } el.setPointerCapture(e.pointerId); const p = local(e); pts.set(e.pointerId, p); if (pts.size === 1) { down = { x: p[0], y: p[1], t: performance.now(), moved: false, last: p }; G.vel = null; G.drag = true; } else { if (down) down.moved = true; pinch = 0; } });
     el.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return; const p = local(e); pts.set(e.pointerId, p);
       if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) G.zoomT = Math.max(0.22, Math.min(1.8, (G.zoomT || G.zoom) * (d / pinch))); pinch = d; return; }
@@ -552,7 +554,7 @@
       if (down.moved) { const g0 = M.ground(down.last[0], down.last[1]), g1 = M.ground(p[0], p[1]), tn = performance.now(); if (g0 && g1) { const dx = g0[0] - g1[0], dz = g0[1] - g1[1], dts = Math.max(0.008, (tn - (down.lt || tn - 16)) / 1000); G.cam.x += dx; G.cam.z += dz; down.v = { x: dx / dts, z: dz / dts }; } down.lt = tn; down.last = p; }
     });
     const up = (e) => { pts.delete(e.pointerId); if (pts.size === 0) { G.drag = false; if (down && down.moved && down.v && performance.now() - (down.lt || 0) < 90) G.vel = { x: down.v.x * 0.9, z: down.v.z * 0.9 }; } if (down && !down.moved && pts.size === 0 && performance.now() - down.t < 500 && G.onTap) { const p = local(e), hit = M.pick(p[0], p[1]); G.onTap(hit.t, hit.s); } if (pts.size === 0) down = null; pinch = 0; };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); down = null; pinch = 0; G.drag = false; });
+    el.addEventListener('pointerup', up); const drop = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) { down = null; G.drag = false; } }; el.addEventListener('pointercancel', drop); el.addEventListener('lostpointercapture', drop);
     el.addEventListener('wheel', (e) => { e.preventDefault(); G.zoomT = Math.max(0.22, Math.min(1.8, (G.zoomT || G.zoom) * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
   }
 })(typeof window !== 'undefined' ? (window.H = window.H || {}) : (globalThis.H = globalThis.H || {}));

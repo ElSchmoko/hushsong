@@ -831,7 +831,7 @@ input.namein:focus { outline: calc(var(--u) * 1.5) solid var(--blue); outline-of
 .rd-lv { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--u) * 0.6); min-width: calc(var(--u) * 30); padding: calc(var(--u) * 1) calc(var(--u) * 3) calc(var(--u) * 1.6); background: var(--paper) !important; border: calc(var(--u) * 1) solid var(--ink) !important; border-radius: calc(var(--u) * 5); box-shadow: 0 calc(var(--u) * 1) 0 var(--ink); }
 .rd-lv b { font-family: var(--f-display); font-size: calc(var(--u) * 6.4); line-height: 1; text-align: center; } .rd-lv .meter { height: calc(var(--u) * 3.4); border-width: calc(var(--u) * 0.6); }
 .rd-lv .pip, .rd-dk .pip { position: absolute; top: calc(var(--u) * -3); right: calc(var(--u) * -3); min-width: calc(var(--u) * 9); height: calc(var(--u) * 9); padding: 0 calc(var(--u) * 1.5); border-radius: 999px; background: var(--coral); color: #fff; border: calc(var(--u) * 0.8) solid var(--ink); font-size: calc(var(--u) * 5.4); font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.rd-quest { position: absolute; top: calc(var(--u) * 22); left: calc(var(--u) * 3); right: calc(var(--u) * 3); z-index: 2; display: flex; align-items: center; gap: calc(var(--u) * 2.5); padding: calc(var(--u) * 1) calc(var(--u) * 1.5); background: none !important; text-align: left; text-shadow: 0 0 calc(var(--u) * 2) #fff, 0 0 calc(var(--u) * 2) #fff, 0 0 calc(var(--u) * 1) #fff; }
+.rd-quest { position: absolute; top: calc(var(--u) * 28); left: calc(var(--u) * 3); right: calc(var(--u) * 3); z-index: 2; display: flex; align-items: center; gap: calc(var(--u) * 2.5); padding: calc(var(--u) * 1) calc(var(--u) * 1.5); background: none !important; text-align: left; text-shadow: 0 0 calc(var(--u) * 2) #fff, 0 0 calc(var(--u) * 2) #fff, 0 0 calc(var(--u) * 1) #fff; }
 .rd-quest span { color: var(--ink) !important; }
 .rd-quest b, .rd-qnext b { display: block; font-family: var(--f-display); font-size: calc(var(--u) * 6.6); line-height: 1.1; } .rd-quest span, .rd-qnext span { font-size: calc(var(--u) * 5.8); color: var(--dim); }
 .rd-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; pointer-events: none; } .rd-bottom > * { pointer-events: auto; }
@@ -995,6 +995,43 @@ input.namein:focus { outline: calc(var(--u) * 1.5) solid var(--blue); outline-of
 .rd-reg { background: none !important; border-color: transparent !important; box-shadow: none !important; text-shadow: 0 0 calc(var(--u) * 1.6) #fff, 0 0 calc(var(--u) * 0.6) #fff; }
 .rd-reg b { font-size: calc(var(--u) * 8); }
 .rd-top .rd-lv, .rd-top .purse { background: rgba(255,255,255,.72) !important; }
+/* ---- Roads: talents, as a page of sheet music ---- */
+.rd-talents .seg.rd-tseg button { display: flex; flex-direction: column; align-items: center; line-height: 1.05; padding-top: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 1); }
+.rd-tseg button small { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 700; font-size: calc(var(--u) * 4); opacity: .7; }
+.rd-tseg button.on { box-shadow: inset 0 calc(var(--u) * -1.2) 0 var(--bc); }
+.rd-tpage { position: relative; margin-top: calc(var(--u) * 2); padding: calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) * 8); background: #fdf6e2; border: calc(var(--u) * 1) solid var(--ink); border-radius: calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 1.4) 0 var(--ink); }
+.rd-ttitle { text-align: center; margin-bottom: calc(var(--u) * 3); } .rd-ttitle .disp { font-size: calc(var(--u) * 9); color: var(--ink); } .rd-ttitle .small { color: var(--dim); font-style: italic; }
+/* each row is a bar on a stave: five faint lines behind it */
+.rd-tbar { position: relative; display: grid; grid-template-columns: calc(var(--u) * 9) 1fr 1fr; gap: calc(var(--u) * 2.4); align-items: stretch; padding: calc(var(--u) * 3) 0; }
+.rd-tbar::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--u) * 13); transform: translateY(-50%); background: repeating-linear-gradient(to bottom, rgba(43,33,64,.16) 0 1px, transparent 1px calc(var(--u) * 3.2)); pointer-events: none; }
+.rd-tbar + .rd-tbar { border-top: 1px solid rgba(43,33,64,.18); }
+.rd-tdyn { position: relative; align-self: center; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 800; font-size: calc(var(--u) * 6.4); color: var(--bc); text-align: center; }
+.rd-tn { position: relative; display: flex !important; flex-direction: column; gap: calc(var(--u) * 1.4); text-align: left; padding: calc(var(--u) * 2.6) calc(var(--u) * 2.6) calc(var(--u) * 3) !important; background: rgba(255,255,255,.92) !important; border: calc(var(--u) * 0.9) solid var(--ink) !important; border-radius: calc(var(--u) * 4); min-height: calc(var(--u) * 38); transition: transform .2s; }
+.rd-tn:active { transform: scale(.97); }
+.rd-tn b { font-family: var(--f-display); font-size: calc(var(--u) * 5.2); line-height: 1.1; display: block; color: var(--ink); } .rd-tn .small { font-size: calc(var(--u) * 4); line-height: 1.3; color: var(--dim); }
+.rd-thead { width: calc(var(--u) * 11); height: calc(var(--u) * 9); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: calc(var(--u) * 0.9) solid var(--ink); background: #ebe5f2; color: var(--ink); font-size: calc(var(--u) * 6); font-weight: 900; transform: rotate(-14deg); transition: background .5s, color .5s, box-shadow .5s; }
+.rd-tcost { position: absolute; top: calc(var(--u) * 2.6); right: calc(var(--u) * 2.6); display: flex; gap: calc(var(--u) * 0.8); } .rd-tcost i { width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); border-radius: 50%; background: var(--ink); }
+.rd-tn.has { background: #fff !important; box-shadow: 0 0 0 calc(var(--u) * 0.9) var(--bc); } .rd-tn.has .rd-thead { background: var(--bc); color: #fff; box-shadow: 0 0 calc(var(--u) * 3) var(--bc); } .rd-tn.has .rd-tcost i { background: var(--bc); }
+.rd-tn.can { animation: rdtcan 1.8s ease-in-out infinite; } .rd-tn.can .rd-thead { background: #fff; color: var(--bc); border-color: var(--bc); }
+@keyframes rdtcan { 50% { box-shadow: 0 0 0 calc(var(--u) * 1.6) rgba(255,201,40,.65); } }
+.rd-tn.locked { opacity: .5; background: rgba(255,255,255,.5) !important; border-style: dashed !important; }
+.rd-tn.fresh { animation: rdtfresh .7s cubic-bezier(.3,1.6,.5,1); } @keyframes rdtfresh { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+.rd-tjoin { height: calc(var(--u) * 6); margin: 0 calc(var(--u) * 20) 0 calc(var(--u) * 30); border: calc(var(--u) * 0.9) solid rgba(43,33,64,.35); border-top: 0; border-radius: 0 0 calc(var(--u) * 6) calc(var(--u) * 6); }
+.rd-tfin { grid-template-columns: calc(var(--u) * 9) 1fr; } .rd-tn.fin { min-height: calc(var(--u) * 30); background: linear-gradient(135deg, #fffaf0, #fff0c0) !important; border-width: calc(var(--u) * 1.2) !important; }
+.rd-tn.fin b { font-size: calc(var(--u) * 6.4); }
+.rd-tnote { position: absolute; z-index: 5; font-style: normal; font-weight: 900; font-size: calc(var(--u) * 8); text-shadow: 0 2px 0 var(--ink); pointer-events: none; animation: rdtnote 1.1s cubic-bezier(.1,.7,.3,1) forwards; }
+@keyframes rdtnote { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity: 0; } }
+/* ---- Roads: the town walk as sliding layers ---- */
+.sg-stage { position: absolute; inset: 0; overflow: hidden; background: #cfe6f2; }
+.sg-l { position: absolute; will-change: transform; } .sg-pic { position: absolute; display: block; }
+.sg-l .col { opacity: 0; transition: opacity .9s ease; }
+.sg-town .col { transition: opacity 1.1s ease; }
+.sg-grassg { position: absolute; inset: 0; background: #cfd2c4; transition: opacity 1.2s ease; }
+.sg-a { position: absolute; left: 0; top: 0; will-change: transform; } .sg-a.flip canvas { transform: scaleX(-1); }
+.sg-dim { background: rgba(30,20,50,.32); opacity: 0; transition: opacity .6s; pointer-events: none; } .sg-dim.on { opacity: 1; }
+.sg-note { position: absolute; font-style: normal; font-weight: 900; font-size: calc(var(--u) * 8); text-shadow: 0 2px 0 var(--ink); pointer-events: none; animation: rdtnote 1.3s cubic-bezier(.1,.7,.3,1) forwards; }
+.sg-pulse { position: absolute; width: calc(var(--u) * 60); height: calc(var(--u) * 24); margin: calc(var(--u) * -12) 0 0 calc(var(--u) * -30); border-radius: 50%; background: radial-gradient(closest-side, rgba(191,243,239,.85), rgba(191,243,239,0)); animation: sgpulse 1.5s ease-out forwards; pointer-events: none; }
+@keyframes sgpulse { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
 
 </style>
 <div id="app"><div id="game"><div id="screen"></div><div id="modal" hidden></div><div id="toast" hidden></div></div></div>
@@ -3798,12 +3835,12 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       story: ['The wheel turns', 'The millwheel creaks round for the first time in years. Creak, splash, creak, splash. It is almost a waltz.'] },
     { id: 'frog', at: [-20, 2], fit: 'shore', cap: 1, n: 'Frogmore', kind: 'Pond hamlet', venue: 'The Lily Bench', art: 'rd_frog', lv: [4, 6], din: ['croak', 'drip', 'hiss'], keeper: 'croak', yield: 2, bonus: { join: 0.03 },
       story: ['The frogs remember', 'One frog croaks. Another answers, a third higher. By evening the whole pond is singing in rounds.'] },
-    { id: 'lantern', at: [0, -9], fit: 'hills', cap: 1, n: 'Lantern Hill', kind: 'Watch hill', venue: 'The Lamp Room', art: 'rd_lantern', lv: [5, 7], din: ['rustle', 'crackle', 'gibber'], keeper: 'gibber', yield: 2, bonus: { poise: 2 },
+    { id: 'lantern', at: [3, -12], fit: 'flat', cap: 1, n: 'Lantern Hill', kind: 'Watch hill', venue: 'The Lamp Room', art: 'rd_lantern', lv: [5, 7], din: ['rustle', 'crackle', 'gibber'], keeper: 'gibber', yield: 2, bonus: { poise: 2 },
       story: ['A light on the hill', 'The old lantern flickers on. From up here you can see every road in the marsh, and every one of them hums.'] },
     { id: 'reed', at: [14, 3], fit: 'flat', cap: 1, n: 'Reedwick', kind: 'Town', venue: 'The Reed Organ', art: 'rd_reed', lv: [6, 8], din: ['gibber', 'whine', 'buzz'], keeper: 'whine', yield: 3, bonus: { hp: 0.03 }, merchant: 1,
       story: ['Market day', 'Reedwick opens its stalls again. A merchant with a shell under his coat waves you over. He says it is very rare. He says that a lot.'] },
     { id: 'lily', at: [-2, 5], fit: 'shore', n: 'The Lily Pad', kind: 'Boss stage', art: 'rd_lily', boss: 'muffle', adds: ['hiss', 'croak'], lv: [11, 10], stage: 1 },
-    { id: 'chapel', at: [-6, 24], fit: 'peak', n: 'Drowned Chapel', kind: 'Dungeon', art: 'rd_chapel', dungeon: 1 },
+    { id: 'chapel', at: [-6, 24], fit: 'peak', n: 'Drowned Chapel', kind: 'Dungeon', art: 'rd_chapel', dungeon: 'chapel' },
     { id: 'page1', at: [-24, 10], fit: 'woods', n: 'A torn page', kind: 'Secret', art: 'rd_page', secret: 'page', song: 'Three Drums' },
     { id: 'page2', at: [10, -12], fit: 'flat', n: 'A torn page', kind: 'Secret', art: 'rd_page', secret: 'page', song: 'Brass Parade' },
     { id: 'page3', at: [18, 18], fit: 'flat', n: 'A torn page', kind: 'Secret', art: 'rd_page', secret: 'page', song: 'Marsh Waltz' },
@@ -3822,6 +3859,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       story: ['Hammer and tongs', 'The old smith picks up her hammer for the first time in years. Clang, clang-clang. It sounds a lot like a drum solo.'] },
     { id: 'w_anvil', reg: 'works', at: [33, -14], fit: 'flat', n: 'The Great Anvil', kind: 'Boss stage', art: 'rd_bandstand', boss: 'shush', adds: ['whine', 'bash'], lv: [20, 18], stage: 1,
       bossD: 'Shush keeps the whole foundry quiet with one finger to its lips. Bring your best three.', doneD: 'Shush is gone. The smiths use the anvil as a stage now.' },
+    { id: 'w_works', reg: 'works', at: [45, -26], fit: 'hills', n: 'The Old Bellworks', kind: 'Dungeon', art: 'rd_bellworks', dungeon: 'bellworks' },
     { id: 'w_page', reg: 'works', at: [44, -4], fit: 'flat', n: 'A torn page', kind: 'Secret', art: 'rd_page', secret: 'page', song: 'Anvil Chorus' },
     { id: 'w_glade', reg: 'works', at: [27, -34], fit: 'woods', n: 'A cold furnace', kind: 'Secret', art: 'rd_glade', secret: 'pet', pet: 'thrum', lv: 16 },
 
@@ -3834,14 +3872,18 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       story: ['Echoes', 'Shout from the top of the mesa and the cliffs shout back, three times, in harmony.'] },
     { id: 'd_pipe', reg: 'dunes', at: [7, 35], fit: 'flat', cap: 1, n: 'Windpipe', kind: 'Hamlet', venue: 'The Whistle', art: 'rd_mill', lv: [22, 24], din: ['whoosh', 'squawk', 'crackle'], keeper: 'whoosh', yield: 3, bonus: { tempo: 0.02 },
       story: ['The wind finds a tune', 'Wind blows through the old clay pipes on the roofs. For years it only moaned. Today it plays a lullaby.'] },
-    { id: 'd_stair', reg: 'dunes', at: [20, 41], fit: 'flat', cap: 1, n: 'Sunken Stair', kind: 'Ruin', venue: 'The Low Step', art: 'rd_hush', lv: [23, 25], din: ['squeal', 'peck', 'rustle'], keeper: 'squeal', yield: 3, bonus: { join: 0.03 },
+    { id: 'd_stair', reg: 'dunes', at: [16, 44], fit: 'flat', cap: 1, n: 'Sunken Stair', kind: 'Ruin', venue: 'The Low Step', art: 'rd_hush', lv: [23, 25], din: ['squeal', 'peck', 'rustle'], keeper: 'squeal', yield: 3, bonus: { join: 0.03 },
       story: ['Steps out of the sand', 'The wind clears the sand off an old stair. Each step rings a different note as you climb it.'] },
     { id: 'd_stage', reg: 'dunes', at: [22, 33], fit: 'flat', n: 'The Sand Stage', kind: 'Boss stage', art: 'rd_bandstand', boss: 'gale', adds: ['rustle', 'whoosh'], lv: [27, 25], stage: 1,
       bossD: 'Gale blows every song in the dunes away before it can finish. Bring your best three.', doneD: 'Gale has blown itself out. The wind just carries the tunes now.' },
+    { id: 'd_temple', reg: 'dunes', at: [41, 27], fit: 'flat', n: 'The Buried Temple', kind: 'Dungeon', art: 'rd_temple', dungeon: 'temple' },
     { id: 'd_page', reg: 'dunes', at: [37, 21], fit: 'flat', n: 'A torn page', kind: 'Secret', art: 'rd_page', secret: 'page', song: 'Desert Song' },
     { id: 'd_glade', reg: 'dunes', at: [2, 27], fit: 'woods', n: 'A shady hollow', kind: 'Secret', art: 'rd_glade', secret: 'pet', pet: 'huff', lv: 23 },
   ];
-  for (const p of R.PLACES) p.reg = p.reg || 'marsh';
+  // a village or a town: towns are bigger, pay more echoes when you wake them, and show more houses on the map
+  const TOWNS = ['reed', 'w_cinder', 'w_bell', 'd_well', 'd_tents'];
+  for (const p of R.PLACES) { p.reg = p.reg || 'marsh'; if (p.cap) p.size = TOWNS.includes(p.id) ? 'town' : 'village'; }
+  R.WAKE_ECHO = { village: 1, town: 3 };
   R.PLACES.find((p) => p.id === 'lily').bossD = 'Muffle has sat on this marsh for years. Bring your best three.';
   R.PLACES.find((p) => p.id === 'lily').doneD = 'Muffle is gone. The frogs have taken the stage.';
   // the regions in order: each boss opens the next one
@@ -3855,8 +3897,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   // Each patrol may hold a wild pet, taken from the pets of the ground it stands on.
   R.WILD = {
     marsh: { shore: ['yelp'], meadow: ['peep', 'clack'], woods: ['squeak', 'tock'], hills: ['plink'] },
-    works: { shore: ['wah'], meadow: ['clang', 'tink'], woods: ['bong', 'oompah'], hills: ['blare'] },
-    dunes: { shore: ['chatter'], meadow: ['skirl', 'bop'], woods: ['screech'], hills: ['warble'] },
+    works: { shore: ['wah'], meadow: ['clang', 'tink'], woods: ['bong'], hills: ['blare'] },
+    dunes: { shore: ['chatter'], meadow: ['skirl', 'bop'], woods: ['screech'], hills: ['bop'] },
   };
   // the pets that live in each region: find them all for a shell
   R.BOOKS = { marsh: ['peep', 'clack', 'yelp', 'squeak', 'tock', 'plink', 'doo', 'jangle'], works: ['clang', 'tink', 'bong', 'oompah', 'blare', 'wah', 'thrum'], dunes: ['skirl', 'bop', 'chatter', 'screech', 'warble', 'huff'] };
@@ -3874,7 +3916,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   R.dinNotes = (lv) => 3 + 2 * lv;
 
   /* ---------- gear: upgraded at the smith in Hushwick ---------- */
-  R.UPGRADE = { c: { to: 'r', notes: 40 }, r: { to: 'e', notes: 160 }, e: { to: 'l', notes: 600, echo: 3 } };
+  R.UPGRADE = { c: { to: 'r', notes: 80 }, r: { to: 'e', notes: 320 }, e: { to: 'l', notes: 1800, echo: 3 } };
   R.DROP = 0.08;
   // sieges: what a pet gets back after each battle, what a well heals, and the XP for taking the keep
   R.SIEGE = { recover: 0.2, heal: 0.35, xp: 80, up: 2 };
@@ -3887,11 +3929,12 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     bandstand: { n: 'Bandstand', d: '+3% XP for every pet, every battle.', cost: 100, art: 'rd_bandstand', xp: 0.03, tech: 'b_stand' },
     herbs: { n: 'Choir Hall', d: 'Warm-up singing: +3% HP for the band.', cost: 150, art: 'rd_choir', hp: 0.03, tech: 'b_herbs' },
     school: { n: 'Music School', d: '+2% join chance for wild pets.', cost: 220, art: 'rd_school', join: 0.02, tech: 'b_school' },
+    monument: { n: 'Monument', d: 'A statue of your band. Pays 3 echoes once, when it goes up.', cost: 400, art: 'rd_monument', echoOnce: 3, tech: 'monument' },
     inn: { n: 'Lullaby Inn', d: 'Waking a town: pets get back 2% more after every battle.', cost: 260, art: 'rd_inn', recover: 0.02, tech: 'b_inn' },
   };
-  R.BUILD_ORDER = ['windmill', 'bandstand', 'herbs', 'school', 'inn'];
+  R.BUILD_ORDER = ['windmill', 'bandstand', 'herbs', 'school', 'inn', 'monument'];
 
-  /* ---------- the Score: the band's sheet music. One point per player level, spent on passives, the map and buildings ---------- */
+  /* ---------- talents: written like sheet music. One point per player level, spent on passives, the map and buildings ---------- */
   // br: which branch (column). tier: its row. req: what it needs first. cost: points.
   R.BRANCHES = [{ id: 'band', n: 'Ensemble', d: 'Battles and pets', icon: 'ic_team' }, { id: 'road', n: 'On Tour', d: 'The map', icon: 'ic_home' }, { id: 'town', n: 'Venues', d: 'Holdings and buildings', icon: 'ic_note' }];
   R.TECH = [
@@ -3915,11 +3958,17 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     { id: 'b_stand', br: 'town', tier: 0, cost: 1, n: 'Bandstands', d: 'You can build a Bandstand: +3% XP for every pet.' },
     { id: 'hands', br: 'town', tier: 1, cost: 1, req: ['neighbour'], n: 'Spare Hands', d: 'Buildings cost 25% less.' },
     { id: 'b_herbs', br: 'town', tier: 1, cost: 1, req: ['b_stand'], n: 'Choir Halls', d: 'You can build a Choir Hall: +3% HP for the band.' },
-    { id: 'crier', br: 'town', tier: 2, cost: 2, req: ['hands'], n: 'Town Crier', d: '+1 Guard and +2% HP for the band for every place you hold.' },
+    { id: 'crier', br: 'town', tier: 2, cost: 2, req: ['hands'], n: 'Town Crier', d: '+1 Guard and +2% HP for the band for every village and town you hold.' },
     { id: 'b_school', br: 'town', tier: 2, cost: 2, req: ['b_herbs'], n: 'Music Schools', d: 'You can build a Music School: +2% join chance.' },
-    { id: 'expand', br: 'town', tier: 3, cost: 2, req: ['crier'], n: 'Room to Grow', d: 'Every place you hold has room for a fourth building.' },
+    { id: 'expand', br: 'town', tier: 3, cost: 2, req: ['crier'], n: 'Room to Grow', d: 'Every village and town you hold has room for a fourth building.' },
     { id: 'b_inn', br: 'town', tier: 3, cost: 2, req: ['b_school'], n: 'Lullaby Inns', d: 'You can build a Lullaby Inn: pets get back more health while waking a town.' },
   ];
+  // the finale of each branch: one talent, open once either path below it is done
+  R.TECH.push(
+    { id: 'headline', br: 'band', tier: 4, cost: 3, req: ['rally', 'charm'], any: 1, n: 'Headliners', d: '+10% HP and +10% XP for the band, every battle.' },
+    { id: 'nighttrain', br: 'road', tier: 4, cost: 3, req: ['beacon', 'haggle'], any: 1, n: 'Night Train', d: 'From anywhere on the map, ride straight to any village or town you hold.' },
+    { id: 'monument', br: 'town', tier: 4, cost: 3, req: ['expand', 'b_inn'], any: 1, n: 'Monuments', d: 'You can build a Monument: a statue of your band that pays 3 echoes, once for every village and town you build it in.' },
+  );
 
   /* ---------- the Drowned Chapel: a side-scrolling run ---------- */
   // rooms in order. fight: Din in the way. chest: a reward. boss: the end.
@@ -3935,6 +3984,37 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       { t: 'boss', boss: 'rumble', adds: ['drip'], lv: 7 },
     ],
     reward: { echo: 2, shells: 1 },
+    look: { bg: ['#2b2a48', '#3d3e66', '#262540'], vault: '#25243f', wall: '#34345a', glass: ['#5a72b8', '#b86aa0'], light: 'rgba(180,200,255,.06)', pillar: '#4a4a78', pillarTop: '#5a5a8a', vine: '#7a7aa8', floor: '#5c5a7a', water: '#4a7aa8' },
+  };
+  // more dungeons: each with a pet that lives only there and may turn up in its fights, and a shell the first time through
+  R.DUNGEONS = {
+    chapel: R.CHAPEL,
+    bellworks: {
+      n: 'The Old Bellworks', lv: 15, pet: 'oompah', petChance: 0.2, place: 'w_works',
+      rooms: [
+        { t: 'fight', din: ['clank', 'tick'], lv: 15 },
+        { t: 'chest', notes: 120 },
+        { t: 'fight', din: ['bash', 'clatter', 'clank'], lv: 16 },
+        { t: 'fight', din: ['racket', 'beep'], lv: 17, loud: 1 },
+        { t: 'chest', notes: 180, item: 'e' },
+        { t: 'boss', boss: 'whine', adds: ['clank', 'bash'], lv: 19 },
+      ],
+      reward: { echo: 3, shells: 1 }, chestLine: 'A crate of old bell parts. Something in it still rings.', bossLine: 'A Loud one, deep in the furnace hall. Level {n}.',
+      look: { bg: ['#3a2420', '#5a3426', '#2a1a18'], vault: '#2e1c18', wall: '#4a2c24', glass: ['#ff9a4a', '#ffc928'], light: 'rgba(255,170,80,.08)', pillar: '#6a3e30', pillarTop: '#8a5a44', vine: '#b8743c', floor: '#5a4038', water: '#e8642c' },
+    },
+    temple: {
+      n: 'The Buried Temple', lv: 21, pet: 'warble', petChance: 0.2, place: 'd_temple',
+      rooms: [
+        { t: 'fight', din: ['rustle', 'whoosh'], lv: 21 },
+        { t: 'fight', din: ['squawk', 'peck', 'rustle'], lv: 22 },
+        { t: 'chest', notes: 200 },
+        { t: 'fight', din: ['crackle', 'squeal'], lv: 23, loud: 1 },
+        { t: 'chest', notes: 260, item: 'e' },
+        { t: 'boss', boss: 'squeal', adds: ['whoosh', 'crackle'], lv: 25 },
+      ],
+      reward: { echo: 3, shells: 1 }, chestLine: 'A sandy old chest. The lid sighs open.', bossLine: 'The loudest thing under the sand. Level {n}.',
+      look: { bg: ['#4a3a24', '#7a5a34', '#3a2a1a'], vault: '#3e3020', wall: '#6a5232', glass: ['#ffc928', '#4ab8b0'], light: 'rgba(255,220,140,.08)', pillar: '#8a6a40', pillarTop: '#a88654', vine: '#c8a060', floor: '#7a6040', water: '#e8c890' },
+    },
   };
 
   /* ---------- quests: the first hours, one thing at a time ---------- */
@@ -3948,28 +4028,28 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       talk: 'That grey little thing with the Din is a pet, stuck under the noise. Win, and it may join you. This one will.' },
     { id: 'wake', n: 'Wake Hushwick', goal: 'Clear the Din around Hushwick, then take it back', fence: 5, xp: 100, notes: 40, echo: 1,
       talk: 'Hushwick has two Din groups on its doorstep, and a Loud one sits in The Tin Cup. Clear the doorstep, then march in and play your way through town. In there your band keeps its bruises from fight to fight, so watch their health.' },
-    { id: 'talent', n: 'A little wiser', goal: 'Learn something from the Score', xp: 0, notes: 20,
-      talk: 'You grew a little on the way. Every level gives you a point for the Score, your band\'s sheet music: tricks for the band, the road and the towns you hold. Spend it on something you like.' },
+    { id: 'talent', n: 'A little wiser', goal: 'Learn your first talent', xp: 0, notes: 20,
+      talk: 'You grew a little on the way. Every level gives you a talent point: tricks for the band, the road and the villages and towns you hold. Spend it on something you like.' },
     { id: 'build', n: 'Something to build', goal: 'Build a Busking Corner in Hushwick', xp: 40, notes: 0,
-      talk: 'Places you free pay you a little after every battle you win. Build them up and they pay more.' },
+      talk: 'Villages and towns you free pay you a little after every battle you win. Build them up and they pay more.' },
     { id: 'smith', n: 'The smith', goal: 'Upgrade a piece of gear at The Tin Cup', xp: 40, notes: 0, gift: 'sticks',
       talk: 'Take these old drumsticks. The smith at The Tin Cup can make them better, for a few notes.' },
     { id: 'chapel', n: 'The Drowned Chapel', goal: 'Reach the end of the Drowned Chapel', xp: 120, notes: 60,
       talk: 'South of here the old chapel sank into the marsh. Something still sings down there. Go and look.' },
-    { id: 'marsh', all: 'marsh', n: 'Free Reed Marsh', goal: 'Capture every place', xp: 200, notes: 100,
-      talk: 'Four more places to wake. When all five sing, The Lily Pad opens. Muffle waits there.' },
+    { id: 'marsh', all: 'marsh', n: 'Free Reed Marsh', goal: 'Wake every village and town', xp: 200, notes: 100,
+      talk: 'Four more villages and towns to wake. When all five sing, The Lily Pad opens. Muffle waits there.' },
     { id: 'boss', boss: 'marsh', n: 'The Lily Pad', goal: 'Beat Muffle at The Lily Pad', xp: 300, notes: 200,
       talk: 'This is it. Muffle sat on this marsh for years. Bring your best three.' },
     { id: 'east', cap: 'w_cinder', n: 'The road east', goal: 'Follow the road past Reedwick and wake Cinderford', xp: 150, notes: 80,
       talk: 'Hear that clanging to the east? The road to Bell Foundry is open. The Din there are tougher, so take your time on the way.' },
-    { id: 'works', all: 'works', n: 'Free Bell Foundry', goal: 'Capture every place in Bell Foundry', xp: 300, notes: 150,
-      talk: 'Five places in the foundry. Wake them all and The Great Anvil opens. Keep an ear out for new pets in the ash woods.' },
+    { id: 'works', all: 'works', n: 'Free Bell Foundry', goal: 'Wake every village and town in Bell Foundry', xp: 300, notes: 150,
+      talk: 'Five villages and towns in the foundry. Wake them all and The Great Anvil opens. Keep an ear out for new pets in the ash woods.' },
     { id: 'boss2', boss: 'works', n: 'The Great Anvil', goal: 'Beat Shush at The Great Anvil', xp: 400, notes: 300,
       talk: 'Shush is up on the anvil. It hates noise more than anything. Let us be very, very loud.' },
     { id: 'south', cap: 'd_well', n: 'The road south', goal: 'Follow the road past the Old Mill and wake Palm Well', xp: 200, notes: 100,
       talk: 'The wind turned. South of the mill, the road to Windy Dunes is clear. Bring water.' },
-    { id: 'dunes', all: 'dunes', n: 'Free Windy Dunes', goal: 'Capture every place in Windy Dunes', xp: 400, notes: 200,
-      talk: 'Five places hide in the sand. Wake them all and The Sand Stage rises.' },
+    { id: 'dunes', all: 'dunes', n: 'Free Windy Dunes', goal: 'Wake every village and town in Windy Dunes', xp: 400, notes: 200,
+      talk: 'Five villages and towns hide in the sand. Wake them all and The Sand Stage rises.' },
     { id: 'boss3', boss: 'dunes', n: 'The Sand Stage', goal: 'Beat Gale at The Sand Stage', xp: 500, notes: 400,
       talk: 'Gale is the loudest thing we have met. Hold on to your hats.' },
     { id: 'done', n: 'Three regions sing', goal: 'More roads open in a later preview', end: 1,
@@ -3992,6 +4072,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     { id: 'win50', cat: 'road', n: 'On Tour', d: 'Win 50 battles.', prog: (S) => [S.wins, 50], notes: 300 },
     { id: 'win150', cat: 'road', n: 'Never Quiet', d: 'Win 150 battles.', prog: (S) => [S.wins, 150], shells: 1 },
     { id: 'chapel3', cat: 'road', n: 'Bell Ringer', d: 'Reach the end of the Drowned Chapel 3 times.', prog: (S) => [S.chapel.runs, 3], echo: 1 },
+    { id: 'delver', cat: 'road', n: 'Deep Delver', d: 'Reach the end of all three dungeons.', prog: (S) => [(S.chapel.cleared ? 1 : 0) + ['bellworks', 'temple'].filter((d) => S.dung && S.dung[d] && S.dung[d].cleared).length, 3], shells: 1 },
     { id: 'pages', cat: 'road', n: 'Lost Pages', d: 'Find every torn page.', prog: (S) => [secrets('page').filter((id) => S.found[id]).length, secrets('page').length], echo: 2 },
     { id: 'hidden', cat: 'road', n: 'Hidden Friends', d: 'Win over every secret pet.', prog: (S) => [secrets('pet').filter((id) => S.found[id]).length, secrets('pet').length], shells: 1 },
     { id: 'pets5', cat: 'band', n: 'Five-Piece', d: 'Have 5 pets.', prog: (S) => [S.pets.length, 5], echo: 1 },
@@ -4001,9 +4082,9 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     { id: 'evo', cat: 'band', n: 'Growing Up', d: 'Evolve a pet.', prog: (S) => [S.pets.some((p) => p.t1) ? 1 : 0, 1], notes: 150 },
     { id: 'rare', cat: 'band', n: 'Polished', d: 'Own a Rare piece of equipment or better.', prog: (S) => [S.items.some((i) => i.rar !== 'c') ? 1 : 0, 1], notes: 100 },
     { id: 'tal5', cat: 'band', n: 'Well Read', d: 'Take 5 talents.', prog: (S) => [Object.keys(S.talents).length, 5], notes: 250 },
-    { id: 'caps5', cat: 'land', n: 'Good Neighbours', d: 'Capture 5 places.', prog: (S) => [capN(S), 5], echo: 1 },
-    { id: 'caps10', cat: 'land', n: 'Landlord', d: 'Capture 10 places.', prog: (S) => [capN(S), 10], echo: 2 },
-    { id: 'caps15', cat: 'land', n: 'Every Corner Sings', d: 'Capture 15 places.', prog: (S) => [capN(S), 15], shells: 1 },
+    { id: 'caps5', cat: 'land', n: 'Good Neighbours', d: 'Wake 5 villages or towns.', prog: (S) => [capN(S), 5], echo: 1 },
+    { id: 'caps10', cat: 'land', n: 'Landlord', d: 'Wake 10 villages or towns.', prog: (S) => [capN(S), 10], echo: 2 },
+    { id: 'caps15', cat: 'land', n: 'Every Corner Sings', d: 'Wake 15 villages or towns.', prog: (S) => [capN(S), 15], shells: 1 },
     { id: 'build9', cat: 'land', n: 'Builder', d: 'Put up 9 buildings.', prog: (S) => [Object.values(S.builds).reduce((a, l) => a + l.length, 0), 9], notes: 300 },
     { id: 'muffle', cat: 'land', n: 'Lily Pad Hero', d: 'Beat Muffle.', prog: (S) => [S.bosses.marsh ? 1 : 0, 1], echo: 2 },
     { id: 'shush', cat: 'land', n: 'Loud and Proud', d: 'Beat Shush.', prog: (S) => [S.bosses.works ? 1 : 0, 1], echo: 2 },
@@ -4027,21 +4108,27 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       { bg: 'caves', mode: 'sing', cast: [['$band', 0.5, 'hop']], line: 'The chapel bells ring under the water. Up above, the whole marsh hears them.' },
     ],
     bossopen: [
-      { bg: 'fen', mode: 'hush', cast: [['muffle', 0.5, 'drift']], line: 'Every place in Reed Marsh sings. Out on the lake, The Lily Pad shakes off its fog. Muffle is waiting.' },
+      { bg: 'fen', mode: 'hush', cast: [['muffle', 0.5, 'drift']], line: 'Every village and town in Reed Marsh sings. Out on the lake, The Lily Pad shakes off its fog. Muffle is waiting.' },
     ],
     finale: [
       { bg: 'fen', mode: 'sing', cast: [['$band', 0.5, 'hop']], line: 'Muffle is gone. The reeds rustle, the frogs sing in rounds, and the mill keeps time.', ripple: 1 },
       { bg: 'fen', mode: 'sing', cast: [['warble', 0.3, 'hop'], ['$lead', 0.68, 'hop']], who: 'Tilly', line: 'You did it. Reed Marsh sings again. Listen, east of Reedwick. The noise on the road to Bell Foundry is thinning.' },
     ],
+    dg_bellworks: [
+      { bg: 'caves', mode: 'sing', cast: [['shell', 0.5, 'hum']], line: 'At the back of the furnace hall hangs the biggest bell anyone has ever cast. Your band rings it once, and a shell drops out of it.' },
+    ],
+    dg_temple: [
+      { bg: 'caves', mode: 'sing', cast: [['shell', 0.5, 'hum']], line: 'Under the last stair, the sand runs out of an old jar. A shell is inside, still warm from the sun.' },
+    ],
     bossopen_works: [
-      { bg: 'works', mode: 'hush', cast: [['shush', 0.5, 'drift']], line: 'Every place in Bell Foundry rings. On The Great Anvil, Shush raises one finger to its lips.' },
+      { bg: 'works', mode: 'hush', cast: [['shush', 0.5, 'drift']], line: 'Every village and town in Bell Foundry rings. On The Great Anvil, Shush raises one finger to its lips.' },
     ],
     finale_works: [
       { bg: 'works', mode: 'sing', cast: [['$band', 0.5, 'hop']], line: 'Shush is gone. Every bell in the foundry rings at once, and nobody tells them to stop.', ripple: 1 },
       { bg: 'works', mode: 'sing', cast: [['warble', 0.3, 'hop'], ['$lead', 0.68, 'hop']], who: 'Tilly', line: 'Feel that warm wind from the south? The road past the Old Mill is open. Windy Dunes is next.' },
     ],
     bossopen_dunes: [
-      { bg: 'dunes', mode: 'hush', cast: [['gale', 0.5, 'drift']], line: 'Every place in Windy Dunes sings. The sand slides away from The Sand Stage. Gale howls on top of it.' },
+      { bg: 'dunes', mode: 'hush', cast: [['gale', 0.5, 'drift']], line: 'Every village and town in Windy Dunes sings. The sand slides away from The Sand Stage. Gale howls on top of it.' },
     ],
     finale_dunes: [
       { bg: 'dunes', mode: 'sing', cast: [['$band', 0.5, 'hop']], line: 'Gale blows itself out. The wind goes on, softer now, and it carries every song across the sand.', ripple: 1 },
@@ -4266,7 +4353,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   /* ---------- the save ---------- */
   Rd.fresh = () => ({ v: 1, started: 0, pets: [], band: [null, null, null], nextId: 1, items: [], nextItem: 1, notes: 0, echo: 0, petEcho: {}, seen: {}, shells: 0, bought: 0,
     plv: 1, pxp: 0, talents: {}, quest: 0, caps: {}, builds: {}, book: {}, meets: {}, groups: {}, gen: 1, hum: {}, found: {}, pos: null, lastVenue: 'hush',
-    chapel: { room: 0, cleared: 0, runs: 0 }, siege: null, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {}, ens: {}, stats: {}, recs: {} });
+    chapel: { room: 0, cleared: 0, runs: 0 }, dung: {}, siege: null, fight: null, flags: {}, wins: 0, boss: 0, bosses: {}, open: {}, ens: {}, stats: {}, recs: {} });
   Rd.load = () => {
     let S = null; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
     if (!S || S.v !== 1) S = Rd.fresh();
@@ -4359,6 +4446,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     if (Rd.has('kind')) b.join += 0.05;
     if (Rd.has('charm')) b.join += 0.1;
     if (Rd.has('tough')) b.hp += 0.05;
+    if (Rd.has('headline')) { b.hp += 0.1; b.xp += 0.1; }
     if (Rd.has('crier')) { b.poise += Rd.capAll(); b.hp += 0.02 * Rd.capAll(); }
     b.hp += 0.05 * Object.keys(S.bosses).length;   // each region's song, once its boss is gone
     return b;
@@ -4369,13 +4457,13 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   Rd.build = (placeId, bid) => {
     const S = Rd.S, have = (S.builds[placeId] = S.builds[placeId] || []), c = Rd.buildCost(bid);
     if (!S.caps[placeId] || have.includes(bid) || S.notes < c || !Rd.buildOpen(bid) || have.length >= Rd.slots()) return false;
-    S.notes -= c; have.push(bid); Rd.check('build'); return true;
+    S.notes -= c; have.push(bid); const B = R.BUILDS[bid]; if (B.echoOnce) S.echo += B.echoOnce; Rd.check('build'); return B.echoOnce ? { echo: B.echoOnce } : true;
   };
   // the tech tree: one point per player level; a node needs the ones above it
   Rd.tech = (id) => R.TECH.find((t) => t.id === id);
   Rd.spent = () => Object.keys(Rd.S.talents).reduce((a, id) => a + ((Rd.tech(id) || {}).cost || 1), 0);
   Rd.points = () => Math.max(0, Rd.S.plv - 1 - Rd.spent());
-  Rd.techOpen = (t) => (t.req || []).every(Rd.has);
+  Rd.techOpen = (t) => (t.any ? (t.req || []).some(Rd.has) : (t.req || []).every(Rd.has));
   Rd.canTech = (t) => !Rd.has(t.id) && Rd.techOpen(t) && Rd.points() >= t.cost;
   Rd.learn = (t) => { if (!Rd.canTech(t)) return false; Rd.S.talents[t.id] = 1; Rd.check('talent'); Rd.save(); return true; };
 
@@ -4397,15 +4485,18 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   Rd.fightKeeper = (placeId) => { const P = Rd.place(placeId); Rd.S.fight = { kind: 'keeper', id: placeId, din: [{ id: P.keeper, lvl: P.lv[1], loud: 1 }, { id: P.din[0], lvl: P.lv[0] }] }; Rd.save(); };
   Rd.fightBoss = (id) => { const P = Rd.place(id || 'lily'); Rd.S.fight = { kind: 'boss', id: P.id, boss: 1, din: [{ id: P.boss, lvl: P.lv[0] }].concat(P.adds.map((a) => ({ id: a, lvl: P.lv[1] }))) }; Rd.save(); };
   Rd.fightGlade = (id) => { const P = Rd.place(id || 'glade'); Rd.S.fight = { kind: 'glade', id: P.id, din: [], pet: { sp: P.pet, lvl: P.lv, sure: !Rd.owns(P.pet) } }; Rd.save(); };
-  Rd.fightRoom = (i) => { const rm = R.CHAPEL.rooms[i]; Rd.S.fight = rm.t === 'boss' ? { kind: 'chapel', room: i, boss: 1, din: [{ id: rm.boss, lvl: rm.lv }].concat(rm.adds.map((a) => ({ id: a, lvl: rm.lv - 1 }))) }
-      : { kind: 'chapel', room: i, din: rm.din.map((id, k) => ({ id, lvl: rm.lv, loud: rm.loud && k === 0 })), pet: Math.random() < R.CHAPEL.petChance ? { sp: R.CHAPEL.pet, lvl: rm.lv } : null }; Rd.save(); };
+  // dungeons: the chapel keeps its old save slot; the others live in S.dung
+  Rd.ds = (dg) => (!dg || dg === 'chapel' ? Rd.S.chapel : (Rd.S.dung[dg] = Rd.S.dung[dg] || { room: 0, cleared: 0, runs: 0 }));
+  Rd.fightRoom = (i, dg) => { dg = dg || 'chapel'; const D = R.DUNGEONS[dg], rm = D.rooms[i]; Rd.S.fight = rm.t === 'boss' ? { kind: 'chapel', dg, room: i, boss: 1, din: [{ id: rm.boss, lvl: rm.lv }].concat(rm.adds.map((a) => ({ id: a, lvl: rm.lv - 1 }))) }
+      : { kind: 'chapel', dg, room: i, din: rm.din.map((id, k) => ({ id, lvl: rm.lv, loud: rm.loud && k === 0 })), pet: Math.random() < D.petChance ? { sp: D.pet, lvl: rm.lv } : null }; Rd.save(); };
   Rd.stage = () => {
-    const S = Rd.S, f = S.fight, t = S.pos && W.at(S.pos.q, S.pos.r), reg = t ? t.reg : 'marsh', sing = !!(S.bosses[reg] || (t && t.owner && S.caps[t.owner]) || (f && f.kind === 'chapel' && S.chapel.cleared));
+    const S = Rd.S, f = S.fight, t = S.pos && W.at(S.pos.q, S.pos.r), reg = t ? t.reg : 'marsh', sing = !!(S.bosses[reg] || (t && t.owner && S.caps[t.owner]) || (f && f.kind === 'chapel' && Rd.ds(f.dg).cleared));
     return { region: f && f.kind === 'chapel' ? 'caves' : R.REGIONS[reg].bg, boss: !!(f && f.boss), level: f ? Math.max(...f.din.map((d) => d.lvl), f.pet ? f.pet.lvl : 1) : 1, sing };
   };
   Rd.startBattle = (rnd) => {
     const S = Rd.S, f = S.fight, b = Rd.bonus(), sg = f.kind === 'siege' && S.siege, pets = Rd.bandPets().map((p) => (p && sg && Rd.siegeHp(p) <= 0 ? null : p));
     const allies = pets.map((p) => { if (!p) return null; const u = H.buildPetUnit(p, p.lvl, S); u.perks = u.perks.concat([{ mod: { hp: b.hp, poise: b.poise, tempo: b.tempo } }]); if (Rd.has('opener')) u.perks.push({ startGauge: 0.3 }); return u; });
+    if (f.pet && f.din.length > 2) f.din = f.din.slice(0, 2);   // three on a side at most: with a wild pet, two Din
     const enemies = f.din.map((d) => H.buildDinUnit(d.id, d.lvl, d.loud));
     if (f.pet) { const u = H.buildRivalUnit(f.pet.sp, f.pet.lvl, 0.85); u.name = H.T('Wild {pet}', { pet: H.FORMS[f.pet.sp].n }); u.wild = f.pet.sp; enemies.push(u); S.book[f.pet.sp] = Math.max(S.book[f.pet.sp] || 0, 2); }
     const live = pets.filter(Boolean), ens = live.length === 3 ? H.ensembleOf(live.map((p) => H.SPECIES[Rd.species(p)].family)) : null;
@@ -4422,7 +4513,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   Rd.finishBattle = (win, battle, rnd) => {
     const S = Rd.S, f = S.fight, out = { win, kind: f.kind, room: f.room, notes: 0, pxp: 0, pets: [], item: null, wild: null, capture: null, boss: false };
     rnd = rnd || Math.random; S.fight = null;
-    if (!win) { out.back = S.lastVenue; if (f.kind === 'chapel') S.chapel.room = 0; if (f.kind === 'siege') { out.siegeLost = f.id; S.siege = null; } Rd.save(); return out; }
+    if (!win) { out.back = S.lastVenue; out.dg = f.dg; if (f.kind === 'chapel') Rd.ds(f.dg).room = 0; if (f.kind === 'siege') { out.siegeLost = f.id; S.siege = null; } Rd.save(); return out; }
     S.wins++;
     const b = Rd.bonus(), mult = (d) => (d.loud ? 1.5 : 1) * (H.DIN[d.id] && H.DIN[d.id].boss ? 3 : 1);
     let xp = 0; for (const d of f.din) { xp += R.dinXp(d.lvl) * mult(d); out.notes += Math.round(R.dinNotes(d.lvl) * mult(d)); }
@@ -4445,18 +4536,18 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     }
     // what the fight was for
     if (f.kind === 'group') { const st = (S.groups[f.id] = S.groups[f.id] || { gen: S.gen }); st.beaten = 1; const g0 = Rd.group(f.id);
-      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const pool = opts.filter((g) => g.place === g0.place), n = pool[Math.floor(rnd() * pool.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
+      if (g0 && !g0.guard && !g0.tut) { const here = S.pos && W.at(S.pos.q, S.pos.r), opts = Rd.GROUPS.filter((g) => !g.guard && !g.tut && g !== g0 && !g.home.closed && g.home.reg === g0.home.reg && !Rd.groupLive(g) && (!here || W.hexDist(g.home, here) >= 3)); const nearDoor = (g) => R.CAPS.some((id) => !S.caps[id] && W.hexDist(g.home, Rd.poiT(id)) <= 2), pool = opts.filter((g) => g.place === g0.place && !nearDoor(g)), n = pool[Math.floor(rnd() * pool.length)]; if (n) S.groups[n.id] = { gen: ++S.gen, beaten: 0, on: 1 }; } }
     if (f.kind === 'siege') {
       // health carries on: what each pet has left, plus a fifth back. A pet that fell stays down until the fountain.
       const sg = S.siege; out.hpBefore = {}; out.hpAfter = {};
       for (const p of Rd.bandPets().filter(Boolean)) { const u = battle && battle.units.find((x) => x.side === 0 && x.petId === p.id); const was = Rd.siegeHp(p); out.hpBefore[p.id] = u ? (u.alive ? u.hp / u.max : 0) : was; const back = R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover; sg.hp[p.id] = u ? (u.alive ? Math.min(1, u.hp / u.max + back) : Rd.has('rally') ? 0.1 : 0) : was; out.hpAfter[p.id] = sg.hp[p.id]; }
       sg.room = f.room + 1; out.siegeRoom = sg.room;
-      if (f.keeper) { S.caps[f.id] = 1; out.capture = f.id; out.siegeWon = f.id; S.lastVenue = f.id; S.siege = null; out.pups += Rd.gainPlayer(R.SIEGE.xp); out.pxp += R.SIEGE.xp; }
+      if (f.keeper) { S.caps[f.id] = 1; out.capture = f.id; out.siegeWon = f.id; S.lastVenue = f.id; S.siege = null; const we = R.WAKE_ECHO[Rd.place(f.id).size] || 1; S.echo += we; out.echo = (out.echo || 0) + we; out.pups += Rd.gainPlayer(R.SIEGE.xp); out.pxp += R.SIEGE.xp; }
     }
     if (f.kind === 'keeper') { S.caps[f.id] = 1; out.capture = f.id; S.lastVenue = f.id; out.pups += Rd.gainPlayer(50); out.pxp += 50; }
     if (f.kind === 'boss') { const reg = Rd.place(f.id).reg, nx = R.REGIONS[reg].opens; S.bosses[reg] = 1; if (reg === 'marsh') S.boss = 1; if (nx) { S.open[nx] = 1; W.setOpen(S.open); out.opens = nx; } out.boss = true; out.bossReg = reg; S.shells += 1; out.shellOpen = Rd.openShell(rnd); S.echo += 3; out.echo = 3; }
     if (f.kind === 'glade') { S.found[f.id] = 1; }
-    if (f.kind === 'chapel') { S.chapel.room = f.room + 1; out.chapelNext = S.chapel.room; }
+    if (f.kind === 'chapel') { const DS = Rd.ds(f.dg); DS.room = f.room + 1; out.chapelNext = DS.room; out.dg = f.dg || 'chapel'; }
     Rd.check('battle', out); Rd.save(); return out;
   };
 
@@ -4486,15 +4577,15 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   Rd.siegeLeave = () => { Rd.S.siege = null; Rd.save(); };
 
   /* ---------- the chapel ---------- */
-  Rd.chapelStart = () => { Rd.S.chapel.room = 0; Rd.save(); };
-  Rd.chapelChest = (i, rnd) => {
-    const S = Rd.S, rm = R.CHAPEL.rooms[i], first = !S.chapel.cleared, out = { notes: Math.round(rm.notes * (first ? 1 : 0.5) * (Rd.has('nose') ? 2 : 1)) };
-    S.notes += out.notes; if (rm.item && first) out.item = Rd.addItem(rm.item, rnd || Math.random); S.chapel.room = i + 1; Rd.save(); return out;
+  Rd.chapelStart = (dg) => { Rd.ds(dg).room = 0; Rd.save(); };
+  Rd.chapelChest = (i, rnd, dg) => {
+    const S = Rd.S, DS = Rd.ds(dg), rm = R.DUNGEONS[dg || 'chapel'].rooms[i], first = !DS.cleared, out = { notes: Math.round(rm.notes * (first ? 1 : 0.5) * (Rd.has('nose') ? 2 : 1)) };
+    S.notes += out.notes; if (rm.item && first) out.item = Rd.addItem(rm.item, rnd || Math.random); DS.room = i + 1; Rd.save(); return out;
   };
-  Rd.chapelDone = () => {
-    const S = Rd.S, first = !S.chapel.cleared, out = { first, echo: 0 };
-    if (first) { S.chapel.cleared = 1; S.echo += R.CHAPEL.reward.echo; out.echo = R.CHAPEL.reward.echo; S.shells += R.CHAPEL.reward.shells; out.shell = Rd.openShell(); }
-    S.chapel.runs++; S.chapel.room = 0; Rd.check('chapel'); Rd.save(); return out;
+  Rd.chapelDone = (dg) => {
+    const S = Rd.S, DS = Rd.ds(dg), D = R.DUNGEONS[dg || 'chapel'], first = !DS.cleared, out = { first, echo: 0 };
+    if (first) { DS.cleared = 1; S.echo += D.reward.echo; out.echo = D.reward.echo; S.shells += D.reward.shells; out.shell = Rd.openShell(); }
+    DS.runs++; DS.room = 0; Rd.check('chapel'); Rd.save(); return out;
   };
 
   /* ---------- gear ---------- */
@@ -6051,6 +6142,33 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     g.s('M170 92 H190', INK, 5); g.o('M176 96 h18 v24 h-18 z', '#3e3a70', 4); g.o('M188 102 a7 7 0 1 0 0 12 a5 5 0 1 1 0 -12 z', '#ffe58f', 0);
     g.s('M122 70 h10 l-10 10 h10', '#ffffff', 4);
   });
+  D('rd_monument', 32, (g) => {
+    g.o('M44 190 H156 V168 H44 Z', '#c9c2d8', 6); g.o('M58 168 H142 V140 H58 Z', '#ddd6ea', 6);
+    g.s('M96 132 V44 L138 58 V100', INK, 14); g.s('M96 132 V44 L138 58 V100', '#ffc928', 8); g.e(84, 132, 16, 12, '#ffc928'); g.e(126, 100, 16, 12, '#ffc928');
+    g.c(70, 64, 5, '#ffffff'); g.c(150, 40, 4, '#ffffff');
+  });
+  // houses that spread a village or town over its neighbouring land
+  D('rd_cottage', 22, (g) => {
+    g.o('M40 188 V124 H160 V188 Z', '#f6e3c4', 6); g.o('M28 128 Q100 52 172 128 Z', '#d8b25a', 6); g.s('M52 110 Q100 70 148 110', '#b8923a', 4);
+    g.o('M88 188 V156 H112 V188', '#7a4a3a', 5); win(g, 54, 140, 1); win(g, 132, 140, 1);
+  });
+  D('rd_townhouse', 24, (g) => {
+    g.o('M56 190 V84 H144 V190 Z', '#f2c8a8', 6); roof(g, 56, 86, 88, 46, '#b85a44'); g.o('M118 64 h12 v-22 h-12 z', '#8a6a5a', 4);
+    for (const y of [100, 128]) { win(g, 70, y, 1); win(g, 116, y, 1); } g.o('M88 190 V160 Q100 150 112 160 V190 Z', '#5a3a4a', 5);
+  });
+  D('rd_house', 22, (g) => {
+    g.o('M30 188 V120 H120 V188 Z', '#dfe8f2', 6); roof(g, 30, 122, 90, 44, '#5a7ab0'); g.o('M64 188 V156 H86 V188', '#7a4a3a', 5); win(g, 40, 136, 1); win(g, 96, 136, 1);
+    g.s('M152 190 V150', '#8a5a3a', 8); g.oc(152, 128, 30, '#6cc46a', 6); g.c(144, 118, 6, '#9be08a');
+  });
+  D('rd_bellworks', 50, (g) => {
+    g.o('M20 190 V96 H130 V190 Z', '#b8644a', 6); roof(g, 20, 98, 110, 40, '#5a3a3a'); g.o('M146 190 V40 H176 V190 Z', '#8a4a3a', 6); g.o('M140 42 H182 V30 H140 Z', '#5a3a3a', 5);
+    g.o('M58 190 V140 Q75 118 92 140 V190 Z', '#2b2140', 5); win(g, 32, 112, 1); win(g, 104, 112, 1);
+    g.o('M60 84 Q75 46 90 84 Z', '#ffc928', 5); g.c(75, 88, 4, INK); g.s('M164 26 Q170 10 160 0', '#c9c2d8', 6);
+  });
+  D('rd_temple', 52, (g) => {
+    g.o('M10 190 H190 V170 H10 Z', '#d8b278', 6); g.o('M30 170 H170 V138 H30 Z', '#e8c890', 6); g.o('M52 138 H148 V106 H52 Z', '#f0d4a0', 6); g.o('M74 106 H126 V78 H74 Z', '#f6dcaa', 6);
+    g.o('M88 170 V146 Q100 132 112 146 V170 Z', '#2b2140', 5); g.c(100, 92, 6, '#4ab8b0'); g.o('M0 196 Q60 180 120 192 Q170 182 200 196 Z', '#f2dca0', 5);
+  });
   // the band's wagon
   D('rd_wagon', 40, (g) => {
     g.o('M24 150 V118 H176 V150 Z', '#c47a3c', 6);
@@ -6376,7 +6494,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
 
   const M = (Au.music = { layers: [], prog: 'camp', mode: 'silent', step: 0, next: 0, bpm: 84, soft: false, theme: null, shift: 0, following: false });
   // How loud the music sits in each mode. Battles are the loudest: the band is playing.
-  const musicLevel = () => Au.vol.music * (M.mode === 'delve' ? 0.55 : M.mode === 'camp' ? 0.7 : M.mode === 'battle' || M.mode === 'boss' ? 1.45 : 1);
+  const musicLevel = () => Au.vol.music * (M.mode === 'delve' ? 0.5 : M.mode === 'camp' ? 0.58 : M.mode === 'battle' || M.mode === 'boss' ? 1.45 : 1);
   M.release = () => { if (ctx && M.next === Infinity) { M.next = ctx.currentTime + 0.05; M.step = 0; } };
   // mode: 'silent' (wind only), 'camp', 'delve', 'battle', 'boss'
   // region: the battle theme to play. hold: wait for an ensemble opening to lead into it.
@@ -6404,9 +6522,21 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       return;
     }
     while (M.next < ctx.currentTime + 0.14) {
-      const sd = 60 / M.bpm / 4, bar = Math.floor(M.step / 16) % 4, st = M.step % 16, c = PROG[M.prog].ch[bar];
-      if (M.mode !== 'silent') { const best = {}; for (const l of M.layers) best[l.family] = Math.max(best[l.family] || 0, l.level); for (const f in best) if (famBus[f]) part(f, best[f], st, bar, c, M.next + (st % 2 ? sd * 0.08 : 0), sd, famBus[f], M.soft); }
-      M.next += sd; M.step = (M.step + 1) % 64;
+      // Away from battles the loop changes as it goes, so it does not wear thin: a plain pass, a pass with the tune
+      // shifted, a pass over different chords with fewer players, then a breath where only a drum and a few strings stay.
+      // Each bar, a part may also sit out.
+      const sd = 60 / M.bpm / 4, bar = Math.floor(M.step / 16) % 4, st = M.step % 16, sec = (M.loop || 0) % 4, ch = PROG[M.prog].ch;
+      const c = sec === 2 ? ch[(bar + 2) % 4] : ch[bar], calm = M.mode === 'camp' || M.mode === 'delve';
+      if (st === 0) { M.rest = {}; for (const f of ['drum', 'string', 'breath', 'brass', 'voice']) M.rest[f] = calm && Math.random() < (sec === 2 ? 0.4 : 0.15); }
+      if (M.mode !== 'silent') {
+        const best = {}; for (const l of M.layers) best[l.family] = Math.max(best[l.family] || 0, l.level);
+        for (const f in best) {
+          if (!famBus[f] || (M.rest && M.rest[f])) continue;
+          if (calm && sec === 3 && (bar >= 2 || (f !== 'drum' && f !== 'string'))) continue;
+          part(f, calm && sec === 3 ? 1 : best[f], st, sec === 1 ? bar + 1 : bar, c, M.next + (st % 2 ? sd * 0.08 : 0), sd, famBus[f], M.soft);
+        }
+      }
+      M.next += sd; M.step = (M.step + 1) % 64; if (M.step === 0) M.loop = (M.loop || 0) + 1;
     }
   };
   // Offline render of the band's parts, for level checks without speakers.
@@ -6571,7 +6701,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   const roadsNav = (cur) => {
     const Rd = H.Roads, R0 = H.ROADS, RS = Rd.S, n = el('div', 'nav rdnav');
     const evo = RS.pets.some((p) => H.nextForms(p).some((k) => Rd.evoCheck(p, k).ok)) || Object.keys(H.ROADS.BOOKS).some((r) => Rd.regOpen(r) && Rd.bookDone(r) && !RS.flags[Rd.bookFlag(r)]);
-    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['roadstech', 'ic_star', tr('Score'), Rd.points() > 0 && R0.TECH.some(Rd.canTech) ? Rd.points() : 0], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
+    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['roadstech', 'ic_star', tr('Talents'), Rd.points() > 0 && R0.TECH.some(Rd.canTech) ? Rd.points() : 0], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
       const b = el('button', 'tab' + (id === cur ? ' on' : '')); b.type = 'button'; if (id === cur) b.setAttribute('aria-current', 'page'); UI.add(b, UI.icon(icon, 1), el('span', '', name)); if (pip) b.appendChild(el('span', 'pip', String(pip)));
       b.addEventListener('click', () => { if (id === cur) return; Au.sfx('tap'); UI.go(id, {}); }); n.appendChild(b);
     }
@@ -6642,7 +6772,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
 
   UI.go = (name, params) => {
     const scr = document.getElementById('screen'); if (UI.cur && UI.cur.leave) UI.cur.leave();
-    scr.innerHTML = ''; UI.closeModal(); UI.cur = { name, params: params || {} };
+    scr.innerHTML = ''; scr.className = ''; scr.style.background = ''; UI.closeModal(); UI.cur = { name, params: params || {} };   // a screen's own classes (dark backdrops) never outlive it
     if (name.indexOf('roads') === 0) UI.rdOn = true; else if (!SHARED[name] && name !== 'battle') UI.rdOn = false;
     UI.useRoads(UI.rdOn && name !== 'battle'); if (name === 'battle') document.querySelectorAll('.confetti').forEach((c) => c.remove());
     let out;
@@ -6729,7 +6859,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   };
   UI.langKey = (cls) => { const b = UI.key('', () => UI.langPicker(), cls || 'soft sm'); UI.add(b, UI.icon('ic_lang', 0.9), UI.el('span', '', UI.langName())); b.setAttribute('aria-label', tr('Language') + ': ' + UI.langName()); return b; };
   // which build this is: tools/pwa.js writes the app's build number over the placeholder (a plain test build keeps it)
-  const BUILD = '68';
+  const BUILD = '80';
   UI.buildText = () => (/^\d+$/.test(BUILD) ? tr('Build {n}', { n: BUILD }) : tr('Test build'));
   UI.settings = (extra) => {
     const S = UI.S, st = S.settings, apply = () => { Au.vol.music = st.music; Au.vol.sfx = st.sfx; Au.vol.sound = st.sound; Au.applyVol(); UI.save(); };
@@ -8577,25 +8707,25 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       }
       if (cap) {
         cap.t += dt; const t = cap.t;
-        // dim everything but the band and the pet
-        const dim = Math.min(0.62, t * 0.9) * (cap.done ? Math.max(0, 1 - (t - cap.doneT) * 0.6) : 1);
-        fctx.fillStyle = `rgba(16,10,28,${dim})`; fctx.fillRect(0, 0, W, FH);
-        const g = fctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r * 2.6); g.addColorStop(0, `rgba(255,236,170,${0.42 * Math.min(1, t)})`); g.addColorStop(1, 'rgba(255,236,170,0)'); fctx.fillStyle = g; fctx.fillRect(c.x - c.r * 3, c.y - c.r * 3, c.r * 6, c.r * 6);
+        // a soft, warm stage light: the rest of the stage only dims a little
+        const dim = Math.min(0.28, t * 0.4) * (cap.done ? Math.max(0, 1 - (t - cap.doneT) * 0.7) : 1);
+        fctx.fillStyle = `rgba(40,24,60,${dim})`; fctx.fillRect(0, 0, W, FH);
+        const g = fctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r * 3); g.addColorStop(0, `rgba(255,236,190,${0.5 * Math.min(1, t)})`); g.addColorStop(1, 'rgba(255,236,190,0)'); fctx.fillStyle = g; fctx.fillRect(c.x - c.r * 3, c.y - c.r * 3, c.r * 6, c.r * 6);
         for (const v of V) if (v.u.side === 0 && v.alive) drawUnit(v);
         drawUnit(VW);
-        // the band sings at it: notes arc from each player pet to the wild one
-        if (t > 0.7 && t < cap.ringEnd) { cap.nt = (cap.nt || 0) + dt; while (cap.nt > 0.07) { cap.nt -= 0.07; const from = V.filter((v) => v.u.side === 0 && v.alive); const f = from[Math.floor(Math.random() * from.length)]; if (f) cap.notes.push({ x0: f.x + f.sz / 2, y0: f.y + f.bb.t + 6, t: 0, col: PCOL[Math.floor(Math.random() * 4)], h: 10 + Math.random() * 22 }); } }
-        for (let i = cap.notes.length - 1; i >= 0; i--) { const nn = cap.notes[i]; nn.t += dt / 0.55; if (nn.t >= 1) { cap.notes.splice(i, 1); VW.flash = 0.05; continue; } const x = nn.x0 + (c.x - nn.x0) * nn.t, y = nn.y0 + (c.y - nn.y0) * nn.t - Math.sin(nn.t * Math.PI) * nn.h; fctx.save(); fctx.translate(x, y); fctx.scale(0.55, 0.55); fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = INK; fctx.beginPath(); fctx.ellipse(0, 0, 5, 4, -0.4, 0, 6.2832); fctx.fill(); fctx.strokeStyle = nn.col; fctx.lineWidth = 2.4; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = nn.col; fctx.beginPath(); fctx.ellipse(0, 0, 3.6, 2.7, -0.4, 0, 6.2832); fctx.fill(); fctx.restore(); }
-        // the ring fills to the chance, then three beats: each one the pet wavers
-        if (!cap.broken && !cap.done) {
-          const fill = cap.chance * Math.min(1, Math.max(0, (t - 0.8) / (cap.ringEnd - 0.8))), pulse = cap.beatT != null ? Math.max(0, 1 - (t - cap.beatT) * 3) : 0, R0 = c.r + pulse * 4;
-          fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.arc(c.x, c.y, R0, 0, 6.2832); fctx.stroke(); fctx.strokeStyle = 'rgba(255,255,255,.85)'; fctx.lineWidth = 2.6; fctx.stroke();
-          if (fill > 0) { fctx.strokeStyle = pulse > 0 ? '#ffffff' : '#ffc928'; fctx.lineWidth = 3.2; fctx.beginPath(); fctx.arc(c.x, c.y, R0, -Math.PI / 2, -Math.PI / 2 + fill * 6.2832); fctx.stroke(); }
-          label(Math.round(fill * 100) + '%', c.x, c.y + R0 + 4, '#ffc928', 'center', 9);
-          for (let i = 0; i < 3; i++) { const px = c.x + (i - 1) * 9, py = c.y - R0 - 9, on = i < cap.beats; fctx.fillStyle = INK; fctx.beginPath(); fctx.arc(px, py, 3.6, 0, 6.2832); fctx.fill(); fctx.fillStyle = on ? '#ffc928' : '#5a4a7a'; fctx.beginPath(); fctx.arc(px, py, 2.4, 0, 6.2832); fctx.fill(); }
+        // the band plays: notes float over to the wild pet in soft arcs
+        if (t > 0.6 && !cap.done) { cap.nt = (cap.nt || 0) + dt; while (cap.nt > 0.11) { cap.nt -= 0.11; const from = V.filter((v) => v.u.side === 0 && v.alive); const f = from[Math.floor(Math.random() * from.length)]; if (f) cap.notes.push({ x0: f.x + f.sz / 2, y0: f.y + f.bb.t + 6, t: 0, col: PCOL[Math.floor(Math.random() * 4)], h: 14 + Math.random() * 20 }); } }
+        for (let i = cap.notes.length - 1; i >= 0; i--) { const nn = cap.notes[i]; nn.t += dt / 0.9; if (nn.t >= 1) { cap.notes.splice(i, 1); continue; } const x = nn.x0 + (c.x - nn.x0) * nn.t, y = nn.y0 + (c.y - c.r * 0.4 - nn.y0) * nn.t - Math.sin(nn.t * Math.PI) * nn.h; fctx.globalAlpha = Math.min(1, (1 - nn.t) * 3); fctx.save(); fctx.translate(x, y); fctx.scale(0.5, 0.5); fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = INK; fctx.beginPath(); fctx.ellipse(0, 0, 5, 4, -0.4, 0, 6.2832); fctx.fill(); fctx.strokeStyle = nn.col; fctx.lineWidth = 2.4; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = nn.col; fctx.beginPath(); fctx.ellipse(0, 0, 3.6, 2.7, -0.4, 0, 6.2832); fctx.fill(); fctx.restore(); fctx.globalAlpha = 1; }
+        // a little stave over the pet: each beat it listens, one more note lands on it
+        if (!cap.done || t - cap.doneT < 0.8) {
+          const sw = c.r * 2.2, sx = Math.max(6, Math.min(W - sw - 6, c.x - sw / 2)), sy = Math.max(26, c.y - c.r - 18), a = cap.done ? Math.max(0, 1 - (t - cap.doneT) / 0.8) : Math.min(1, t * 2);
+          fctx.globalAlpha = a; fctx.fillStyle = 'rgba(255,250,236,.9)'; fctx.beginPath(); fctx.roundRect ? fctx.roundRect(sx - 4, sy - 4, sw + 8, 16, 5) : fctx.rect(sx - 4, sy - 4, sw + 8, 16); fctx.fill();
+          fctx.strokeStyle = 'rgba(43,33,64,.45)'; fctx.lineWidth = 0.7; for (let i = 0; i < 5; i++) { fctx.beginPath(); fctx.moveTo(sx, sy + i * 2); fctx.lineTo(sx + sw, sy + i * 2); fctx.stroke(); }
+          for (let i = 0; i < cap.beats; i++) { const nx = sx + sw * (0.18 + i * 0.22), ny = sy + 6 - (i % 2) * 3 - (i === 3 ? 2 : 0); fctx.fillStyle = PCOL[i]; fctx.strokeStyle = INK; fctx.lineWidth = 0.9; fctx.beginPath(); fctx.ellipse(nx, ny, 2.4, 1.8, -0.4, 0, 6.2832); fctx.fill(); fctx.stroke(); fctx.beginPath(); fctx.moveTo(nx + 2.2, ny); fctx.lineTo(nx + 2.2, ny - 7); fctx.stroke(); }
+          label(tr('{p}% chance', { p: Math.round(cap.chance * 100) }), sx + sw / 2, sy - 14, '#ffe9a8', 'center', 7.5);
+          fctx.globalAlpha = 1;
         }
-        if (cap.shards) for (const sh of cap.shards) { sh.t += dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 160 * dt; fctx.globalAlpha = Math.max(0, 1 - sh.t / 0.9); fctx.strokeStyle = '#ffc928'; fctx.lineWidth = 2.6; fctx.beginPath(); fctx.arc(sh.x, sh.y, 6, sh.a, sh.a + 0.8); fctx.stroke(); fctx.globalAlpha = 1; }
-        if (cap.flash > 0) { fctx.fillStyle = `rgba(255,255,255,${cap.flash})`; fctx.fillRect(0, 0, W, FH); cap.flash = Math.max(0, cap.flash - dt * 2.2); }
+        if (cap.flash > 0) { fctx.fillStyle = `rgba(255,250,236,${cap.flash})`; fctx.fillRect(0, 0, W, FH); cap.flash = Math.max(0, cap.flash - dt * 1.6); }
       }
       for (let i = cparts.length - 1; i >= 0; i--) { const p = cparts[i]; p.t += dt; if (p.t > p.max) { cparts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; fctx.globalAlpha = 1 - p.t / p.max; dot(p.x, p.y, p.col, p.s); fctx.globalAlpha = 1; }
     }
@@ -8605,34 +8735,38 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       await wait(1700); callout.classList.remove('on');
     }
     // the capture: the stage dims, the band sings to it, a ring fills to the chance, three beats, then colour (or it slips away)
+    // the capture, gently: a soft light, the band plays to the wild pet, four beats while it listens and slowly takes on colour,
+    // then it joins with a sparkle, or it waves and wanders off. Nobody gets hit and nothing breaks.
     function capture(w) {
       return new Promise((done) => {
         const sp = w.sp, name = H.FORMS[sp].n;
-        VW.alive = false; VW.st = {}; VW.oy = 0; VW.grey = 1; tween(VW, 'alpha', 1, 400);
-        const fails = w.joined ? 3 : Math.floor(Math.random() * 3);   // a pet that will not join breaks free after 0, 1 or 2 beats
-        cap = { t: 0, chance: w.chance, notes: [], beats: 0, ringEnd: 2.4, flash: 0 };
-        callout.textContent = w.sure ? tr('{pet} is listening…', { pet: name }) : tr('Win over {pet}!', { pet: name }); callout.className = 'callout on wild'; Au.sfx('cue');
-        let sang = 0; const singT = setInterval(() => { if (dead || !cap || cap.t > cap.ringEnd) return clearInterval(singT); const al = V.filter((v) => v.u.side === 0 && v.alive); const a = al[sang++ % Math.max(1, al.length)]; if (a) { const f0 = H.FORMS[a.u.spec.sprite]; Au.sfx('noise', f0 ? f0.sp : a.u.spec.sprite); tween(a, 'oy', -5, 120); setTimeout(() => tween(a, 'oy', 0, 160), 130); } }, 420);
-        const beat = (i) => { if (dead) return; cap.beats = i + 1; cap.beatT = cap.t; VW.sq = 0.12; tween(VW, 'sq', 0, 260); VW.shake = 0.25; Au.sfx('tap', 3); const c = wc(); sparkle(c.x, c.y - c.r, 4, ['#ffc928', '#ffffff'], 30); };
-        const endIt = () => { callout.classList.remove('on'); const tapHint = tr('Tap to go on'); hint.textContent = tapHint; let gone = false; const go = () => { if (gone) return; gone = true; field.removeEventListener('click', go); cap = null; done(); }; field.addEventListener('click', go); setTimeout(go, 2600); };
+        for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === VW) tweens.splice(i, 1);   // no leftover fall tween pulls it away
+        VW.alive = false; VW.st = {}; VW.oy = 0; VW.ox = 0; VW.grey = 1; VW.alpha = 0.2; tween(VW, 'alpha', 1, 400);
+        const beats = w.joined ? 4 : 1 + Math.floor(Math.random() * 3);   // a pet that will not join stops listening after 1 to 3 beats
+        cap = { t: 0, chance: w.chance, notes: [], beats: 0, flash: 0 };
+        callout.textContent = w.sure ? tr('{pet} is listening…', { pet: name }) : tr('Play for {pet}…', { pet: name }); callout.className = 'callout on wild'; Au.sfx('cue');
+        const al = V.filter((v) => v.u.side === 0 && v.alive);
+        const beat = (i) => { if (dead || !cap) return; cap.beats = i + 1; const a = al[i % Math.max(1, al.length)]; if (a) { const f0 = H.FORMS[a.u.spec.sprite]; Au.sfx('noise', f0 ? f0.sp : a.u.spec.sprite); tween(a, 'oy', -5, 140); setTimeout(() => tween(a, 'oy', 0, 200), 150); }
+          tween(VW, 'oy', -3, 160); setTimeout(() => tween(VW, 'oy', 0, 220), 170); tween(VW, 'grey', Math.max(0.15, 1 - (i + 1) * 0.2), 450); const c = wc(); sparkle(c.x, c.y - c.r * 0.6, 3, ['#ffe9a8', '#ffffff'], 18); };
+        const endIt = () => { callout.classList.remove('on'); hint.textContent = tr('Tap to go on'); let gone = false; const go = () => { if (gone) return; gone = true; field.removeEventListener('click', go); cap = null; done(); }; field.addEventListener('click', go); setTimeout(go, 2400); };
         const win = () => {
-          const c = wc(); cap.done = true; cap.doneT = cap.t; cap.flash = 0.9; Au.sfx('evolve'); setTimeout(() => Au.sfx('win'), 300); setTimeout(() => Au.sfx('noise', sp), 700);
-          tween(VW, 'grey', 0, 700); sparkle(c.x, c.y, 34, PCOL, 110); UI.confetti(w.dup ? 20 : 45);
-          setTimeout(() => { tween(VW, 'oy', -12, 160); setTimeout(() => tween(VW, 'oy', 0, 200), 170); setTimeout(() => { tween(VW, 'oy', -8, 140); setTimeout(() => tween(VW, 'oy', 0, 180), 150); }, 420); }, 500);
+          if (dead) return; const c = wc(); cap.done = true; cap.doneT = cap.t; cap.flash = 0.45; Au.sfx('evolve'); setTimeout(() => Au.sfx('noise', sp), 400); setTimeout(() => Au.sfx('win'), 700);
+          tween(VW, 'grey', 0, 600); sparkle(c.x, c.y, 26, PCOL, 70); UI.confetti(w.dup ? 16 : 32);
+          setTimeout(() => { tween(VW, 'oy', -8, 180); setTimeout(() => tween(VW, 'oy', 0, 220), 190); setTimeout(() => { tween(VW, 'oy', -5, 160); setTimeout(() => tween(VW, 'oy', 0, 200), 170); }, 450); }, 350);
           callout.textContent = w.dup ? tr('{pet} sings along! +1 echo', { pet: name }) : tr('{pet} joins your band!', { pet: name }); callout.className = 'callout on wild ok';
           note = w.dup ? tr('You already have one. This one becomes an echo for it.') : tr('Find it with your pets. It keeps its level.'); render();
-          setTimeout(endIt, 1400);
-        };
-        const lose = () => {
-          const c = wc(); cap.broken = true; cap.shards = Array.from({ length: 10 }, (_, i) => ({ x: c.x + Math.cos(i * 0.63) * c.r, y: c.y + Math.sin(i * 0.63) * c.r, vx: Math.cos(i * 0.63) * 70, vy: Math.sin(i * 0.63) * 70 - 30, a: i * 0.63, t: 0 })); Au.sfx('lose');
-          let k2 = 0; const shakeT = setInterval(() => { VW.ox = (k2++ % 2 ? -3 : 3); if (k2 > 6) { clearInterval(shakeT); VW.ox = 0; tween(VW, 'x', VW.x + 70, 650); tween(VW, 'alpha', 0, 650); } }, 90);
-          callout.textContent = tr('{pet} slipped away…', { pet: name }); callout.className = 'callout on wild no';
-          note = tr('Next time it will trust you a little more.'); render(); cap.done = true; cap.doneT = cap.t + 0.6;
           setTimeout(endIt, 1500);
         };
-        const t0 = 2700; for (let i = 0; i < 3; i++) setTimeout(() => { if (i < fails) beat(i); else if (i === fails && !w.joined) lose(); }, t0 + i * 650);
-        if (w.joined) setTimeout(win, t0 + 3 * 650 + 150);
-        else if (fails === 3) setTimeout(lose, t0 + 3 * 650);
+        const lose = () => {
+          if (dead) return; cap.done = true; cap.doneT = cap.t; Au.sfx('tap', 2); tween(VW, 'grey', 0.5, 500);
+          // a little wave goodbye, then it wanders off a short way and fades, staying on the stage
+          tween(VW, 'oy', -4, 160); setTimeout(() => tween(VW, 'oy', 0, 200), 170); setTimeout(() => { tween(VW, 'ox', 14, 900); tween(VW, 'alpha', 0, 900); }, 600);
+          callout.textContent = tr('{pet} wandered off…', { pet: name }); callout.className = 'callout on wild no';
+          note = tr('It liked the tune. Next time it will listen a little longer.'); render();
+          setTimeout(endIt, 1600);
+        };
+        const t0 = 1700; for (let i = 0; i < beats; i++) setTimeout(() => beat(i), t0 + i * 600);
+        setTimeout(w.joined ? win : lose, t0 + beats * 600 + 250);
       });
     }
     async function run() {
@@ -8878,7 +9012,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
           .replace('#include <color_fragment>', `#include <color_fragment>
             { vec2 r = vec2(1.7320508, 3.0), h = r * 0.5; vec2 a = mod(vWP.xz, r) - h, b = mod(vWP.xz - h, r) - h; vec2 g = dot(a, a) < dot(b, b) ? a : b;
               float dist = length(vWP - cameraPosition), gw = 0.03 + dist * 0.0016;
-              float e = 1.0 - smoothstep(gw * 0.4, gw, abs(hexd(g) - 0.8660254)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.13, 0.25), e * ${grid} * (1.0 - smoothstep(22.0, 55.0, dist))); }
+              float e = 1.0 - smoothstep(gw * 0.4, gw, abs(hexd(g) - 0.8660254)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.13, 0.25), e * ${grid.toFixed(3)} * (1.0 - smoothstep(22.0, 55.0, dist))); }
             { float c = vn(vWP.xz * 0.07 + uT * vec2(0.05, 0.02)) * 0.65 + vn(vWP.xz * 0.17 - uT * vec2(0.03, 0.04)) * 0.35; diffuseColor.rgb *= 1.0 - smoothstep(0.52, 0.7, c) * 0.12; }` +
             (opt.wave ? '\n{ float fd = 1.0 - smoothstep(10.0, 26.0, length(vWP - cameraPosition)); float n = sin(vWP.x * 2.2 + uT * 1.5) * sin(vWP.z * 1.7 - uT * 1.2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(0.8, 0.97, n) * 0.35 * fd); }' : '') +
             // shore foam: vSw is how close the water is to land (0 deep, 1 at the shore); a line laps in and out
@@ -8891,7 +9025,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       };
       return mat;
     };
-    landMat = make(0.1, { sway: true }); waterMat = make(0.05, { wave: true, foam: true }); riverMat = make(0, { wave: true, flow: true });
+    // no grid lines: the hexes stay underneath, for walking and for who holds what
+    landMat = make(0, { sway: true }); waterMat = make(0, { wave: true, foam: true }); riverMat = make(0, { wave: true, flow: true });
     tileGroup = new T.Group(); scene.add(tileGroup);
     // low-poly pieces, built once
     const M4 = new T.Matrix4(), Qn = new T.Quaternion(), Eu = new T.Euler(), Vs = new T.Vector3(), Vp = new T.Vector3();
@@ -9340,7 +9475,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   M.project = (t, hgt) => { if (!v3) return null; const p = popOf(t); if (p <= 0) return null; v3.set(t.x, groundY(t.x, t.z) + riseOf(t) + (hgt || 0), t.z).project(camera); if (v3.z > 1) return null; return { x: (v3.x * 0.5 + 0.5) * Wd, y: (-v3.y * 0.5 + 0.5) * Ht, a: Math.min(1, p * 2) }; };
   function bindInput(el) {
     const pts = new Map(); let down = null, pinch = 0;
-    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); const p = local(e); pts.set(e.pointerId, p); if (pts.size === 1) { down = { x: p[0], y: p[1], t: performance.now(), moved: false, last: p }; G.vel = null; G.drag = true; } else { if (down) down.moved = true; pinch = 0; } });
+    // a first finger starts afresh: a finger lifted while a sheet was open must not linger as a 'second' one
+    el.addEventListener('pointerdown', (e) => { if (e.isPrimary) { pts.clear(); pinch = 0; } el.setPointerCapture(e.pointerId); const p = local(e); pts.set(e.pointerId, p); if (pts.size === 1) { down = { x: p[0], y: p[1], t: performance.now(), moved: false, last: p }; G.vel = null; G.drag = true; } else { if (down) down.moved = true; pinch = 0; } });
     el.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return; const p = local(e); pts.set(e.pointerId, p);
       if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) G.zoomT = Math.max(0.22, Math.min(1.8, (G.zoomT || G.zoom) * (d / pinch))); pinch = d; return; }
@@ -9349,7 +9485,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       if (down.moved) { const g0 = M.ground(down.last[0], down.last[1]), g1 = M.ground(p[0], p[1]), tn = performance.now(); if (g0 && g1) { const dx = g0[0] - g1[0], dz = g0[1] - g1[1], dts = Math.max(0.008, (tn - (down.lt || tn - 16)) / 1000); G.cam.x += dx; G.cam.z += dz; down.v = { x: dx / dts, z: dz / dts }; } down.lt = tn; down.last = p; }
     });
     const up = (e) => { pts.delete(e.pointerId); if (pts.size === 0) { G.drag = false; if (down && down.moved && down.v && performance.now() - (down.lt || 0) < 90) G.vel = { x: down.v.x * 0.9, z: down.v.z * 0.9 }; } if (down && !down.moved && pts.size === 0 && performance.now() - down.t < 500 && G.onTap) { const p = local(e), hit = M.pick(p[0], p[1]); G.onTap(hit.t, hit.s); } if (pts.size === 0) down = null; pinch = 0; };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); down = null; pinch = 0; G.drag = false; });
+    el.addEventListener('pointerup', up); const drop = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) { down = null; G.drag = false; } }; el.addEventListener('pointercancel', drop); el.addEventListener('lostpointercapture', drop);
     el.addEventListener('wheel', (e) => { e.preventDefault(); G.zoomT = Math.max(0.22, Math.min(1.8, (G.zoomT || G.zoom) * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
   }
 })(typeof window !== 'undefined' ? (window.H = window.H || {}) : (globalThis.H = globalThis.H || {}));
@@ -9362,6 +9498,18 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   const R = H.ROADS, Rd = H.Roads, W = H.RW, M = H.RoadsMap;
   const RU = (UI.Roads = {});
   const qIndex = (id) => R.QUESTS.findIndex((q) => q.id === id);
+  // houses around each village and town, picked once from the land next to it
+  const HOUSES = {};
+  const housesOf = (P) => {
+    if (HOUSES[P.id]) return HOUSES[P.id];
+    const t = Rd.poiT(P.id), ring1 = W.nbs(t), ring = P.size === 'town' ? [...new Set([...ring1, ...ring1.flatMap((n) => W.nbs(n))])].filter((n) => n !== t) : ring1;
+    const ok = ring.filter((n) => n.kind >= 1 && n.kind <= 4 && !n.poi && !n.river.length && n.reg === t.reg), keys = P.size === 'town' ? ['rd_townhouse', 'rd_townhouse', 'rd_house', 'rd_cottage'] : ['rd_cottage', 'rd_house', 'rd_cottage'];
+    const want = P.size === 'town' ? 7 : 3, out = [];
+    ok.sort((a, b) => W.hash(a.q * 7 + 3, a.r * 11) - W.hash(b.q * 7 + 3, b.r * 11));
+    for (const n of ok.slice(0, want)) { const j = W.hash(n.q, n.r + 17); out.push({ t: n, x: n.x + (j - 0.5) * 0.5, z: n.z + (W.hash(n.r, n.q) - 0.5) * 0.4, key: keys[out.length % keys.length], size: P.size === 'town' ? 1.15 : 1.0 }); }
+    return (HOUSES[P.id] = out);
+  };
+  const kindOf = (P) => (P.size ? tr(P.size === 'town' ? 'Town' : 'Village') + (P.kind && !/town|village/i.test(P.kind) ? ' · ' + tr(P.kind) : '') : tr(P.kind));
   const placeName = (P) => tr(P.n);
   const petName = (sp) => H.FORMS[sp].n;
 
@@ -9391,11 +9539,15 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     }
     for (const g of Rd.liveGroups()) {
       const f = Rd.foes(g), t = g.home, hop = Math.abs(Math.sin(now * 3 + t.q)) * 0.05;
-      out.push({ key: f.din[0].id, x: t.x, z: t.z, size: g.guard ? 1.15 : 1.05, hop, pick: { group: g }, flip: true });
+      out.push({ key: f.din[0].id, x: t.x, z: t.z, size: g.guard ? 1.2 : 1.05, hop, pick: { group: g }, flip: true });
+      // the bands that stand between you and a village or town get a marker over their heads
+      if (g.guard && S.quest >= qIndex('wake')) out.push({ key: 'rd_mark', x: t.x, z: t.z, tile: t, size: 0.42, hop: 1.35 + Math.sin(now * 4 + t.q) * 0.08, noShadow: true });
     }
     for (const P of R.PLACES) {
       const t = Rd.poiT(P.id);
-      if (P.cap || P.stage || P.dungeon) out.push({ key: P.art, x: t.x, z: t.z - 0.4, tile: t, size: P.stage ? 2.4 : 2.2, song: P.dungeon ? (S.chapel.cleared ? 1 : 0) : t.song, pick: { place: P } });
+      // the rest of the village or town: houses on the land around it (more for a town), grey until it sings
+      if (P.cap && M.G.zoom > 0.32) for (const h of housesOf(P)) out.push({ key: h.key, x: h.x, z: h.z, tile: h.t, size: h.size, song: t.song });
+      if (P.cap || P.stage || P.dungeon) out.push({ key: P.art, x: t.x, z: t.z - 0.4, tile: t, size: P.stage ? 2.4 : 2.2, song: P.dungeon ? (Rd.ds(P.dungeon).cleared ? 1 : 0) : t.song, pick: { place: P } });
       if (P.cap && !S.caps[P.id] && S.quest >= qIndex('wake')) out.push({ key: P.keeper, x: t.x + 1.05, z: t.z + 0.1, tile: t, size: 1.15, hop: Math.abs(Math.sin(now * 2)) * 0.04, pick: { place: P }, flip: true });
       if (P.stage && Rd.bossOpen(P.reg) && !Rd.bossDone(P.reg)) out.push({ key: P.boss, x: t.x + 1.1, z: t.z + 0.15, tile: t, size: 1.3, hop: Math.abs(Math.sin(now * 1.5)) * 0.05, pick: { place: P }, flip: true });
       if (P.cap && S.caps[P.id]) (S.builds[P.id] || []).forEach((bid, i) => { const o = [[-1.15, 0.35], [1.15, 0.45], [0.1, 1.0], [-0.9, -0.75]][i]; out.push({ key: R.BUILDS[bid].art, x: t.x + o[0], z: t.z + o[1], tile: t, size: 0.9, song: t.song }); });
@@ -9463,7 +9615,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     const far = M.G.zoom < 0.55;
     for (const { id, l, t } of regionLabels) { const p = far && t && M.project(t, 1); if (!p) { l.style.opacity = 0; continue; } l.style.opacity = p.a; l.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`; const R0 = W.REG[id], land = W.list.filter((u) => u.reg === id && u.kind && !u.closed);
       const shut = !Rd.regOpen(id); l.classList.toggle('closed', shut);
-      l.innerHTML = `<b>${tr(R0.n)}</b><span>${shut ? (R.REGIONS[id] ? tr('Closed · beat the boss before it') : tr('Closed · later preview')) : tr('{n}/{m} places · {s} sings', { n: Rd.capCount(id), m: Rd.capTotal(id), s: Math.round((land.reduce((a, u) => a + (u.song || 0), 0) / Math.max(1, land.length)) * 100) + '%' })}</span>`; }
+      l.innerHTML = `<b>${tr(R0.n)}</b><span>${shut ? (R.REGIONS[id] ? tr('Closed · beat the boss before it') : tr('Closed · later preview')) : tr('{n}/{m} villages and towns · {s} sings', { n: Rd.capCount(id), m: Rd.capTotal(id), s: Math.round((land.reduce((a, u) => a + (u.song || 0), 0) / Math.max(1, land.length)) * 100) + '%' })}</span>`; }
     for (const { P, l } of labels) {
       const p = !far && M.project(Rd.poiT(P.id), P.stage ? 2.7 : 2.4);
       if (!p) { l.style.opacity = 0; continue; }
@@ -9549,23 +9701,26 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   const placeCard = (P) => {
     const S = Rd.S, t = Rd.poiT(P.id);
     if (P.cap) {
-      if (S.caps[P.id]) return setCard(tr(P.venue), placeName(P) + ' · ' + tr('yours'), tr('Rest, build, and see what is on offer.'), [[tr('Enter'), () => RU.venue(P), 'gold']]);
-      if (S.quest < qIndex('wake')) return setCard(placeName(P), tr(P.kind) + ' · ' + tr('silent'), tr('Tilly is waiting by the well.'), [[tr('Talk to Tilly'), () => RU.talk(), 'go']]);
+      if (S.caps[P.id]) { const tt = Rd.poiT(P.id), here = S.pos && S.pos.q === tt.q && S.pos.r === tt.r, acts = [[tr('Enter'), () => RU.venue(P), 'gold']];
+        if (Rd.has('nighttrain') && !here) acts.push([tr('Night train'), () => { S.pos = { q: tt.q, r: tt.r }; S.lastVenue = P.id; Rd.save(); M.placeBand(tt); M.G.follow = true; Au.sfx('good'); UI.toast(tr('The night train pulls into {place}.', { place: placeName(P) })); refresh(); }, 'go']);
+        return setCard(tr(P.venue), placeName(P) + ' · ' + tr('yours'), tr('Build, upgrade your gear and see what is on offer.'), acts); }
+      if (S.quest < qIndex('wake')) return setCard(placeName(P), kindOf(P) + ' · ' + tr('silent'), tr('Tilly is waiting by the well.'), [[tr('Talk to Tilly'), () => RU.talk(), 'go']]);
       const left = Rd.guardsLeft(P.id);
-      if (left) return setCard(placeName(P), tr(P.kind) + ' · ' + tr('silent'), tr('{n} Din groups guard the way in. Beat them first.', { n: left }));
+      if (left) return setCard(placeName(P), kindOf(P) + ' · ' + tr('silent'), tr('{n} marked Din bands guard the way in. Beat them first, then you can march in.', { n: left }));
       const kd = H.DIN[P.keeper], rooms = Rd.siegeRooms(P.id), n = rooms.filter((r) => r.t !== 'heal').length, on = S.siege && S.siege.id === P.id;
       const go = () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadssiege', { id: P.id })); };
       return setCard(tr('Wake {place}', { place: placeName(P) }), tr('A Loud {din} sits in {venue} · levels {a} to {b}', { din: kd.n, venue: tr(P.venue), a: rooms[0].lv, b: rooms[rooms.length - 1].lv }),
-        on ? tr('Your band is half-way through town. Pick up where you left off.') : tr('{n} battles through town to {venue}. Health carries over between them, so bring your best three.', { n, venue: tr(P.venue) }), [[on ? tr('Back into town') : tr('March in'), go, 'coral']]);
+        (on ? tr('Your band is half-way through town. Pick up where you left off.') : tr('{n} battles through town to {venue}. Health carries over between them, so bring your best three.', { n, venue: tr(P.venue) })) + ' ' + tr('Waking it: +{e} echoes.', { e: R.WAKE_ECHO[P.size] || 1 }), [[on ? tr('Back into town') : tr('March in'), go, 'coral']]);
     }
     if (P.stage) {
       if (Rd.bossDone(P.reg)) return setCard(placeName(P), tr('Boss stage · singing'), tr(P.doneD));
-      if (!Rd.bossOpen(P.reg)) return setCard(placeName(P), tr('Boss stage · closed'), tr('A wall of fog. It lifts when every place in {reg} is yours ({n}/{m}).', { reg: tr(W.REG[P.reg].n), n: Rd.capCount(P.reg), m: Rd.capTotal(P.reg) }));
+      if (!Rd.bossOpen(P.reg)) return setCard(placeName(P), tr('Boss stage · closed'), tr('A wall of fog. It lifts when every village and town in {reg} sings ({n}/{m}).', { reg: tr(W.REG[P.reg].n), n: Rd.capCount(P.reg), m: Rd.capTotal(P.reg) }));
       return setCard(H.DIN[P.boss].n, tr('Boss · level {n}', { n: P.lv[0] }), tr(P.bossD), [[tr('Fight'), () => { if (!bandReady()) return; Rd.fightBoss(P.id); toBattle(); }, 'coral']]);
     }
     if (P.dungeon) {
       if (S.quest < qIndex('wake') + 1) return setCard(placeName(P), tr('Dungeon · closed'), tr('Water fills the doorway. Come back once Hushwick is awake.'));
-      return setCard(placeName(P), tr('Dungeon') + (S.chapel.cleared ? ' · ' + tr('cleared') : ''), tr('A side-scrolling run: Din in the dark, a chest or two, and something loud at the bottom.') + ' ' + (S.chapel.cleared ? '' : tr('The first time through, a shell waits at the end.') + ' ') + (Rd.owns(R.CHAPEL.pet) ? '' : tr('A rare pet lives down here. It sometimes turns up in a fight.')), [[tr('Go in'), () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadschapel', {})); }, 'gold']]);
+      const D = R.DUNGEONS[P.dungeon], DS = Rd.ds(P.dungeon);
+      return setCard(placeName(P), tr('Dungeon · level {n}', { n: D.lv }) + (DS.cleared ? ' · ' + tr('cleared') : ''), tr('A side-scrolling run: Din in the dark, a chest or two, and something loud at the bottom.') + ' ' + (DS.cleared ? '' : tr('The first time through, a shell waits at the end.') + ' ') + (Rd.owns(D.pet) ? '' : tr('A rare pet lives down here. It sometimes turns up in a fight.')), [[tr('Go in'), () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadschapel', { dg: P.dungeon })); }, 'gold']]);
     }
     if (P.secret === 'pet') {
       if (S.found[P.id]) return setCard(tr(P.n), tr('Secret · found'), tr('Just a stump and some flowers now.'));
@@ -9595,7 +9750,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     if (out.echo) rew.appendChild(UI.echoes(out.echo));
     kids.push(rew);
     if (out.holdNotes) kids.push(txt('small dim center', tr('{n} of those notes came from your holdings.', { n: out.holdNotes })));
-    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A point for the Score.', { n: S.plv }))));
+    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A talent point to spend.', { n: S.plv }))));
     const pets = el('div', 'rd-pxp'); for (const r of out.pets.filter((x) => x.band)) { const p = Rd.pet(r.id); if (!p) continue; pets.appendChild(add(el('div', 'rd-pxr'), UI.sp(p.form, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', H.FORMS[p.form].n + ' · ' + tr('Lv {n}', { n: p.lvl })), UI.meter(p.xp / R.petNeed(p.lvl))), r.ups ? el('span', 'chip up', tr('Level up!')) : el('span', 'dim small', '+' + r.xp))); }
     kids.push(pets);
     if (out.item) kids.push(UI.itemRow(out.item));
@@ -9644,7 +9799,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       const d = done[0]; Rd.done = done.slice(1);
       Au.sfx('win');
       const rew = box('row wrap center'); if (d.q.notes) rew.appendChild(UI.notes(d.q.notes)); if (d.q.echo) rew.appendChild(UI.echoes(d.q.echo)); if (d.q.xp) rew.appendChild(el('span', 'chip', tr('+{n} XP', { n: d.q.xp })));
-      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A point for the Score.', { n: Rd.S.plv })) : null,
+      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A talent point to spend.', { n: Rd.S.plv })) : null,
         key(tr('Continue'), () => { UI.closeModal(); nextUp(); }, 'go wide big'));
     }
     const q = Rd.quest(); if (q && !Rd.S.flags['talk_' + q.id]) RU.talk();
@@ -9657,7 +9812,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     const extra = q.gift && Rd.S.flags['gift_' + q.id] ? UI.itemRow(Rd.S.items.find((x) => x.type === q.gift) || Rd.S.items[0]) : null;
     UI.modal(add(el('div', 'rd-talk'), UI.sp(R.TILLY.sprite, 1.3), add(el('div', 'grow'), el('b', '', tr(R.TILLY.n)), el('div', '', tr(q.talk)))), extra,
       add(el('div', 'rd-qnext'), UI.icon('ic_bang', 0.8), add(el('div', 'grow'), el('b', '', tr(q.n)), el('span', '', tr(q.goal)))),
-      key(q.id === 'talent' ? tr('Open the Score') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
+      key(q.id === 'talent' ? tr('Open the talents') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
   };
 
   /* ---------- venue: rest, build, the smith, the merchant ---------- */
@@ -9671,8 +9826,8 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     kids.push(txt('small dim', tr('{n} of {m} spots used.', { n: built.length, m: Rd.slots() })));
     for (const bid of R.BUILD_ORDER) {
       const B = R.BUILDS[bid], have = built.includes(bid), c = Rd.buildCost(bid), open = Rd.buildOpen(bid);
-      if (!open && !have) { kids.push(box('rd-brow row locked', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr('Learn {t} from the Score first.', { t: tr(Rd.tech(B.tech).n) }))), UI.icon('ic_lock', 0.9))); continue; }
-      const b = key(have ? tr('Built') : full ? tr('No room') : String(c), () => { if (Rd.build(P.id, bid)) { Au.sfx('buy'); UI.closeModal(); RU.venue(P); refresh(); nextLater(); } }, have ? 'soft sm' : 'gold sm'); b.disabled = have || full || S.notes < c; if (!have && !full) b.prepend(UI.icon('ic_note', 0.7));
+      if (!open && !have) { kids.push(box('rd-brow row locked', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr('Learn the {t} talent first.', { t: tr(Rd.tech(B.tech).n) }))), UI.icon('ic_lock', 0.9))); continue; }
+      const b = key(have ? tr('Built') : full ? tr('No room') : String(c), () => { const r = Rd.build(P.id, bid); if (r) { Au.sfx('buy'); UI.closeModal(); RU.venue(P); refresh(); nextLater(); if (r.echo) { UI.toast(tr('The Monument goes up: +{n} echoes!', { n: r.echo })); UI.confetti(24); } } }, have ? 'soft sm' : 'gold sm'); b.disabled = have || full || S.notes < c; if (!have && !full) b.prepend(UI.icon('ic_note', 0.7));
       kids.push(box('rd-brow row', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr(B.d))), b));
     }
     if (Rd.has('ferry')) { const others = R.CAPS.filter((id) => id !== P.id && S.caps[id]); if (others.length) { kids.push(txt('label', tr('Coach service'))); for (const id of others) kids.push(key(tr('Travel to {place}', { place: placeName(Rd.place(id)) }), () => { const t = Rd.poiT(id); S.pos = { q: t.q, r: t.r }; S.lastVenue = id; Rd.save(); M.placeBand(t); M.G.follow = true; UI.closeModal(); Au.sfx('good'); UI.toast(tr('The coach drops you at {place}.', { place: placeName(Rd.place(id)) })); refresh(); }, 'soft wide sm')); } }
@@ -9765,35 +9920,50 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     return { leave: () => clearInterval(typer) };
   };
 
-  /* ---------- the Score (the tech tree): three branches, two paths in each, four steps down ---------- */
+  /* ---------- talents: written like a page of sheet music ----------
+     Each branch is a movement; its rows are bars marked pp to ff, and the finale is one big note at the bottom.
+     A talent is a note: grey rest when locked, an open note when you can learn it, a filled one once learned. */
+  const BRC = { band: '#ff6aa0', road: '#4aa8f0', town: '#2ecb6e' }, DYN = ['pp', 'mp', 'mf', 'f', 'ff'], MOV = ['I', 'II', 'III'];
   UI.screens.roadstech = (root, pr) => {
     if (!Rd.S) Rd.load(); const S = Rd.S; let br = pr.br || 'band'; UI.music('camp', R.REGIONS[Rd.hereReg()].bg);
+    root.classList.add('rd-talents');
     const can = (b) => R.TECH.some((t) => t.br === b && Rd.canTech(t));
+    const burst = (at, col) => { const r = at.getBoundingClientRect(), rr = root.getBoundingClientRect(); for (let i = 0; i < 10; i++) { const n = el('i', 'rd-tnote', i % 3 ? '♪' : '♫'); const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 60; n.style.left = r.left - rr.left + r.width / 2 + 'px'; n.style.top = r.top - rr.top + r.height / 2 + 'px'; n.style.setProperty('--dx', Math.cos(a) * d + 'px'); n.style.setProperty('--dy', Math.sin(a) * d - 30 + 'px'); n.style.color = i % 2 ? col : '#ffc928'; n.style.animationDelay = Math.random() * 0.12 + 's'; root.appendChild(n); setTimeout(() => n.remove(), 1300); } };
     const sheet = (t) => {
       const has = Rd.has(t.id), open = Rd.techOpen(t), reqs = (t.req || []).map((id) => tr(Rd.tech(id).n));
-      const b = key(has ? tr('Learned') : (t.cost === 1 ? tr('Learn · 1 point') : tr('Learn · {n} points', { n: t.cost })), () => { if (!Rd.learn(t)) return; Au.sfx('stamp'); UI.closeModal(); draw(t.id); }, has ? 'soft wide' : 'gold wide big'); b.disabled = has || !Rd.canTech(t);
-      UI.modal(txt('label', tr(R.BRANCHES.find((x) => x.id === t.br).n)), txt('disp big', tr(t.n)), txt('', tr(t.d)),
-        !has && !open ? txt('small bad', tr('Needs {list} first.', { list: H.T.list(reqs) })) : !has && Rd.points() < t.cost ? txt('small dim', tr('You have {n} of {m} points. Every player level gives one more.', { n: Rd.points(), m: t.cost })) : null,
+      const b = key(has ? tr('Learned') : t.cost === 1 ? tr('Learn · 1 point') : tr('Learn · {n} points', { n: t.cost }), () => { if (!Rd.learn(t)) return; Au.sfx('level'); setTimeout(() => Au.sfx('good'), 180); UI.closeModal(); draw(t.id); }, has ? 'soft wide' : 'gold wide big'); b.disabled = has || !Rd.canTech(t);
+      UI.modal(txt('label', MOV[R.BRANCHES.findIndex((x) => x.id === t.br)] + ' · ' + tr(R.BRANCHES.find((x) => x.id === t.br).n) + ' · ' + (t.tier === 4 ? tr('Finale') : DYN[t.tier])), txt('disp big', tr(t.n)), txt('', tr(t.d)),
+        !has && !open ? txt('small bad', t.any ? tr('Needs {a} or {b} first.', { a: reqs[0], b: reqs[1] }) : tr('Needs {list} first.', { list: H.T.list(reqs) })) : !has && Rd.points() < t.cost ? txt('small dim', tr('You have {n} of {m} points. Every player level gives one more.', { n: Rd.points(), m: t.cost })) : null,
         b, key(tr('Close'), UI.closeModal, 'soft wide'));
+    };
+    const node = (t, fresh) => {
+      const has = Rd.has(t.id), ok = Rd.canTech(t), open = Rd.techOpen(t), col = BRC[t.br];
+      const n = el('button', 'rd-tn ' + (has ? 'has' : ok ? 'can' : open ? 'open' : 'locked') + (t.tier === 4 ? ' fin' : '') + (fresh ? ' fresh' : '')); n.type = 'button'; n.style.setProperty('--bc', col);
+      const head = el('div', 'rd-thead', has ? '♫' : open ? '♪' : ''); if (!open && !has) head.appendChild(UI.icon('ic_lock', 0.75));
+      const cost = el('div', 'rd-tcost'); for (let i = 0; i < t.cost; i++) cost.appendChild(el('i'));
+      add(n, head, add(el('div', 'grow'), el('b', '', tr(t.n)), el('div', 'small', tr(t.d))), cost);
+      n.addEventListener('click', () => { Au.sfx('tap'); sheet(t); });
+      return n;
     };
     const draw = (justLearned) => {
       root.innerHTML = '';
-      const bar = el('div', 'bar'); add(bar, txt('disp', tr('The Score')), add(el('span', 'chip rd-pts' + (Rd.points() ? ' on' : '')), UI.icon('ic_star', 0.8), tr('{n} points', { n: Rd.points() }))); root.appendChild(bar);
-      const seg = el('div', 'seg'); seg.style.gridTemplateColumns = '1fr 1fr 1fr';
-      for (const B of R.BRANCHES) { const b = el('button', B.id === br ? 'on' : '', tr(B.n)); b.type = 'button'; if (can(B.id)) b.appendChild(el('i', 'rd-ttdot')); b.addEventListener('click', () => { if (br === B.id) return; br = B.id; UI.cur.params.br = br; Au.sfx('tap'); draw(); }); seg.appendChild(b); }
+      const bar = el('div', 'bar'); add(bar, txt('disp', tr('Talents')), add(el('span', 'chip rd-pts' + (Rd.points() ? ' on' : '')), el('b', '', '♪ '), tr('{n} to spend', { n: Rd.points() }))); root.appendChild(bar);
+      const seg = el('div', 'seg rd-tseg'); seg.style.gridTemplateColumns = '1fr 1fr 1fr';
+      R.BRANCHES.forEach((B, k) => { const b = el('button', B.id === br ? 'on' : ''); b.type = 'button'; b.style.setProperty('--bc', BRC[B.id]); add(b, el('small', '', MOV[k]), el('span', '', tr(B.n))); if (can(B.id)) b.appendChild(el('i', 'rd-ttdot')); b.addEventListener('click', () => { if (br === B.id) return; br = B.id; UI.cur.params.br = br; Au.sfx('tap'); draw(); }); seg.appendChild(b); });
       root.appendChild(seg);
-      const body = el('div', 'scroll'), pad = el('div', 'pad'), B = R.BRANCHES.find((x) => x.id === br);
-      pad.appendChild(txt('small dim center', tr(B.d) + ' · ' + tr('One point every player level. A step needs the one above it.')));
-      // two paths side by side, four steps down, a line between each step and the next
-      const list = R.TECH.filter((t) => t.br === br), tree = el('div', 'rd-tt');
-      for (let tier = 0; tier < 4; tier++) for (let col = 0; col < 2; col++) {
-        const row = list.filter((t) => t.tier === tier), t = row[col]; if (!t) { tree.appendChild(el('div')); continue; }
-        const has = Rd.has(t.id), ok = Rd.canTech(t), open = Rd.techOpen(t), n = el('button', 'rd-ttn ' + (has ? 'has' : ok ? 'can' : open ? 'open' : 'locked') + (justLearned === t.id ? ' fresh' : '')); n.type = 'button';
-        add(n, add(el('div', 'rd-ttic'), UI.icon(has ? 'ic_check' : open ? 'ic_star' : 'ic_lock', 0.85)), add(el('div', 'grow'), el('b', '', tr(t.n)), el('div', 'small', tr(t.d))), el('span', 'rd-ttc', String(t.cost)));
-        if (tier < 3) n.classList.add('down');
-        n.addEventListener('click', () => { Au.sfx('tap'); sheet(t); }); tree.appendChild(n);
+      const body = el('div', 'scroll'), page = el('div', 'rd-tpage'), B = R.BRANCHES.find((x) => x.id === br), k = R.BRANCHES.indexOf(B);
+      page.style.setProperty('--bc', BRC[br]);
+      add(page, add(el('div', 'rd-ttitle'), el('div', 'disp', MOV[k] + '. ' + tr(B.n)), el('div', 'small', tr(B.d) + ' · ' + tr('one point every player level'))));
+      const list = R.TECH.filter((t) => t.br === br);
+      for (let tier = 0; tier < 4; tier++) {
+        const row = el('div', 'rd-tbar'), ts = list.filter((t) => t.tier === tier);
+        add(row, el('div', 'rd-tdyn', DYN[tier]), ...ts.map((t) => node(t, justLearned === t.id)));
+        page.appendChild(row);
       }
-      pad.appendChild(tree); body.appendChild(pad); add(root, body, UI.nav('roadstech'));
+      const fin = list.find((t) => t.tier === 4);
+      if (fin) { page.appendChild(el('div', 'rd-tjoin')); add(page, add(el('div', 'rd-tbar rd-tfin'), el('div', 'rd-tdyn', 'ff'), node(fin, justLearned === fin.id))); }
+      body.appendChild(page); add(root, body, UI.nav('roadstech'));
+      if (justLearned) { const n = page.querySelector('.rd-tn.fresh .rd-thead'); if (n) setTimeout(() => burst(n, BRC[br]), 60); }
     };
     draw();
   };
@@ -9838,34 +10008,34 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
   /* ---------- the Drowned Chapel: a side-scrolling run ---------- */
   const ROOM = 150, LEAD = 70;   // layout units between rooms, and how far before a room the band stops
   UI.screens.roadschapel = (root, pr) => {
-    if (!Rd.S) Rd.load(); const S = Rd.S, C = R.CHAPEL;
-    root.classList.add('rd-chapel'); UI.music('camp', 'caves');
+    if (!Rd.S) Rd.load(); const S = Rd.S, dg = pr.dg || (pr.res && pr.res.dg) || (S.fight && S.fight.dg) || S.dgOn || 'chapel', C = R.DUNGEONS[dg], ST = Rd.ds(dg), L = C.look; S.dgOn = dg;
+    root.classList.add('rd-chapel'); root.style.background = L.bg[0]; UI.music('camp', 'caves');
     const cv = el('canvas', 'rd-ccv'), hud = el('div', 'rd-top'), info = el('div', 'rd-card');
-    add(hud, key(tr('‹ Leave'), () => UI.confirm(tr('Leave the chapel?'), tr('You start from the door next time.'), tr('Leave'), () => { Rd.chapelStart(); UI.go('roads', {}); }), 'soft sm backk'), el('div', 'disp grow', tr(C.n)));
-    const dots = el('div', 'rd-rooms'); C.rooms.forEach((rm, k) => dots.appendChild(el('i', k < S.chapel.room ? 'done' : '')));
+    add(hud, key(tr('‹ Leave'), () => UI.confirm(tr('Leave {d}?', { d: tr(C.n) }), tr('You start from the door next time.'), tr('Leave'), () => { Rd.chapelStart(dg); UI.go('roads', {}); }), 'soft sm backk'), el('div', 'disp grow', tr(C.n)));
+    const dots = el('div', 'rd-rooms'); C.rooms.forEach((rm, k) => dots.appendChild(el('i', k < ST.room ? 'done' : '')));
     add(root, cv, hud, dots, info);
     const x = cv.getContext('2d'); let Wu = UI.W, Hu = UI.Hh, k = 1;
-    const fit = () => { const r = root.getBoundingClientRect(); k = Math.min(3, window.devicePixelRatio || 1) * (r.width / Wu); cv.width = Math.round(Wu * k); cv.height = Math.round(Hu * k); };
+    const fit = () => { const r = root.getBoundingClientRect(); k = Math.min(1.75, window.devicePixelRatio || 1) * (r.width / Wu); cv.width = Math.round(Wu * k); cv.height = Math.round(Hu * k); };
     fit();
-    let room = S.chapel.room, bandX = room * ROOM - LEAD - 40, goal = room * ROOM - LEAD, t0 = performance.now(), raf = 0, waiting = false, shown = -1, opened = {};
+    let room = ST.room, bandX = room * ROOM - LEAD - 40, goal = room * ROOM - LEAD, t0 = performance.now(), raf = 0, waiting = false, shown = -1, opened = {};
     const floorY = Hu * 0.72;
     const spr = (key0, X, Y, size, flip, grey) => { const c = grey ? H.RoadsMap.sprite(key0, true, Math.round(size * k * 1.2)) : A.sprite(key0, '', Math.round(size * k * 1.2)); x.save(); x.translate(X, Y); if (flip) x.scale(-1, 1); x.drawImage(c, -size / 2, -size * 0.85, size, size); x.restore(); };
     const draw = (now) => {
       const cam = bandX - Wu * 0.3; x.setTransform(k, 0, 0, k, 0, 0);
       // stone, far to near, each layer moving at its own speed
-      const g = x.createLinearGradient(0, 0, 0, Hu); g.addColorStop(0, '#2b2a48'); g.addColorStop(0.7, '#3d3e66'); g.addColorStop(1, '#262540'); x.fillStyle = g; x.fillRect(0, 0, Wu, Hu);
+      const g = x.createLinearGradient(0, 0, 0, Hu); g.addColorStop(0, L.bg[0]); g.addColorStop(0.7, L.bg[1]); g.addColorStop(1, L.bg[2]); x.fillStyle = g; x.fillRect(0, 0, Wu, Hu);
       const par = (f) => -cam * f;
       const top = Math.max(60, floorY - Hu * 0.62), ah = floorY - 30 - top;
       // the vaulted ceiling and the far wall with its coloured windows
-      x.fillStyle = '#25243f'; for (let i = -1; i < 7; i++) { const X = ((i * 90 + par(0.2)) % 630 + 630) % 630 - 90; x.beginPath(); x.moveTo(X, 0); x.quadraticCurveTo(X + 45, top * 0.9, X + 90, 0); x.lineTo(X + 90, 0); x.fill(); }
-      for (let i = -1; i < 8; i++) { const X = ((i * 70 + par(0.3)) % 560 + 560) % 560 - 70; x.fillStyle = '#34345a'; x.beginPath(); x.moveTo(X, floorY - 30); x.lineTo(X, top + 40); x.quadraticCurveTo(X + 30, top, X + 60, top + 40); x.lineTo(X + 60, floorY - 30); x.fill();
-        x.fillStyle = (i % 3) ? '#5a72b8' : '#b86aa0'; x.globalAlpha = 0.35 + 0.1 * Math.sin(now / 900 + i); x.beginPath(); x.moveTo(X + 14, floorY - 30 - ah * 0.3); x.lineTo(X + 14, top + 52); x.quadraticCurveTo(X + 30, top + 26, X + 46, top + 52); x.lineTo(X + 46, floorY - 30 - ah * 0.3); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = L.vault; for (let i = -1; i < 7; i++) { const X = ((i * 90 + par(0.2)) % 630 + 630) % 630 - 90; x.beginPath(); x.moveTo(X, 0); x.quadraticCurveTo(X + 45, top * 0.9, X + 90, 0); x.lineTo(X + 90, 0); x.fill(); }
+      for (let i = -1; i < 8; i++) { const X = ((i * 70 + par(0.3)) % 560 + 560) % 560 - 70; x.fillStyle = L.wall; x.beginPath(); x.moveTo(X, floorY - 30); x.lineTo(X, top + 40); x.quadraticCurveTo(X + 30, top, X + 60, top + 40); x.lineTo(X + 60, floorY - 30); x.fill();
+        x.fillStyle = (i % 3) ? L.glass[0] : L.glass[1]; x.globalAlpha = 0.35 + 0.1 * Math.sin(now / 900 + i); x.beginPath(); x.moveTo(X + 14, floorY - 30 - ah * 0.3); x.lineTo(X + 14, top + 52); x.quadraticCurveTo(X + 30, top + 26, X + 46, top + 52); x.lineTo(X + 46, floorY - 30 - ah * 0.3); x.fill(); x.globalAlpha = 1;
         x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 1; x.beginPath(); x.moveTo(X + 30, top + 30); x.lineTo(X + 30, floorY - 30 - ah * 0.3); x.stroke(); }
       // light falling through the windows
-      x.fillStyle = 'rgba(180,200,255,.06)'; for (let i = 0; i < 4; i++) { const X = ((i * 140 + par(0.3) + 20) % 560 + 560) % 560 - 70; x.beginPath(); x.moveTo(X, top + 40); x.lineTo(X + 40, top + 40); x.lineTo(X + 90, floorY + 20); x.lineTo(X + 20, floorY + 20); x.fill(); }
-      for (let i = -1; i < 6; i++) { const X = ((i * 110 + par(0.65)) % 660 + 660) % 660 - 110; x.fillStyle = '#4a4a78'; x.fillRect(X, 0, 22, floorY); x.fillStyle = '#5a5a8a'; x.fillRect(X - 4, top - 6, 30, 10); x.fillRect(X - 4, floorY - 12, 30, 12); x.strokeStyle = '#2b2140'; x.lineWidth = 1.2; x.strokeRect(X, -2, 22, floorY + 2);
-        x.strokeStyle = '#7a7aa8'; x.beginPath(); for (let y = 8; y < top - 10; y += 7) { x.moveTo(X + 11, y); x.lineTo(X + 11 + (y % 14 ? 2 : -2), y + 6); } x.stroke(); }
-      x.fillStyle = '#5c5a7a'; x.fillRect(0, floorY, Wu, Hu - floorY); x.fillStyle = '#4a7aa8'; x.globalAlpha = 0.55; x.fillRect(0, floorY + 8, Wu, Hu - floorY); x.globalAlpha = 1;
+      x.fillStyle = L.light; for (let i = 0; i < 4; i++) { const X = ((i * 140 + par(0.3) + 20) % 560 + 560) % 560 - 70; x.beginPath(); x.moveTo(X, top + 40); x.lineTo(X + 40, top + 40); x.lineTo(X + 90, floorY + 20); x.lineTo(X + 20, floorY + 20); x.fill(); }
+      for (let i = -1; i < 6; i++) { const X = ((i * 110 + par(0.65)) % 660 + 660) % 660 - 110; x.fillStyle = L.pillar; x.fillRect(X, 0, 22, floorY); x.fillStyle = L.pillarTop; x.fillRect(X - 4, top - 6, 30, 10); x.fillRect(X - 4, floorY - 12, 30, 12); x.strokeStyle = '#2b2140'; x.lineWidth = 1.2; x.strokeRect(X, -2, 22, floorY + 2);
+        x.strokeStyle = L.vine; x.beginPath(); for (let y = 8; y < top - 10; y += 7) { x.moveTo(X + 11, y); x.lineTo(X + 11 + (y % 14 ? 2 : -2), y + 6); } x.stroke(); }
+      x.fillStyle = L.floor; x.fillRect(0, floorY, Wu, Hu - floorY); x.fillStyle = L.water; x.globalAlpha = 0.55; x.fillRect(0, floorY + 8, Wu, Hu - floorY); x.globalAlpha = 1;
       x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; for (let i = 0; i < 9; i++) { const X = ((i * 47 + par(1) + now / 40) % 420 + 420) % 420 - 30; x.beginPath(); x.moveTo(X, floorY + 18 + (i % 3) * 9); x.lineTo(X + 14, floorY + 18 + (i % 3) * 9); x.stroke(); }
       x.strokeStyle = '#2b2140'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, floorY); x.lineTo(Wu, floorY); x.stroke();
       // the rooms ahead: Din, chests, a pet, the boss
@@ -9887,18 +10057,18 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       draw(now); raf = requestAnimationFrame(loop);
     };
     const setInfo = (title, hint, acts) => { info.innerHTML = ''; add(info, el('div', 'rd-ct', title), hint ? el('div', 'rd-ch', hint) : null); if (acts) info.appendChild(add(el('div', 'rd-ca'), ...acts.map(([l, f, c]) => key(l, f, c || 'go')))); };
-    const fight = () => { Rd.fightRoom(room); UI.flashOut(() => UI.go('battle', { roads: 1 })); };
-    const advance = () => { room++; S.chapel.room = room; Rd.save(); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('done', j < room)); goal = room * ROOM - LEAD; waiting = false; if (room >= C.rooms.length) goal = room * ROOM; };
+    const fight = () => { Rd.fightRoom(room, dg); UI.flashOut(() => UI.go('battle', { roads: 1 })); };
+    const advance = () => { room++; ST.room = room; Rd.save(); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('done', j < room)); goal = room * ROOM - LEAD; waiting = false; if (room >= C.rooms.length) goal = room * ROOM; };
     const arrive = () => {
       waiting = true; if (shown === room) return; shown = room;
-      if (room >= C.rooms.length) { const out = Rd.chapelDone(); if (out.first) return out.shell ? RU.reveal(out.shell, () => UI.go('roadsstory', { scene: 'chapel' })) : UI.go('roadsstory', { scene: 'chapel' }); UI.toast(tr('Out into the daylight.')); return UI.go('roads', {}); }
+      if (room >= C.rooms.length) { const out = Rd.chapelDone(dg), sc = dg === 'chapel' ? 'chapel' : 'dg_' + dg; if (out.first) return out.shell ? RU.reveal(out.shell, () => UI.go('roadsstory', { scene: sc })) : UI.go('roadsstory', { scene: sc }); UI.toast(tr('Out into the daylight.')); return UI.go('roads', {}); }
       const rm = C.rooms[room];
       if (rm.t === 'fight') setInfo(H.T.list(rm.din.map((d) => H.DIN[d].n)), tr('Din in the dark, level {n}.', { n: rm.lv }) + ' ' + (Rd.owns(C.pet) ? '' : tr('Somewhere down here a {pet} still sings.', { pet: S.book[C.pet] ? H.FORMS[C.pet].n : '???' })), [[tr('Fight'), fight, 'coral']]);
-      if (rm.t === 'chest') setInfo(tr('An old chest'), tr('It is wet, but it opens.'), [[tr('Open'), () => { const r = Rd.chapelChest(room); opened[room] = 1; Au.sfx('coin'); UI.modal(UI.sp('ev_crate', 1.3), txt('disp center', tr('Inside')), box('row wrap center', UI.notes(r.notes)), r.item ? UI.itemRow(r.item) : null, key(tr('Take it'), () => { UI.closeModal(); room = S.chapel.room - 1; advance(); }, 'go wide')); }, 'gold']]);
-      if (rm.t === 'boss') setInfo(H.DIN[rm.boss].n, tr('The noise at the bottom of the chapel. Level {n}.', { n: rm.lv }), [[tr('Fight'), fight, 'coral']]);
+      if (rm.t === 'chest') setInfo(tr('An old chest'), tr(C.chestLine || 'It is wet, but it opens.'), [[tr('Open'), () => { const r = Rd.chapelChest(room, null, dg); opened[room] = 1; Au.sfx('coin'); UI.modal(UI.sp('ev_crate', 1.3), txt('disp center', tr('Inside')), box('row wrap center', UI.notes(r.notes)), r.item ? UI.itemRow(r.item) : null, key(tr('Take it'), () => { UI.closeModal(); room = S.chapel.room - 1; advance(); }, 'go wide')); }, 'gold']]);
+      if (rm.t === 'boss') setInfo(H.DIN[rm.boss].n, tr(C.bossLine || 'The noise at the bottom of the chapel. Level {n}.', { n: rm.lv }), [[tr('Fight'), fight, 'coral']]);
     };
     // back from a battle: the result first, then onwards
-    if (pr.res) { const out = pr.res; room = S.chapel.room; bandX = (room - 1) * ROOM - LEAD; goal = bandX; waiting = true; shown = room - 1; setTimeout(() => RU.result(out, () => { UI.closeModal(); goal = room * ROOM - LEAD; waiting = false; shown = -1; if (room >= C.rooms.length) goal = room * ROOM; }), 60); }
+    if (pr.res) { const out = pr.res; room = ST.room; bandX = (room - 1) * ROOM - LEAD; goal = bandX; waiting = true; shown = room - 1; setTimeout(() => RU.result(out, () => { UI.closeModal(); goal = room * ROOM - LEAD; waiting = false; shown = -1; if (room >= C.rooms.length) goal = room * ROOM; }), 60); }
     else setInfo(tr(C.n), tr('The band wades in.'));
     raf = requestAnimationFrame(loop);
     const onR = () => fit(); window.addEventListener('resize', onR);
@@ -9912,7 +10082,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     const bg = UI.bgEl('fen', UI.W, UI.Hh, 0.5, 'hush'); bg.classList.add('rd-bg'); root.appendChild(bg);
     const col = el('div', 'rd-introc');
     add(col, el('span', 'tag', tr('Preview')), txt('rd-title', tr('Hushsong Roads')),
-      txt('rd-blurb', tr('Take a band across Reed Marsh on a 3D map. Befriend wild pets, free five places from the Din, and face Muffle.')),
+      txt('rd-blurb', tr('Take a band across Reed Marsh on a 3D map. Befriend wild pets, free its villages and towns from the Din, and face Muffle.')),
       txt('small rd-blurb dim', tr('A fresh start with its own save. Your pets and items stay safe in the main game.')));
     const band = el('div', 'parade'); for (const sp of S.pets.length ? Rd.bandPets().filter(Boolean).map((p) => p.form) : ['thud', 'twang', 'hum', 'howl']) band.appendChild(UI.sp(sp, 1.1)); col.appendChild(band);
     col.appendChild(key(S.started && S.pets.length ? tr('Continue') : tr('Begin'), () => { Au.sfx('tap', 4); UI.go(S.started && S.pets.length ? 'roads' : 'roadsstory', { scene: 'prologue' }); }, 'go wide big'));
@@ -9927,8 +10097,9 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
 /* Hushsong Roads (preview) — waking a place: the band plays its way through town, battle by battle, to the venue
    where a Loud Din sits. Health carries over (a fifth comes back after each fight, the fountain gives more).
    The town starts grey; each part the band clears fills with colour, and winning at the venue wakes the lot.
-   Kept light for phones: the scenery is drawn once into small pictures (a grey and a colour one), and each frame
-   only places those, the pets and a few sparks. (Called a "siege" in the code, from the first version.) */
+   Kept light for phones: the scenery is drawn once into pictures (a grey and a colour one) that the browser slides
+   around as layers; nothing is repainted while you watch. Pets and Din are small pictures moved the same way.
+   (Called a "siege" in the code, from the first version.) */
 (function (H) {
   'use strict';
   const UI = H.UI, A = H.Art, Au = H.Audio, el = UI.el, add = UI.add, txt = UI.txt, key = UI.key, tr = (s, v) => H.T(s, v);
@@ -9950,22 +10121,21 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     root.classList.add('rd-siege'); UI.music('camp', R.REGIONS[reg].bg);
 
     // ---------- the page ----------
-    const cv = el('canvas', 'rd-ccv'), hud = el('div', 'rd-top'), info = el('div', 'rd-card'), hpRow = el('div', 'rd-sghp'), fx = el('div', 'rd-sgfx');
+    const stage = el('div', 'sg-stage'), hud = el('div', 'rd-top'), info = el('div', 'rd-card'), hpRow = el('div', 'rd-sghp'), fx = el('div', 'rd-sgfx');
     add(hud, key(tr('‹ Leave'), () => UI.confirm(tr('Leave {place}?', { place: placeName }), tr('The band walks out. Next time it starts again at the edge of town.'), tr('Leave'), () => { Rd.siegeLeave(); UI.go('roads', {}); }, 'coral'), 'soft sm backk'), el('div', 'disp grow', tr('Waking {place}', { place: placeName })));
     const dots = el('div', 'rd-rooms'); rooms.forEach((rm) => dots.appendChild(el('i', rm.t === 'heal' ? 'heal' : rm.t === 'keeper' ? 'keep' : '')));
-    add(root, cv, fx, hud, hpRow, dots, info);
-    const x = cv.getContext('2d'), Wu = UI.W, Hu = UI.Hh, floorY = Hu * 0.7, roomX = (i) => (i + 1) * ROOM;
-    let k = 1;
-    // backing pixels: at most 2 per CSS pixel, so a 3x phone screen does not draw more than it needs
-    const fit = () => { const r = root.getBoundingClientRect(); k = Math.min(2, window.devicePixelRatio || 1) * (r.width / Wu); cv.width = Math.round(Wu * k); cv.height = Math.round(Hu * k); };
-    fit();
-
-    // ---------- scenery, drawn once ----------
+    add(root, stage, fx, hud, hpRow, dots, info);
+    const Wu = UI.W, Hu = UI.Hh, floorY = Hu * 0.7, roomX = (i) => (i + 1) * ROOM;
+    const css = root.getBoundingClientRect().width / Wu;   // CSS pixels per unit
+    // backing pixels for the pictures: at most 1.5 per CSS pixel, which is plenty for flat sticker art
+    const k = Math.min(1.5, window.devicePixelRatio || 1) * css;
+    const TS = 0.82;   // the town sits further back: smaller, and it slides slower
     const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const g = c.getContext('2d'); g.scale(k, k); return [c, g]; };
     const greyOf = (src) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d');
       if ('filter' in g) { g.filter = 'grayscale(0.78) brightness(1.04)'; g.drawImage(src, 0, 0); g.filter = 'none'; }
       else { g.drawImage(src, 0, 0); const im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const l = d[i] * 0.3 + d[i + 1] * 0.55 + d[i + 2] * 0.15; for (let j = 0; j < 3; j++) d[i + j] = l * 0.8 + d[i + j] * 0.2; } g.putImageData(im, 0, 0); }
       return c; };
+
     // ---- the pieces of a town, drawn with some care since they are only drawn once ----
     const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))))); return `rgb(${c[0]},${c[1]},${c[2]})`; };
     const WALLS = ['#f3e3c6', '#f6d2b8', '#dcebd6', '#e6dcf2', '#f2e6a8', '#d6e6f2'], roofC = ROOF[reg] || '#c8563a';
@@ -10063,11 +10233,37 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     { cg.fillStyle = '#e2d4b4'; cg.fillRect(0, 0, CT, 44); cg.fillStyle = '#cbbd9c'; cg.fillRect(0, 0, CT, 3); cg.fillStyle = 'rgba(60,40,80,.12)'; for (let row = 0, y = 8; y < 44; row++, y += 7) for (let q = (row % 2) * 6; q < CT; q += 12) { cg.beginPath(); cg.ellipse(q + 5, y, 5, 2.6, 0, 0, 6.29); cg.fill(); } }
     const cobGrey = greyOf(cobC);
 
+    // ---------- layers: sky, distant rooftops, the town, the street, the actors ----------
+    const worldW = roomX(last) + ROOM + Wu;
+    const layer = (cls, w, h, x, y) => { const d = el('div', 'sg-l ' + cls); d.style.width = w * css + 'px'; d.style.height = h * css + 'px'; d.style.left = x * css + 'px'; d.style.top = y * css + 'px'; stage.appendChild(d); return d; };
+    const pic = (c, w, h, x, y, cls) => { c.className = 'sg-pic' + (cls ? ' ' + cls : ''); c.style.width = w * css + 'px'; c.style.height = h * css + 'px'; c.style.left = (x || 0) * css + 'px'; c.style.top = (y || 0) * css + 'px'; return c; };
+    const tiled = (tile, tw, th, w) => { const [c, g] = mk(w, th); g.setTransform(1, 0, 0, 1, 0, 0); for (let X = 0; X < c.width; X += tile.width) g.drawImage(tile, X, 0); return c; };
+    const sky = layer('sg-sky', Wu, floorY, 0, 0); add(sky, pic(bgGrey, Wu, floorY), pic(bgC, Wu, floorY, 0, 0, 'col'));
+    const farW = worldW * 0.4 + Wu + HT, far = layer('sg-far', farW, 90, 0, floorY - 112); add(far, pic(tiled(hillGrey, HT, 90, farW), farW, 90), pic(tiled(hillC, HT, 90, farW), farW, 90, 0, 0, 'col'));
+    const town = layer('sg-town', worldW, SH, 0, floorY - 14 - SH + 10); town.style.transformOrigin = '0 100%';
+    const townGrey = mk(worldW, SH)[0], tg = townGrey.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0);
+    const lit = rooms.map(() => 0), colSets = [];
+    rooms.forEach((rm, i) => { const [g, c] = sets[i]; tg.drawImage(g, Math.round((roomX(i) - OX) * k), 0); colSets.push(pic(c, ROOM, SH, roomX(i) - OX, 0, 'col')); });
+    add(town, pic(townGrey, worldW, SH), ...colSets);
+    const grass = layer('sg-grass', Wu, Hu - floorY + 14, 0, floorY - 14); grass.style.background = pal.low; const grassGrey = el('div', 'sg-grassg'); grass.appendChild(grassGrey);
+    const street = layer('sg-street', worldW + CT, 44, 0, floorY - 6); add(street, pic(tiled(cobC, CT, 44, worldW + CT), worldW + CT, 44));
+    const act = layer('sg-act', worldW, Hu, 0, 0);
+    const dimEl = layer('sg-dim', Wu, Hu, 0, 0);
+    const setLit = (i, v) => { lit[i] = v; colSets[i].style.opacity = v; };
+    const setAll = (v) => { for (const c of stage.querySelectorAll('.sg-sky .col, .sg-far .col')) c.style.opacity = v; grassGrey.style.opacity = 1 - v; };
+    setAll(0);
+
+    // actors: one small picture each, moved by transform
+    const actors = new Map();
+    const actor = (keyId, size, flip) => { const ak = keyId + '|' + size + '|' + (flip ? 1 : 0); let a = actors.get(ak); if (!a) { const c = A.sprite(keyId, '', Math.round(size * k)); const d = el('div', 'sg-a' + (flip ? ' flip' : '')); d.style.width = size * css + 'px'; d.style.height = size * css + 'px'; c.style.width = '100%'; c.style.height = '100%'; d.appendChild(c); act.appendChild(d); a = { d, size, seen: true }; actors.set(ak, a); } a.seen = true; return a; };
+    const place = (a, x, y, alpha, sc) => { a.d.style.transform = `translate3d(${(x - a.size / 2) * css}px, ${(y - a.size * 0.85) * css}px, 0)` + (sc && sc !== 1 ? ` scale(${sc})` : ''); a.d.style.opacity = alpha == null ? 1 : alpha; a.d.style.display = ''; };
+
     // ---------- state ----------
     const at = () => (S.siege ? S.siege.room : rooms.length);
     let room = at(), bandX = roomX(room) - LEAD - (fresh ? 70 : 0), goal = roomX(room) - LEAD, waiting = false, shown = -1, t0 = performance.now(), raf = 0, T = 0;
-    let camX = null, shake = 0, wipe = -1, mode = fresh ? 'intro' : 'walk', introT = 0, keeperT = -1, dim = 0, all = 0;
-    const lit = rooms.map((_, i) => (i < room ? 1 : 0)), spawnT = {}, healT = {}, parts = [], hpShown = {};
+    let camX = null, shake = 0, mode = fresh ? 'intro' : 'walk', introT = 0, keeperT = -1;
+    const spawnT = {}, hpShown = {};
+    for (let i = 0; i < room; i++) setLit(i, 1);
     const band = () => Rd.bandPets().filter(Boolean);
     for (const p of band()) hpShown[p.id] = Rd.siegeHp(p);
     if (pr.res && pr.res.hpBefore) for (const p of band()) if (pr.res.hpBefore[p.id] != null) hpShown[p.id] = pr.res.hpBefore[p.id];
@@ -10076,64 +10272,49 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     const hpEls = {};
     const drawHp = () => {
       hpRow.innerHTML = '';
-      for (const p of band()) { const v = hpShown[p.id] || 0, row = el('div', 'rd-sgp' + (v <= 0 ? ' down' : '')), bar = el('div', 'rd-sgbar'), fill = el('i'); fill.style.width = Math.round(v * 100) + '%'; fill.className = v < 0.3 ? 'low' : v < 0.6 ? 'mid' : ''; bar.appendChild(fill);
-        add(row, UI.sp(p.form, 0.42, { anim: false }), add(el('div', 'grow'), bar, el('span', 'small', v <= 0 ? tr('Resting') : Math.round(v * 100) + '%'))); hpRow.appendChild(row); hpEls[p.id] = { fill, row }; }
+      for (const p of band()) { const v = hpShown[p.id] || 0, row = el('div', 'rd-sgp' + (v <= 0 ? ' down' : '')), bar = el('div', 'rd-sgbar'), fill = el('i'), lab = el('span', 'small', v <= 0 ? tr('Resting') : Math.round(v * 100) + '%'); fill.style.width = Math.round(v * 100) + '%'; fill.className = v < 0.3 ? 'low' : v < 0.6 ? 'mid' : ''; bar.appendChild(fill);
+        add(row, UI.sp(p.form, 0.42, { anim: false }), add(el('div', 'grow'), bar, lab)); hpRow.appendChild(row); hpEls[p.id] = { fill, row, lab }; }
     };
+    const setHpBars = () => { for (const p of band()) { const e = hpEls[p.id]; if (!e) continue; const v = hpShown[p.id] || 0; e.fill.style.width = Math.round(v * 100) + '%'; e.fill.className = v < 0.3 ? 'low' : v < 0.6 ? 'mid' : ''; e.lab.textContent = v <= 0 ? tr('Resting') : Math.round(v * 100) + '%'; e.row.classList.toggle('down', v <= 0); } };
     const tweenHp = (to, label, done) => {
       const from = Object.assign({}, hpShown), s0 = performance.now();
       for (const p of band()) if (to[p.id] > (from[p.id] || 0) + 0.001 && hpEls[p.id]) { const pop = el('span', 'rd-sgpop', label); hpEls[p.id].row.appendChild(pop); setTimeout(() => pop.remove(), 1400); }
-      const step = () => { const q = ease((performance.now() - s0) / 800); for (const p of band()) hpShown[p.id] = (from[p.id] || 0) + ((to[p.id] != null ? to[p.id] : from[p.id] || 0) - (from[p.id] || 0)) * q; drawHp(); if (q < 1) requestAnimationFrame(step); else if (done) done(); };
+      const step = () => { const q = ease((performance.now() - s0) / 800); for (const p of band()) hpShown[p.id] = (from[p.id] || 0) + ((to[p.id] != null ? to[p.id] : from[p.id] || 0) - (from[p.id] || 0)) * q; setHpBars(); if (q < 1) requestAnimationFrame(step); else if (done) done(); };
       requestAnimationFrame(step);
     };
     drawHp();
 
-    // ---------- each frame: place the pictures, then the pets and a few sparks ----------
-    const sprC = new Map();
-    const spr = (key0, X, Y, size, flip, alpha) => { const px = Math.round(size * k), ck = key0 + '|' + px; let c = sprC.get(ck); if (!c) { c = A.sprite(key0, '', px); sprC.set(ck, c); } x.globalAlpha = alpha == null ? 1 : alpha; if (flip) { x.save(); x.translate(X, Y); x.scale(-1, 1); x.drawImage(c, -size / 2, -size * 0.85, size, size); x.restore(); } else x.drawImage(c, X - size / 2, Y - size * 0.85, size, size); x.globalAlpha = 1; };
-    const world = (cam, colour) => {
-      x.drawImage(colour ? bgC : bgGrey, 0, 0, Wu, floorY);
-      const hx = (((-cam * 0.45) % HT) + HT) % HT - HT; for (let X = hx; X < Wu; X += HT) x.drawImage(colour ? hillC : hillGrey, X, floorY - 88, HT, 90);
-      x.fillStyle = colour ? pal.low : '#cfd2c4'; x.fillRect(0, floorY, Wu, Hu - floorY);
-      const cx0 = (((-cam) % CT) + CT) % CT - CT; for (let X = cx0; X < Wu; X += CT) x.drawImage(colour ? cobC : cobGrey, X, floorY + 2, CT, 44);
-      rooms.forEach((rm, i) => { const X = roomX(i) - cam; if (X < -ROOM || X > Wu + OX) return; const [g, c] = sets[i], sx = X - OX, sy = floorY - SH + 10;
-        if (colour) x.drawImage(c, sx, sy, ROOM, SH); else { x.drawImage(g, sx, sy, ROOM, SH); if (lit[i] > 0) { x.globalAlpha = lit[i]; x.drawImage(c, sx, sy, ROOM, SH); x.globalAlpha = 1; } } });
-    };
-    const draw = () => {
+    // ---------- notes and sparkles: little DOM pieces with a CSS flight ----------
+    const notes = (wx, wy, n) => { for (let i = 0; i < n; i++) { const e = el('i', 'sg-note', i % 3 ? '♪' : '♫'), a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 50; e.style.left = (wx - (camX || 0)) * css + 'px'; e.style.top = wy * css + 'px'; e.style.setProperty('--dx', Math.cos(a) * d * css * 0.5 + 'px'); e.style.setProperty('--dy', (Math.sin(a) * d * 0.4 - 40) * css * 0.5 + 'px'); e.style.color = BUNT[i % BUNT.length]; e.style.animationDelay = Math.random() * 0.2 + 's'; fx.appendChild(e); setTimeout(() => e.remove(), 1500); } };
+
+    // ---------- each frame: a few transforms ----------
+    const frame = () => {
       const target = bandX - Wu * (rooms[room] && rooms[room].t === 'keeper' ? 0.3 : 0.36); if (camX == null) camX = target;
       let cam;
       if (mode === 'intro') { const q = ease(Math.min(1, introT / 3)); const from = roomX(last) - Wu * 0.3; cam = from + (target - from) * q; } else { camX += (target - camX) * 0.12; cam = camX; }
-      x.setTransform(k, 0, 0, k, shake ? (Math.random() - 0.5) * shake * k : 0, 0);
-      world(cam, all >= 1);
-      if (wipe >= 0) { x.save(); x.beginPath(); x.arc(roomX(last) - cam + 90, floorY - 50, wipe, 0, 6.29); x.clip(); world(cam, true); x.restore(); }
-      // Din waiting at the next fight: they drop in as the band comes close
+      const sx = shake ? (Math.random() - 0.5) * shake : 0;
+      far.style.transform = `translate3d(${(-cam * 0.4 + sx) * css}px,0,0)`;
+      town.style.transform = `translate3d(${(-cam * TS + Wu * 0.1 + sx) * css}px,0,0) scale(${TS})`;
+      street.style.transform = `translate3d(${(-(((cam % CT) + CT) % CT) + sx) * css}px,0,0)`;
+      act.style.transform = `translate3d(${(-cam + sx) * css}px,0,0)`;
+      for (const a of actors.values()) a.seen = false;
+      // Din at the next fight walk in from the right when the band gets there
       const rm = rooms[room];
-      if (rm && rm.t !== 'heal' && spawnT[room] != null) { const X = roomX(room) - cam + 22; rm.din.forEach((d, j) => { const tt = Math.min(1, (T - spawnT[room] - j * 0.15) / 0.45); if (tt <= 0) return; const big = rm.t === 'keeper' && j === 0, drop = (1 - ease(tt)) * -120;
-        spr(d, X + (big ? 48 : j * 28), floorY + 4 + drop + Math.sin(T * 3 + j) * 2 + (j % 2) * 5, big ? 76 * (keeperT >= 0 ? 1 + 0.2 * Math.max(0, 1 - (T - keeperT) / 1.2) : 1) : 42, true); }); }
-      // the band
+      if (rm && rm.t !== 'heal' && spawnT[room] != null) rm.din.forEach((d, j) => { const big = rm.t === 'keeper' && j === 0, size = big ? 70 : 40, home = roomX(room) + 24 + (big ? 44 : j * 28), q = Math.min(1, (T - spawnT[room] - j * 0.18) / 1.3), from = cam + Wu + 30 + j * 20, x = from + (home - from) * ease(q), walk = q < 1 ? Math.abs(Math.sin(T * 10 + j)) * 3 : 0;
+        place(actor(d, size, true), x, floorY + 6 - walk + Math.sin(T * 3 + j) * 1.5 + (j % 2) * 4, 1, big && keeperT >= 0 ? 1 + 0.2 * Math.max(0, 1 - (T - keeperT) / 1.2) : 1); });
       const walking = bandX < goal - 0.5;
-      band().forEach((p, j) => { const v = hpShown[p.id] || 0; spr(p.form, bandX - cam - j * 28, floorY + 4 - (walking && v > 0 ? Math.abs(Math.sin(T * 11 + j)) * 4 : 0), 42, false, v > 0 ? 1 : 0.4); });
-      if (healT[room] != null) { const q = T - healT[room]; if (q < 1.6) { x.globalAlpha = Math.max(0, 0.5 - q * 0.3); x.fillStyle = '#bff3ef'; x.beginPath(); x.arc(roomX(room) - cam + 44, floorY - 20, 30 + q * 40, 0, 6.29); x.fill(); x.globalAlpha = 1; } }
-      // sparks and notes
-      for (const p of parts) { const q = p.life / p.max; x.globalAlpha = 1 - q; if (p.k === 'note') { x.fillStyle = p.col; x.font = 'bold 14px sans-serif'; x.fillText('♪', p.x - cam, p.y); } else { x.fillStyle = p.col; x.fillRect(p.x - cam - 1.5, p.y - 1.5, 3, 3); } }
-      x.globalAlpha = 1;
-      if (dim > 0) { x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = `rgba(30,20,50,${dim})`; x.fillRect(0, 0, Wu, Hu); }
+      band().forEach((p, j) => { const v = hpShown[p.id] || 0; place(actor(p.form, 40, false), bandX - j * 27, floorY + 6 - (walking && v > 0 ? Math.abs(Math.sin(T * 11 + j)) * 4 : 0), v > 0 ? 1 : 0.4); });
+      for (const a of actors.values()) if (!a.seen) a.d.style.display = 'none';
     };
-    const burst = (wx, wy, n, kind, cols) => { for (let i = 0; i < n && parts.length < 60; i++) { const a = Math.random() * 6.28, sp = 30 + Math.random() * 60; parts.push({ k: kind, x: wx, y: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0, max: 0.8 + Math.random() * 0.7, col: cols[i % cols.length] }); } };
-    // a part of town wakes up: its picture fades from grey to colour, with notes
-    const light = (i) => { const s0 = performance.now(); const step = () => { lit[i] = ease((performance.now() - s0) / 900); if (lit[i] < 1) requestAnimationFrame(step); }; step(); burst(roomX(i) + 40, floorY - 50, 12, 'note', BUNT); };
-    let idleFrames = 0;
     const loop = (now) => {
       const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; T += dt;
       if (mode === 'intro') { introT += dt; if (introT > 3.2) { mode = 'walk'; endIntro(); } }
       else if (mode === 'walk') { if (bandX < goal) bandX = Math.min(goal, bandX + dt * 75); else if (!waiting) arrive(); }
       shake = Math.max(0, shake - dt * 16);
-      for (const p of parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'note' ? -8 : 50) * dt; }
-      for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life > parts[i].max) parts.splice(i, 1);
-      // while only the Din's breathing moves, draw every other frame
-      const still = waiting && !parts.length && !shake && wipe < 0 && mode !== 'intro'; idleFrames = still ? idleFrames + 1 : 0;
-      if (!still || idleFrames % 2 === 0) draw();
-      raf = requestAnimationFrame(loop);
+      frame(); raf = requestAnimationFrame(loop);
     };
+    // a part of town wakes up: its picture fades from grey to colour, with notes
+    const light = (i) => { setLit(i, 1); notes(roomX(i) + 40, floorY - 50, 10); };
 
     // ---------- overlays and the card ----------
     const letterbox = (on) => root.classList.toggle('rd-lbox', on);
@@ -10146,29 +10327,29 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
       const rm = rooms[room]; if (!rm) return;
       if (rm.t === 'heal') return setInfo(tr('The fountain'), tr('The band sits by the water and catches its breath. Every pet gets back {p} of its health, and a pet that was resting gets back up.', { p: Math.round(rm.amt * 100) + '%' }), [[tr('Rest a while'), healNow, 'gold']]);
       spawnT[room] = T; Au.sfx('cue');
-      if (rm.t === 'keeper') return keeperIntro();
+      if (rm.t === 'keeper') return setTimeout(keeperIntro, 900);
       const left = rooms.slice(room).filter((r) => r.t !== 'heal').length;
-      setInfo(H.T.list(rm.din.map((d) => H.DIN[d].n)), tr('{where} · level {n} · {left} battles to {venue}', { where: tr(WHERE[rm.at] || 'In town'), n: rm.lv, left, venue }), [[tr('Play them out'), fight, 'coral']]);
+      setTimeout(() => setInfo(H.T.list(rm.din.map((d) => H.DIN[d].n)), tr('{where} · level {n} · {left} battles to {venue}', { where: tr(WHERE[rm.at] || 'In town'), n: rm.lv, left, venue }), [[tr('Play them out'), fight, 'coral']]), 900);
     };
     const healNow = () => {
-      info.hidden = true; const i = room, r = Rd.siegeHeal(); healT[i] = T; lit[i] = 0; light(i); Au.sfx('heal');
+      info.hidden = true; const i = room, r = Rd.siegeHeal(); setLit(i, 0); light(i); Au.sfx('heal');
+      const pulse = el('i', 'sg-pulse'); pulse.style.left = ((roomX(i) + 44 - camX) * TS + Wu * 0.1) * css + 'px'; pulse.style.top = (floorY - 20) * css + 'px'; fx.appendChild(pulse); setTimeout(() => pulse.remove(), 1600);
       const to = {}; for (const p of band()) to[p.id] = r[p.id] ? r[p.id][1] : hpShown[p.id];
       tweenHp(to, '+' + Math.round(rooms[i].amt * 100) + '%', () => setTimeout(advance, 300));
     };
     const keeperIntro = () => {
-      const rm = rooms[room], kd = H.DIN[rm.din[0]]; letterbox(true); keeperT = T; Au.sfx('boss'); shake = 3;
-      const s0 = performance.now(); const dimIn = () => { dim = Math.min(0.3, ((performance.now() - s0) / 1200) * 0.3); if (dim < 0.3 && mode !== 'end' && info.hidden !== false) requestAnimationFrame(dimIn); }; info.hidden = true; dimIn();
+      const rm = rooms[room], kd = H.DIN[rm.din[0]]; letterbox(true); keeperT = T; Au.sfx('boss'); shake = 3; info.hidden = true; dimEl.classList.add('on');
       setTimeout(() => titleCard(tr('Loud {din}', { din: kd.n }), tr('It sits in {venue} · level {n}', { venue, n: rm.lv }), 'boss', 1800), 400);
-      setTimeout(() => { letterbox(false); dim = 0; setInfo(venue, tr('Play the Loud one out and {place} wakes up. Your band has what health it has left.', { place: placeName }), [[tr('Play it out'), fight, 'coral']]); }, 2400);
+      setTimeout(() => { letterbox(false); dimEl.classList.remove('on'); setInfo(venue, tr('Play the Loud one out and {place} wakes up. Your band has what health it has left.', { place: placeName }), [[tr('Play it out'), fight, 'coral']]); }, 2400);
     };
     // the venue wakes: colour spreads out from it over the whole town, notes, confetti, the stamp
     const victory = () => {
       mode = 'end'; info.hidden = true; hud.style.opacity = '0'; hpRow.style.opacity = '0'; dots.style.opacity = '0'; letterbox(true); Au.sfx('win');
-      const vx = roomX(last) + 90; burst(vx, floorY - 70, 20, 'note', BUNT);
-      const s0 = performance.now(); const grow = () => { const q = (performance.now() - s0) / 1500; wipe = ease(Math.min(1, q)) * Wu * 1.6; if (q < 1) requestAnimationFrame(grow); else { wipe = -1; all = 1; } }; requestAnimationFrame(grow);
-      setTimeout(() => { burst(vx - 60, floorY - 90, 14, 'note', BUNT); Au.sfx('good'); }, 600);
-      setTimeout(() => { UI.confetti(40); fx.appendChild(add(el('div', 'rd-sgstamp'), el('div', 'disp', tr('{place} sings!', { place: placeName })), el('div', 'small', tr('It is yours now')))); Au.sfx('stamp'); }, 1300);
-      setTimeout(() => { letterbox(false); setInfo(tr('{place} is awake!', { place: placeName }), tr('{n} battles, all the way to {venue}. The whole place is singing again.', { n: fights, venue }), [[tr('Into {place}', { place: placeName }), () => UI.go('roads', { captured: id }), 'gold']]); }, 2900);
+      for (let i = last; i >= 0; i--) setTimeout(() => setLit(i, 1), (last - i) * 220);
+      setTimeout(() => setAll(1), 300); notes(roomX(last) + 60, floorY - 60, 14);
+      setTimeout(() => { notes(roomX(last) - 40, floorY - 80, 12); Au.sfx('good'); }, 600);
+      setTimeout(() => { UI.confetti(40); fx.appendChild(add(el('div', 'rd-sgstamp'), el('div', 'disp', tr('{place} sings!', { place: placeName })))); Au.sfx('stamp'); }, 1300);
+      setTimeout(() => { letterbox(false); setInfo(tr('{place} is awake!', { place: placeName }), tr('{n} battles, all the way to {venue}. Every street is singing again.', { n: fights, venue }), [[tr('Into {place}', { place: placeName }), () => UI.go('roads', { captured: id }), 'gold']]); }, 2900);
     };
     const endIntro = () => { letterbox(false); hud.style.opacity = ''; hpRow.style.opacity = ''; dots.style.opacity = ''; setInfo(tr('Waking {place}', { place: placeName }), tr('{n} battles through town to {venue}. Health carries over: only a fifth comes back after each one.', { n: fights, venue })); };
 
@@ -10177,7 +10358,7 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
     if (mode === 'intro') {
       letterbox(true); hud.style.opacity = '0'; hpRow.style.opacity = '0'; dots.style.opacity = '0'; Au.sfx('cue');
       setTimeout(() => titleCard(tr('Wake up {place}', { place: placeName }), tr('{n} battles to {venue}', { n: fights, venue }), 'intro', 2200), 500);
-      cv.addEventListener('click', () => { if (mode === 'intro') introT = 3.2; });
+      stage.addEventListener('click', () => { if (mode === 'intro') introT = 3.2; });
     } else if (!pr.res) setInfo(tr('Waking {place}', { place: placeName }), tr('The band plays on.'));
     if (pr.res) {
       const out = pr.res; waiting = true; info.hidden = true;
@@ -10186,14 +10367,14 @@ H.FONTS = {"tr":[["Baloo 2",800,"d09GMgABAAAAAAVgAA8AAAAACegAAAUGAAGzMwAAAAAAAAA
           key(tr('Fall back'), () => { UI.closeModal(); const t = Rd.poiT(out.back); S.pos = { q: t.q, r: t.r }; Rd.save(); UI.go('roads', {}); }, 'go wide big')), 80);
       } else {
         // the room just won: the band still stands there; the next room is announced only after it walks on
-        const i = out.siegeRoom - 1; room = out.siegeWon ? last : i; bandX = goal = roomX(i) - LEAD; camX = null; lit[i] = 0; shown = -1;
-        const next = out.siegeWon ? victory : () => { tweenHp(out.hpAfter, '+' + Math.round((R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover) * 100) + '%', () => { light(i); Au.sfx('good'); setTimeout(advance, 600); }); };
+        const i = out.siegeRoom - 1; room = out.siegeWon ? last : i; bandX = goal = roomX(i) - LEAD; camX = null; setLit(i, 0); shown = -1;
+        const back = Math.round((R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover) * 100);
+        const next = out.siegeWon ? victory : () => { tweenHp(out.hpAfter, '+' + back + '%', () => { light(i); Au.sfx('good'); setTimeout(advance, 600); }); };
         setTimeout(() => RU.result(out, () => { UI.closeModal(); next(); }), 80);
       }
     }
     raf = requestAnimationFrame(loop);
-    const onR = () => fit(); window.addEventListener('resize', onR);
-    return { leave: () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onR); } };
+    return { leave: () => { cancelAnimationFrame(raf); } };
   };
 })(window.H);
 

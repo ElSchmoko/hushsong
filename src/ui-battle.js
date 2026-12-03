@@ -356,25 +356,25 @@
       }
       if (cap) {
         cap.t += dt; const t = cap.t;
-        // dim everything but the band and the pet
-        const dim = Math.min(0.62, t * 0.9) * (cap.done ? Math.max(0, 1 - (t - cap.doneT) * 0.6) : 1);
-        fctx.fillStyle = `rgba(16,10,28,${dim})`; fctx.fillRect(0, 0, W, FH);
-        const g = fctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r * 2.6); g.addColorStop(0, `rgba(255,236,170,${0.42 * Math.min(1, t)})`); g.addColorStop(1, 'rgba(255,236,170,0)'); fctx.fillStyle = g; fctx.fillRect(c.x - c.r * 3, c.y - c.r * 3, c.r * 6, c.r * 6);
+        // a soft, warm stage light: the rest of the stage only dims a little
+        const dim = Math.min(0.28, t * 0.4) * (cap.done ? Math.max(0, 1 - (t - cap.doneT) * 0.7) : 1);
+        fctx.fillStyle = `rgba(40,24,60,${dim})`; fctx.fillRect(0, 0, W, FH);
+        const g = fctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r * 3); g.addColorStop(0, `rgba(255,236,190,${0.5 * Math.min(1, t)})`); g.addColorStop(1, 'rgba(255,236,190,0)'); fctx.fillStyle = g; fctx.fillRect(c.x - c.r * 3, c.y - c.r * 3, c.r * 6, c.r * 6);
         for (const v of V) if (v.u.side === 0 && v.alive) drawUnit(v);
         drawUnit(VW);
-        // the band sings at it: notes arc from each player pet to the wild one
-        if (t > 0.7 && t < cap.ringEnd) { cap.nt = (cap.nt || 0) + dt; while (cap.nt > 0.07) { cap.nt -= 0.07; const from = V.filter((v) => v.u.side === 0 && v.alive); const f = from[Math.floor(Math.random() * from.length)]; if (f) cap.notes.push({ x0: f.x + f.sz / 2, y0: f.y + f.bb.t + 6, t: 0, col: PCOL[Math.floor(Math.random() * 4)], h: 10 + Math.random() * 22 }); } }
-        for (let i = cap.notes.length - 1; i >= 0; i--) { const nn = cap.notes[i]; nn.t += dt / 0.55; if (nn.t >= 1) { cap.notes.splice(i, 1); VW.flash = 0.05; continue; } const x = nn.x0 + (c.x - nn.x0) * nn.t, y = nn.y0 + (c.y - nn.y0) * nn.t - Math.sin(nn.t * Math.PI) * nn.h; fctx.save(); fctx.translate(x, y); fctx.scale(0.55, 0.55); fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = INK; fctx.beginPath(); fctx.ellipse(0, 0, 5, 4, -0.4, 0, 6.2832); fctx.fill(); fctx.strokeStyle = nn.col; fctx.lineWidth = 2.4; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = nn.col; fctx.beginPath(); fctx.ellipse(0, 0, 3.6, 2.7, -0.4, 0, 6.2832); fctx.fill(); fctx.restore(); }
-        // the ring fills to the chance, then three beats: each one the pet wavers
-        if (!cap.broken && !cap.done) {
-          const fill = cap.chance * Math.min(1, Math.max(0, (t - 0.8) / (cap.ringEnd - 0.8))), pulse = cap.beatT != null ? Math.max(0, 1 - (t - cap.beatT) * 3) : 0, R0 = c.r + pulse * 4;
-          fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.arc(c.x, c.y, R0, 0, 6.2832); fctx.stroke(); fctx.strokeStyle = 'rgba(255,255,255,.85)'; fctx.lineWidth = 2.6; fctx.stroke();
-          if (fill > 0) { fctx.strokeStyle = pulse > 0 ? '#ffffff' : '#ffc928'; fctx.lineWidth = 3.2; fctx.beginPath(); fctx.arc(c.x, c.y, R0, -Math.PI / 2, -Math.PI / 2 + fill * 6.2832); fctx.stroke(); }
-          label(Math.round(fill * 100) + '%', c.x, c.y + R0 + 4, '#ffc928', 'center', 9);
-          for (let i = 0; i < 3; i++) { const px = c.x + (i - 1) * 9, py = c.y - R0 - 9, on = i < cap.beats; fctx.fillStyle = INK; fctx.beginPath(); fctx.arc(px, py, 3.6, 0, 6.2832); fctx.fill(); fctx.fillStyle = on ? '#ffc928' : '#5a4a7a'; fctx.beginPath(); fctx.arc(px, py, 2.4, 0, 6.2832); fctx.fill(); }
+        // the band plays: notes float over to the wild pet in soft arcs
+        if (t > 0.6 && !cap.done) { cap.nt = (cap.nt || 0) + dt; while (cap.nt > 0.11) { cap.nt -= 0.11; const from = V.filter((v) => v.u.side === 0 && v.alive); const f = from[Math.floor(Math.random() * from.length)]; if (f) cap.notes.push({ x0: f.x + f.sz / 2, y0: f.y + f.bb.t + 6, t: 0, col: PCOL[Math.floor(Math.random() * 4)], h: 14 + Math.random() * 20 }); } }
+        for (let i = cap.notes.length - 1; i >= 0; i--) { const nn = cap.notes[i]; nn.t += dt / 0.9; if (nn.t >= 1) { cap.notes.splice(i, 1); continue; } const x = nn.x0 + (c.x - nn.x0) * nn.t, y = nn.y0 + (c.y - c.r * 0.4 - nn.y0) * nn.t - Math.sin(nn.t * Math.PI) * nn.h; fctx.globalAlpha = Math.min(1, (1 - nn.t) * 3); fctx.save(); fctx.translate(x, y); fctx.scale(0.5, 0.5); fctx.lineCap = 'round'; fctx.strokeStyle = INK; fctx.lineWidth = 5; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = INK; fctx.beginPath(); fctx.ellipse(0, 0, 5, 4, -0.4, 0, 6.2832); fctx.fill(); fctx.strokeStyle = nn.col; fctx.lineWidth = 2.4; fctx.beginPath(); fctx.moveTo(3, 0); fctx.lineTo(3, -10); fctx.stroke(); fctx.fillStyle = nn.col; fctx.beginPath(); fctx.ellipse(0, 0, 3.6, 2.7, -0.4, 0, 6.2832); fctx.fill(); fctx.restore(); fctx.globalAlpha = 1; }
+        // a little stave over the pet: each beat it listens, one more note lands on it
+        if (!cap.done || t - cap.doneT < 0.8) {
+          const sw = c.r * 2.2, sx = Math.max(6, Math.min(W - sw - 6, c.x - sw / 2)), sy = Math.max(26, c.y - c.r - 18), a = cap.done ? Math.max(0, 1 - (t - cap.doneT) / 0.8) : Math.min(1, t * 2);
+          fctx.globalAlpha = a; fctx.fillStyle = 'rgba(255,250,236,.9)'; fctx.beginPath(); fctx.roundRect ? fctx.roundRect(sx - 4, sy - 4, sw + 8, 16, 5) : fctx.rect(sx - 4, sy - 4, sw + 8, 16); fctx.fill();
+          fctx.strokeStyle = 'rgba(43,33,64,.45)'; fctx.lineWidth = 0.7; for (let i = 0; i < 5; i++) { fctx.beginPath(); fctx.moveTo(sx, sy + i * 2); fctx.lineTo(sx + sw, sy + i * 2); fctx.stroke(); }
+          for (let i = 0; i < cap.beats; i++) { const nx = sx + sw * (0.18 + i * 0.22), ny = sy + 6 - (i % 2) * 3 - (i === 3 ? 2 : 0); fctx.fillStyle = PCOL[i]; fctx.strokeStyle = INK; fctx.lineWidth = 0.9; fctx.beginPath(); fctx.ellipse(nx, ny, 2.4, 1.8, -0.4, 0, 6.2832); fctx.fill(); fctx.stroke(); fctx.beginPath(); fctx.moveTo(nx + 2.2, ny); fctx.lineTo(nx + 2.2, ny - 7); fctx.stroke(); }
+          label(tr('{p}% chance', { p: Math.round(cap.chance * 100) }), sx + sw / 2, sy - 14, '#ffe9a8', 'center', 7.5);
+          fctx.globalAlpha = 1;
         }
-        if (cap.shards) for (const sh of cap.shards) { sh.t += dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 160 * dt; fctx.globalAlpha = Math.max(0, 1 - sh.t / 0.9); fctx.strokeStyle = '#ffc928'; fctx.lineWidth = 2.6; fctx.beginPath(); fctx.arc(sh.x, sh.y, 6, sh.a, sh.a + 0.8); fctx.stroke(); fctx.globalAlpha = 1; }
-        if (cap.flash > 0) { fctx.fillStyle = `rgba(255,255,255,${cap.flash})`; fctx.fillRect(0, 0, W, FH); cap.flash = Math.max(0, cap.flash - dt * 2.2); }
+        if (cap.flash > 0) { fctx.fillStyle = `rgba(255,250,236,${cap.flash})`; fctx.fillRect(0, 0, W, FH); cap.flash = Math.max(0, cap.flash - dt * 1.6); }
       }
       for (let i = cparts.length - 1; i >= 0; i--) { const p = cparts[i]; p.t += dt; if (p.t > p.max) { cparts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; fctx.globalAlpha = 1 - p.t / p.max; dot(p.x, p.y, p.col, p.s); fctx.globalAlpha = 1; }
     }
@@ -384,34 +384,38 @@
       await wait(1700); callout.classList.remove('on');
     }
     // the capture: the stage dims, the band sings to it, a ring fills to the chance, three beats, then colour (or it slips away)
+    // the capture, gently: a soft light, the band plays to the wild pet, four beats while it listens and slowly takes on colour,
+    // then it joins with a sparkle, or it waves and wanders off. Nobody gets hit and nothing breaks.
     function capture(w) {
       return new Promise((done) => {
         const sp = w.sp, name = H.FORMS[sp].n;
-        VW.alive = false; VW.st = {}; VW.oy = 0; VW.grey = 1; tween(VW, 'alpha', 1, 400);
-        const fails = w.joined ? 3 : Math.floor(Math.random() * 3);   // a pet that will not join breaks free after 0, 1 or 2 beats
-        cap = { t: 0, chance: w.chance, notes: [], beats: 0, ringEnd: 2.4, flash: 0 };
-        callout.textContent = w.sure ? tr('{pet} is listening…', { pet: name }) : tr('Win over {pet}!', { pet: name }); callout.className = 'callout on wild'; Au.sfx('cue');
-        let sang = 0; const singT = setInterval(() => { if (dead || !cap || cap.t > cap.ringEnd) return clearInterval(singT); const al = V.filter((v) => v.u.side === 0 && v.alive); const a = al[sang++ % Math.max(1, al.length)]; if (a) { const f0 = H.FORMS[a.u.spec.sprite]; Au.sfx('noise', f0 ? f0.sp : a.u.spec.sprite); tween(a, 'oy', -5, 120); setTimeout(() => tween(a, 'oy', 0, 160), 130); } }, 420);
-        const beat = (i) => { if (dead) return; cap.beats = i + 1; cap.beatT = cap.t; VW.sq = 0.12; tween(VW, 'sq', 0, 260); VW.shake = 0.25; Au.sfx('tap', 3); const c = wc(); sparkle(c.x, c.y - c.r, 4, ['#ffc928', '#ffffff'], 30); };
-        const endIt = () => { callout.classList.remove('on'); const tapHint = tr('Tap to go on'); hint.textContent = tapHint; let gone = false; const go = () => { if (gone) return; gone = true; field.removeEventListener('click', go); cap = null; done(); }; field.addEventListener('click', go); setTimeout(go, 2600); };
+        for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === VW) tweens.splice(i, 1);   // no leftover fall tween pulls it away
+        VW.alive = false; VW.st = {}; VW.oy = 0; VW.ox = 0; VW.grey = 1; VW.alpha = 0.2; tween(VW, 'alpha', 1, 400);
+        const beats = w.joined ? 4 : 1 + Math.floor(Math.random() * 3);   // a pet that will not join stops listening after 1 to 3 beats
+        cap = { t: 0, chance: w.chance, notes: [], beats: 0, flash: 0 };
+        callout.textContent = w.sure ? tr('{pet} is listening…', { pet: name }) : tr('Play for {pet}…', { pet: name }); callout.className = 'callout on wild'; Au.sfx('cue');
+        const al = V.filter((v) => v.u.side === 0 && v.alive);
+        const beat = (i) => { if (dead || !cap) return; cap.beats = i + 1; const a = al[i % Math.max(1, al.length)]; if (a) { const f0 = H.FORMS[a.u.spec.sprite]; Au.sfx('noise', f0 ? f0.sp : a.u.spec.sprite); tween(a, 'oy', -5, 140); setTimeout(() => tween(a, 'oy', 0, 200), 150); }
+          tween(VW, 'oy', -3, 160); setTimeout(() => tween(VW, 'oy', 0, 220), 170); tween(VW, 'grey', Math.max(0.15, 1 - (i + 1) * 0.2), 450); const c = wc(); sparkle(c.x, c.y - c.r * 0.6, 3, ['#ffe9a8', '#ffffff'], 18); };
+        const endIt = () => { callout.classList.remove('on'); hint.textContent = tr('Tap to go on'); let gone = false; const go = () => { if (gone) return; gone = true; field.removeEventListener('click', go); cap = null; done(); }; field.addEventListener('click', go); setTimeout(go, 2400); };
         const win = () => {
-          const c = wc(); cap.done = true; cap.doneT = cap.t; cap.flash = 0.9; Au.sfx('evolve'); setTimeout(() => Au.sfx('win'), 300); setTimeout(() => Au.sfx('noise', sp), 700);
-          tween(VW, 'grey', 0, 700); sparkle(c.x, c.y, 34, PCOL, 110); UI.confetti(w.dup ? 20 : 45);
-          setTimeout(() => { tween(VW, 'oy', -12, 160); setTimeout(() => tween(VW, 'oy', 0, 200), 170); setTimeout(() => { tween(VW, 'oy', -8, 140); setTimeout(() => tween(VW, 'oy', 0, 180), 150); }, 420); }, 500);
+          if (dead) return; const c = wc(); cap.done = true; cap.doneT = cap.t; cap.flash = 0.45; Au.sfx('evolve'); setTimeout(() => Au.sfx('noise', sp), 400); setTimeout(() => Au.sfx('win'), 700);
+          tween(VW, 'grey', 0, 600); sparkle(c.x, c.y, 26, PCOL, 70); UI.confetti(w.dup ? 16 : 32);
+          setTimeout(() => { tween(VW, 'oy', -8, 180); setTimeout(() => tween(VW, 'oy', 0, 220), 190); setTimeout(() => { tween(VW, 'oy', -5, 160); setTimeout(() => tween(VW, 'oy', 0, 200), 170); }, 450); }, 350);
           callout.textContent = w.dup ? tr('{pet} sings along! +1 echo', { pet: name }) : tr('{pet} joins your band!', { pet: name }); callout.className = 'callout on wild ok';
           note = w.dup ? tr('You already have one. This one becomes an echo for it.') : tr('Find it with your pets. It keeps its level.'); render();
-          setTimeout(endIt, 1400);
-        };
-        const lose = () => {
-          const c = wc(); cap.broken = true; cap.shards = Array.from({ length: 10 }, (_, i) => ({ x: c.x + Math.cos(i * 0.63) * c.r, y: c.y + Math.sin(i * 0.63) * c.r, vx: Math.cos(i * 0.63) * 70, vy: Math.sin(i * 0.63) * 70 - 30, a: i * 0.63, t: 0 })); Au.sfx('lose');
-          let k2 = 0; const shakeT = setInterval(() => { VW.ox = (k2++ % 2 ? -3 : 3); if (k2 > 6) { clearInterval(shakeT); VW.ox = 0; tween(VW, 'x', VW.x + 70, 650); tween(VW, 'alpha', 0, 650); } }, 90);
-          callout.textContent = tr('{pet} slipped away…', { pet: name }); callout.className = 'callout on wild no';
-          note = tr('Next time it will trust you a little more.'); render(); cap.done = true; cap.doneT = cap.t + 0.6;
           setTimeout(endIt, 1500);
         };
-        const t0 = 2700; for (let i = 0; i < 3; i++) setTimeout(() => { if (i < fails) beat(i); else if (i === fails && !w.joined) lose(); }, t0 + i * 650);
-        if (w.joined) setTimeout(win, t0 + 3 * 650 + 150);
-        else if (fails === 3) setTimeout(lose, t0 + 3 * 650);
+        const lose = () => {
+          if (dead) return; cap.done = true; cap.doneT = cap.t; Au.sfx('tap', 2); tween(VW, 'grey', 0.5, 500);
+          // a little wave goodbye, then it wanders off a short way and fades, staying on the stage
+          tween(VW, 'oy', -4, 160); setTimeout(() => tween(VW, 'oy', 0, 200), 170); setTimeout(() => { tween(VW, 'ox', 14, 900); tween(VW, 'alpha', 0, 900); }, 600);
+          callout.textContent = tr('{pet} wandered off…', { pet: name }); callout.className = 'callout on wild no';
+          note = tr('It liked the tune. Next time it will listen a little longer.'); render();
+          setTimeout(endIt, 1600);
+        };
+        const t0 = 1700; for (let i = 0; i < beats; i++) setTimeout(() => beat(i), t0 + i * 600);
+        setTimeout(w.joined ? win : lose, t0 + beats * 600 + 250);
       });
     }
     async function run() {
