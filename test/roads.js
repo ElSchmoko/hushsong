@@ -37,8 +37,8 @@ function play(seed, starter) {
   if (Rd.quest().id === 'build') { while (S.notes < Rd.buildCost('windmill')) grind(1); Rd.build('hush', 'windmill'); }
   if (Rd.quest().id === 'smith') { while (S.notes < 40) grind(1); Rd.upgrade(S.items[0], rnd); }
   mark('smith (quest ' + Rd.quest().id + ')');
-  for (let i = 0; i < R.CHAPEL.rooms.length; i++) { const rm = R.CHAPEL.rooms[i]; if (rm.t === 'chest') Rd.chapelChest(i, rnd); else tryHard(() => Rd.fightRoom(i), 'chapel ' + i); }
-  Rd.chapelDone(); mark('chapel'); tidy();
+  const dungeon = (dg) => { const D = R.DUNGEONS[dg]; for (let i = 0; i < D.rooms.length; i++) { const rm = D.rooms[i]; if (rm.t === 'chest') Rd.chapelChest(i, rnd, dg); else tryHard(() => Rd.fightRoom(i, dg), dg + ' ' + i); } Rd.chapelDone(dg); mark(dg); tidy(); };
+  dungeon('chapel');
   for (const id of ['mill', 'frog', 'lantern', 'reed']) { for (const g of Rd.GROUPS.filter((g) => g.place === id && g.guard)) tryHard(() => Rd.fightGroup(g), g.id); siege(id); mark('capture ' + id); grind(3); }
   tryHard(() => Rd.fightGlade(), 'glade');
   tryHard(() => Rd.fightBoss(), 'boss'); mark('boss (quest ' + (Rd.quest() && Rd.quest().id) + ')');
@@ -48,6 +48,7 @@ function play(seed, starter) {
     const caps = Rd.capsOf(reg); grind(4);
     for (const id of caps) { for (const g of Rd.GROUPS.filter((g) => g.place === id && g.guard)) tryHard(() => Rd.fightGroup(g), g.id); siege(id); S.pos = { q: Rd.poiT(id).q, r: Rd.poiT(id).r }; mark('capture ' + id + ' (quest ' + Rd.quest().id + ')'); grind(3); }
     const gl = R.PLACES.find((p) => p.reg === reg && p.secret === 'pet'); tryHard(() => Rd.fightGlade(gl.id), gl.id);
+    dungeon(reg === 'works' ? 'bellworks' : 'temple');
     tryHard(() => Rd.fightBoss(R.REGIONS[reg].stage), 'boss ' + reg); mark('boss ' + reg + ' (quest ' + (Rd.quest() && Rd.quest().id) + ')');
   }
   for (const reg in R.BOOKS) Rd.claimBook(reg);

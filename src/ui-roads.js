@@ -5,6 +5,18 @@
   const R = H.ROADS, Rd = H.Roads, W = H.RW, M = H.RoadsMap;
   const RU = (UI.Roads = {});
   const qIndex = (id) => R.QUESTS.findIndex((q) => q.id === id);
+  // houses around each village and town, picked once from the land next to it
+  const HOUSES = {};
+  const housesOf = (P) => {
+    if (HOUSES[P.id]) return HOUSES[P.id];
+    const t = Rd.poiT(P.id), ring1 = W.nbs(t), ring = P.size === 'town' ? [...new Set([...ring1, ...ring1.flatMap((n) => W.nbs(n))])].filter((n) => n !== t) : ring1;
+    const ok = ring.filter((n) => n.kind >= 1 && n.kind <= 4 && !n.poi && !n.river.length && n.reg === t.reg), keys = P.size === 'town' ? ['rd_townhouse', 'rd_townhouse', 'rd_house', 'rd_cottage'] : ['rd_cottage', 'rd_house', 'rd_cottage'];
+    const want = P.size === 'town' ? 7 : 3, out = [];
+    ok.sort((a, b) => W.hash(a.q * 7 + 3, a.r * 11) - W.hash(b.q * 7 + 3, b.r * 11));
+    for (const n of ok.slice(0, want)) { const j = W.hash(n.q, n.r + 17); out.push({ t: n, x: n.x + (j - 0.5) * 0.5, z: n.z + (W.hash(n.r, n.q) - 0.5) * 0.4, key: keys[out.length % keys.length], size: P.size === 'town' ? 1.15 : 1.0 }); }
+    return (HOUSES[P.id] = out);
+  };
+  const kindOf = (P) => (P.size ? tr(P.size === 'town' ? 'Town' : 'Village') + (P.kind && !/town|village/i.test(P.kind) ? ' · ' + tr(P.kind) : '') : tr(P.kind));
   const placeName = (P) => tr(P.n);
   const petName = (sp) => H.FORMS[sp].n;
 
@@ -34,11 +46,15 @@
     }
     for (const g of Rd.liveGroups()) {
       const f = Rd.foes(g), t = g.home, hop = Math.abs(Math.sin(now * 3 + t.q)) * 0.05;
-      out.push({ key: f.din[0].id, x: t.x, z: t.z, size: g.guard ? 1.15 : 1.05, hop, pick: { group: g }, flip: true });
+      out.push({ key: f.din[0].id, x: t.x, z: t.z, size: g.guard ? 1.2 : 1.05, hop, pick: { group: g }, flip: true });
+      // the bands that stand between you and a village or town get a marker over their heads
+      if (g.guard && S.quest >= qIndex('wake')) out.push({ key: 'rd_mark', x: t.x, z: t.z, tile: t, size: 0.42, hop: 1.35 + Math.sin(now * 4 + t.q) * 0.08, noShadow: true });
     }
     for (const P of R.PLACES) {
       const t = Rd.poiT(P.id);
-      if (P.cap || P.stage || P.dungeon) out.push({ key: P.art, x: t.x, z: t.z - 0.4, tile: t, size: P.stage ? 2.4 : 2.2, song: P.dungeon ? (S.chapel.cleared ? 1 : 0) : t.song, pick: { place: P } });
+      // the rest of the village or town: houses on the land around it (more for a town), grey until it sings
+      if (P.cap && M.G.zoom > 0.32) for (const h of housesOf(P)) out.push({ key: h.key, x: h.x, z: h.z, tile: h.t, size: h.size, song: t.song });
+      if (P.cap || P.stage || P.dungeon) out.push({ key: P.art, x: t.x, z: t.z - 0.4, tile: t, size: P.stage ? 2.4 : 2.2, song: P.dungeon ? (Rd.ds(P.dungeon).cleared ? 1 : 0) : t.song, pick: { place: P } });
       if (P.cap && !S.caps[P.id] && S.quest >= qIndex('wake')) out.push({ key: P.keeper, x: t.x + 1.05, z: t.z + 0.1, tile: t, size: 1.15, hop: Math.abs(Math.sin(now * 2)) * 0.04, pick: { place: P }, flip: true });
       if (P.stage && Rd.bossOpen(P.reg) && !Rd.bossDone(P.reg)) out.push({ key: P.boss, x: t.x + 1.1, z: t.z + 0.15, tile: t, size: 1.3, hop: Math.abs(Math.sin(now * 1.5)) * 0.05, pick: { place: P }, flip: true });
       if (P.cap && S.caps[P.id]) (S.builds[P.id] || []).forEach((bid, i) => { const o = [[-1.15, 0.35], [1.15, 0.45], [0.1, 1.0], [-0.9, -0.75]][i]; out.push({ key: R.BUILDS[bid].art, x: t.x + o[0], z: t.z + o[1], tile: t, size: 0.9, song: t.song }); });
@@ -106,7 +122,7 @@
     const far = M.G.zoom < 0.55;
     for (const { id, l, t } of regionLabels) { const p = far && t && M.project(t, 1); if (!p) { l.style.opacity = 0; continue; } l.style.opacity = p.a; l.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`; const R0 = W.REG[id], land = W.list.filter((u) => u.reg === id && u.kind && !u.closed);
       const shut = !Rd.regOpen(id); l.classList.toggle('closed', shut);
-      l.innerHTML = `<b>${tr(R0.n)}</b><span>${shut ? (R.REGIONS[id] ? tr('Closed · beat the boss before it') : tr('Closed · later preview')) : tr('{n}/{m} places · {s} sings', { n: Rd.capCount(id), m: Rd.capTotal(id), s: Math.round((land.reduce((a, u) => a + (u.song || 0), 0) / Math.max(1, land.length)) * 100) + '%' })}</span>`; }
+      l.innerHTML = `<b>${tr(R0.n)}</b><span>${shut ? (R.REGIONS[id] ? tr('Closed · beat the boss before it') : tr('Closed · later preview')) : tr('{n}/{m} villages and towns · {s} sings', { n: Rd.capCount(id), m: Rd.capTotal(id), s: Math.round((land.reduce((a, u) => a + (u.song || 0), 0) / Math.max(1, land.length)) * 100) + '%' })}</span>`; }
     for (const { P, l } of labels) {
       const p = !far && M.project(Rd.poiT(P.id), P.stage ? 2.7 : 2.4);
       if (!p) { l.style.opacity = 0; continue; }
@@ -192,23 +208,26 @@
   const placeCard = (P) => {
     const S = Rd.S, t = Rd.poiT(P.id);
     if (P.cap) {
-      if (S.caps[P.id]) return setCard(tr(P.venue), placeName(P) + ' · ' + tr('yours'), tr('Rest, build, and see what is on offer.'), [[tr('Enter'), () => RU.venue(P), 'gold']]);
-      if (S.quest < qIndex('wake')) return setCard(placeName(P), tr(P.kind) + ' · ' + tr('silent'), tr('Tilly is waiting by the well.'), [[tr('Talk to Tilly'), () => RU.talk(), 'go']]);
+      if (S.caps[P.id]) { const tt = Rd.poiT(P.id), here = S.pos && S.pos.q === tt.q && S.pos.r === tt.r, acts = [[tr('Enter'), () => RU.venue(P), 'gold']];
+        if (Rd.has('nighttrain') && !here) acts.push([tr('Night train'), () => { S.pos = { q: tt.q, r: tt.r }; S.lastVenue = P.id; Rd.save(); M.placeBand(tt); M.G.follow = true; Au.sfx('good'); UI.toast(tr('The night train pulls into {place}.', { place: placeName(P) })); refresh(); }, 'go']);
+        return setCard(tr(P.venue), placeName(P) + ' · ' + tr('yours'), tr('Build, upgrade your gear and see what is on offer.'), acts); }
+      if (S.quest < qIndex('wake')) return setCard(placeName(P), kindOf(P) + ' · ' + tr('silent'), tr('Tilly is waiting by the well.'), [[tr('Talk to Tilly'), () => RU.talk(), 'go']]);
       const left = Rd.guardsLeft(P.id);
-      if (left) return setCard(placeName(P), tr(P.kind) + ' · ' + tr('silent'), tr('{n} Din groups guard the way in. Beat them first.', { n: left }));
+      if (left) return setCard(placeName(P), kindOf(P) + ' · ' + tr('silent'), tr('{n} marked Din bands guard the way in. Beat them first, then you can march in.', { n: left }));
       const kd = H.DIN[P.keeper], rooms = Rd.siegeRooms(P.id), n = rooms.filter((r) => r.t !== 'heal').length, on = S.siege && S.siege.id === P.id;
       const go = () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadssiege', { id: P.id })); };
       return setCard(tr('Wake {place}', { place: placeName(P) }), tr('A Loud {din} sits in {venue} · levels {a} to {b}', { din: kd.n, venue: tr(P.venue), a: rooms[0].lv, b: rooms[rooms.length - 1].lv }),
-        on ? tr('Your band is half-way through town. Pick up where you left off.') : tr('{n} battles through town to {venue}. Health carries over between them, so bring your best three.', { n, venue: tr(P.venue) }), [[on ? tr('Back into town') : tr('March in'), go, 'coral']]);
+        (on ? tr('Your band is half-way through town. Pick up where you left off.') : tr('{n} battles through town to {venue}. Health carries over between them, so bring your best three.', { n, venue: tr(P.venue) })) + ' ' + tr('Waking it: +{e} echoes.', { e: R.WAKE_ECHO[P.size] || 1 }), [[on ? tr('Back into town') : tr('March in'), go, 'coral']]);
     }
     if (P.stage) {
       if (Rd.bossDone(P.reg)) return setCard(placeName(P), tr('Boss stage · singing'), tr(P.doneD));
-      if (!Rd.bossOpen(P.reg)) return setCard(placeName(P), tr('Boss stage · closed'), tr('A wall of fog. It lifts when every place in {reg} is yours ({n}/{m}).', { reg: tr(W.REG[P.reg].n), n: Rd.capCount(P.reg), m: Rd.capTotal(P.reg) }));
+      if (!Rd.bossOpen(P.reg)) return setCard(placeName(P), tr('Boss stage · closed'), tr('A wall of fog. It lifts when every village and town in {reg} sings ({n}/{m}).', { reg: tr(W.REG[P.reg].n), n: Rd.capCount(P.reg), m: Rd.capTotal(P.reg) }));
       return setCard(H.DIN[P.boss].n, tr('Boss · level {n}', { n: P.lv[0] }), tr(P.bossD), [[tr('Fight'), () => { if (!bandReady()) return; Rd.fightBoss(P.id); toBattle(); }, 'coral']]);
     }
     if (P.dungeon) {
       if (S.quest < qIndex('wake') + 1) return setCard(placeName(P), tr('Dungeon · closed'), tr('Water fills the doorway. Come back once Hushwick is awake.'));
-      return setCard(placeName(P), tr('Dungeon') + (S.chapel.cleared ? ' · ' + tr('cleared') : ''), tr('A side-scrolling run: Din in the dark, a chest or two, and something loud at the bottom.') + ' ' + (S.chapel.cleared ? '' : tr('The first time through, a shell waits at the end.') + ' ') + (Rd.owns(R.CHAPEL.pet) ? '' : tr('A rare pet lives down here. It sometimes turns up in a fight.')), [[tr('Go in'), () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadschapel', {})); }, 'gold']]);
+      const D = R.DUNGEONS[P.dungeon], DS = Rd.ds(P.dungeon);
+      return setCard(placeName(P), tr('Dungeon · level {n}', { n: D.lv }) + (DS.cleared ? ' · ' + tr('cleared') : ''), tr('A side-scrolling run: Din in the dark, a chest or two, and something loud at the bottom.') + ' ' + (DS.cleared ? '' : tr('The first time through, a shell waits at the end.') + ' ') + (Rd.owns(D.pet) ? '' : tr('A rare pet lives down here. It sometimes turns up in a fight.')), [[tr('Go in'), () => { if (!bandReady()) return; UI.flashOut(() => UI.go('roadschapel', { dg: P.dungeon })); }, 'gold']]);
     }
     if (P.secret === 'pet') {
       if (S.found[P.id]) return setCard(tr(P.n), tr('Secret · found'), tr('Just a stump and some flowers now.'));
@@ -238,7 +257,7 @@
     if (out.echo) rew.appendChild(UI.echoes(out.echo));
     kids.push(rew);
     if (out.holdNotes) kids.push(txt('small dim center', tr('{n} of those notes came from your holdings.', { n: out.holdNotes })));
-    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A point for the Score.', { n: S.plv }))));
+    if (out.pups) kids.push(box('rd-lvup row', UI.icon('ic_star', 0.9), txt('small', tr('<b>Player level {n}!</b> A talent point to spend.', { n: S.plv }))));
     const pets = el('div', 'rd-pxp'); for (const r of out.pets.filter((x) => x.band)) { const p = Rd.pet(r.id); if (!p) continue; pets.appendChild(add(el('div', 'rd-pxr'), UI.sp(p.form, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', H.FORMS[p.form].n + ' · ' + tr('Lv {n}', { n: p.lvl })), UI.meter(p.xp / R.petNeed(p.lvl))), r.ups ? el('span', 'chip up', tr('Level up!')) : el('span', 'dim small', '+' + r.xp))); }
     kids.push(pets);
     if (out.item) kids.push(UI.itemRow(out.item));
@@ -287,7 +306,7 @@
       const d = done[0]; Rd.done = done.slice(1);
       Au.sfx('win');
       const rew = box('row wrap center'); if (d.q.notes) rew.appendChild(UI.notes(d.q.notes)); if (d.q.echo) rew.appendChild(UI.echoes(d.q.echo)); if (d.q.xp) rew.appendChild(el('span', 'chip', tr('+{n} XP', { n: d.q.xp })));
-      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A point for the Score.', { n: Rd.S.plv })) : null,
+      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A talent point to spend.', { n: Rd.S.plv })) : null,
         key(tr('Continue'), () => { UI.closeModal(); nextUp(); }, 'go wide big'));
     }
     const q = Rd.quest(); if (q && !Rd.S.flags['talk_' + q.id]) RU.talk();
@@ -300,7 +319,7 @@
     const extra = q.gift && Rd.S.flags['gift_' + q.id] ? UI.itemRow(Rd.S.items.find((x) => x.type === q.gift) || Rd.S.items[0]) : null;
     UI.modal(add(el('div', 'rd-talk'), UI.sp(R.TILLY.sprite, 1.3), add(el('div', 'grow'), el('b', '', tr(R.TILLY.n)), el('div', '', tr(q.talk)))), extra,
       add(el('div', 'rd-qnext'), UI.icon('ic_bang', 0.8), add(el('div', 'grow'), el('b', '', tr(q.n)), el('span', '', tr(q.goal)))),
-      key(q.id === 'talent' ? tr('Open the Score') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
+      key(q.id === 'talent' ? tr('Open the talents') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
   };
 
   /* ---------- venue: rest, build, the smith, the merchant ---------- */
@@ -314,8 +333,8 @@
     kids.push(txt('small dim', tr('{n} of {m} spots used.', { n: built.length, m: Rd.slots() })));
     for (const bid of R.BUILD_ORDER) {
       const B = R.BUILDS[bid], have = built.includes(bid), c = Rd.buildCost(bid), open = Rd.buildOpen(bid);
-      if (!open && !have) { kids.push(box('rd-brow row locked', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr('Learn {t} from the Score first.', { t: tr(Rd.tech(B.tech).n) }))), UI.icon('ic_lock', 0.9))); continue; }
-      const b = key(have ? tr('Built') : full ? tr('No room') : String(c), () => { if (Rd.build(P.id, bid)) { Au.sfx('buy'); UI.closeModal(); RU.venue(P); refresh(); nextLater(); } }, have ? 'soft sm' : 'gold sm'); b.disabled = have || full || S.notes < c; if (!have && !full) b.prepend(UI.icon('ic_note', 0.7));
+      if (!open && !have) { kids.push(box('rd-brow row locked', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr('Learn the {t} talent first.', { t: tr(Rd.tech(B.tech).n) }))), UI.icon('ic_lock', 0.9))); continue; }
+      const b = key(have ? tr('Built') : full ? tr('No room') : String(c), () => { const r = Rd.build(P.id, bid); if (r) { Au.sfx('buy'); UI.closeModal(); RU.venue(P); refresh(); nextLater(); if (r.echo) { UI.toast(tr('The Monument goes up: +{n} echoes!', { n: r.echo })); UI.confetti(24); } } }, have ? 'soft sm' : 'gold sm'); b.disabled = have || full || S.notes < c; if (!have && !full) b.prepend(UI.icon('ic_note', 0.7));
       kids.push(box('rd-brow row', UI.sp(B.art, 0.5, { anim: false }), add(el('div', 'grow'), el('b', '', tr(B.n)), el('div', 'small dim', tr(B.d))), b));
     }
     if (Rd.has('ferry')) { const others = R.CAPS.filter((id) => id !== P.id && S.caps[id]); if (others.length) { kids.push(txt('label', tr('Coach service'))); for (const id of others) kids.push(key(tr('Travel to {place}', { place: placeName(Rd.place(id)) }), () => { const t = Rd.poiT(id); S.pos = { q: t.q, r: t.r }; S.lastVenue = id; Rd.save(); M.placeBand(t); M.G.follow = true; UI.closeModal(); Au.sfx('good'); UI.toast(tr('The coach drops you at {place}.', { place: placeName(Rd.place(id)) })); refresh(); }, 'soft wide sm')); } }

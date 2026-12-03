@@ -77,7 +77,7 @@
   const roadsNav = (cur) => {
     const Rd = H.Roads, R0 = H.ROADS, RS = Rd.S, n = el('div', 'nav rdnav');
     const evo = RS.pets.some((p) => H.nextForms(p).some((k) => Rd.evoCheck(p, k).ok)) || Object.keys(H.ROADS.BOOKS).some((r) => Rd.regOpen(r) && Rd.bookDone(r) && !RS.flags[Rd.bookFlag(r)]);
-    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['roadstech', 'ic_star', tr('Score'), Rd.points() > 0 && R0.TECH.some(Rd.canTech) ? Rd.points() : 0], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
+    for (const [id, icon, name, pip] of [['roads', 'ic_home', tr('Map'), 0], ['team', 'ic_team', tr('Band'), 0], ['pets', 'ic_pets', tr('Pets'), evo ? '!' : 0], ['bag', 'ic_bag', tr('Bag'), H.mergeGroups(RS).length ? '!' : 0], ['roadstech', 'ic_star', tr('Talents'), Rd.points() > 0 && R0.TECH.some(Rd.canTech) ? Rd.points() : 0], ['roadsrecords', 'ic_record', tr('Records'), Rd.recsReady() ? '!' : 0]]) {
       const b = el('button', 'tab' + (id === cur ? ' on' : '')); b.type = 'button'; if (id === cur) b.setAttribute('aria-current', 'page'); UI.add(b, UI.icon(icon, 1), el('span', '', name)); if (pip) b.appendChild(el('span', 'pip', String(pip)));
       b.addEventListener('click', () => { if (id === cur) return; Au.sfx('tap'); UI.go(id, {}); }); n.appendChild(b);
     }
@@ -148,7 +148,7 @@
 
   UI.go = (name, params) => {
     const scr = document.getElementById('screen'); if (UI.cur && UI.cur.leave) UI.cur.leave();
-    scr.innerHTML = ''; UI.closeModal(); UI.cur = { name, params: params || {} };
+    scr.innerHTML = ''; scr.className = ''; scr.style.background = ''; UI.closeModal(); UI.cur = { name, params: params || {} };   // a screen's own classes (dark backdrops) never outlive it
     if (name.indexOf('roads') === 0) UI.rdOn = true; else if (!SHARED[name] && name !== 'battle') UI.rdOn = false;
     UI.useRoads(UI.rdOn && name !== 'battle'); if (name === 'battle') document.querySelectorAll('.confetti').forEach((c) => c.remove());
     let out;

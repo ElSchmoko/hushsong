@@ -167,7 +167,7 @@
 
   const M = (Au.music = { layers: [], prog: 'camp', mode: 'silent', step: 0, next: 0, bpm: 84, soft: false, theme: null, shift: 0, following: false });
   // How loud the music sits in each mode. Battles are the loudest: the band is playing.
-  const musicLevel = () => Au.vol.music * (M.mode === 'delve' ? 0.55 : M.mode === 'camp' ? 0.7 : M.mode === 'battle' || M.mode === 'boss' ? 1.45 : 1);
+  const musicLevel = () => Au.vol.music * (M.mode === 'delve' ? 0.5 : M.mode === 'camp' ? 0.58 : M.mode === 'battle' || M.mode === 'boss' ? 1.45 : 1);
   M.release = () => { if (ctx && M.next === Infinity) { M.next = ctx.currentTime + 0.05; M.step = 0; } };
   // mode: 'silent' (wind only), 'camp', 'delve', 'battle', 'boss'
   // region: the battle theme to play. hold: wait for an ensemble opening to lead into it.
@@ -195,9 +195,21 @@
       return;
     }
     while (M.next < ctx.currentTime + 0.14) {
-      const sd = 60 / M.bpm / 4, bar = Math.floor(M.step / 16) % 4, st = M.step % 16, c = PROG[M.prog].ch[bar];
-      if (M.mode !== 'silent') { const best = {}; for (const l of M.layers) best[l.family] = Math.max(best[l.family] || 0, l.level); for (const f in best) if (famBus[f]) part(f, best[f], st, bar, c, M.next + (st % 2 ? sd * 0.08 : 0), sd, famBus[f], M.soft); }
-      M.next += sd; M.step = (M.step + 1) % 64;
+      // Away from battles the loop changes as it goes, so it does not wear thin: a plain pass, a pass with the tune
+      // shifted, a pass over different chords with fewer players, then a breath where only a drum and a few strings stay.
+      // Each bar, a part may also sit out.
+      const sd = 60 / M.bpm / 4, bar = Math.floor(M.step / 16) % 4, st = M.step % 16, sec = (M.loop || 0) % 4, ch = PROG[M.prog].ch;
+      const c = sec === 2 ? ch[(bar + 2) % 4] : ch[bar], calm = M.mode === 'camp' || M.mode === 'delve';
+      if (st === 0) { M.rest = {}; for (const f of ['drum', 'string', 'breath', 'brass', 'voice']) M.rest[f] = calm && Math.random() < (sec === 2 ? 0.4 : 0.15); }
+      if (M.mode !== 'silent') {
+        const best = {}; for (const l of M.layers) best[l.family] = Math.max(best[l.family] || 0, l.level);
+        for (const f in best) {
+          if (!famBus[f] || (M.rest && M.rest[f])) continue;
+          if (calm && sec === 3 && (bar >= 2 || (f !== 'drum' && f !== 'string'))) continue;
+          part(f, calm && sec === 3 ? 1 : best[f], st, sec === 1 ? bar + 1 : bar, c, M.next + (st % 2 ? sd * 0.08 : 0), sd, famBus[f], M.soft);
+        }
+      }
+      M.next += sd; M.step = (M.step + 1) % 64; if (M.step === 0) M.loop = (M.loop || 0) + 1;
     }
   };
   // Offline render of the band's parts, for level checks without speakers.

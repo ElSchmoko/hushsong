@@ -1,8 +1,9 @@
 /* Hushsong Roads (preview) — waking a place: the band plays its way through town, battle by battle, to the venue
    where a Loud Din sits. Health carries over (a fifth comes back after each fight, the fountain gives more).
    The town starts grey; each part the band clears fills with colour, and winning at the venue wakes the lot.
-   Kept light for phones: the scenery is drawn once into small pictures (a grey and a colour one), and each frame
-   only places those, the pets and a few sparks. (Called a "siege" in the code, from the first version.) */
+   Kept light for phones: the scenery is drawn once into pictures (a grey and a colour one) that the browser slides
+   around as layers; nothing is repainted while you watch. Pets and Din are small pictures moved the same way.
+   (Called a "siege" in the code, from the first version.) */
 (function (H) {
   'use strict';
   const UI = H.UI, A = H.Art, Au = H.Audio, el = UI.el, add = UI.add, txt = UI.txt, key = UI.key, tr = (s, v) => H.T(s, v);
@@ -24,22 +25,21 @@
     root.classList.add('rd-siege'); UI.music('camp', R.REGIONS[reg].bg);
 
     // ---------- the page ----------
-    const cv = el('canvas', 'rd-ccv'), hud = el('div', 'rd-top'), info = el('div', 'rd-card'), hpRow = el('div', 'rd-sghp'), fx = el('div', 'rd-sgfx');
+    const stage = el('div', 'sg-stage'), hud = el('div', 'rd-top'), info = el('div', 'rd-card'), hpRow = el('div', 'rd-sghp'), fx = el('div', 'rd-sgfx');
     add(hud, key(tr('‹ Leave'), () => UI.confirm(tr('Leave {place}?', { place: placeName }), tr('The band walks out. Next time it starts again at the edge of town.'), tr('Leave'), () => { Rd.siegeLeave(); UI.go('roads', {}); }, 'coral'), 'soft sm backk'), el('div', 'disp grow', tr('Waking {place}', { place: placeName })));
     const dots = el('div', 'rd-rooms'); rooms.forEach((rm) => dots.appendChild(el('i', rm.t === 'heal' ? 'heal' : rm.t === 'keeper' ? 'keep' : '')));
-    add(root, cv, fx, hud, hpRow, dots, info);
-    const x = cv.getContext('2d'), Wu = UI.W, Hu = UI.Hh, floorY = Hu * 0.7, roomX = (i) => (i + 1) * ROOM;
-    let k = 1;
-    // backing pixels: at most 2 per CSS pixel, so a 3x phone screen does not draw more than it needs
-    const fit = () => { const r = root.getBoundingClientRect(); k = Math.min(2, window.devicePixelRatio || 1) * (r.width / Wu); cv.width = Math.round(Wu * k); cv.height = Math.round(Hu * k); };
-    fit();
-
-    // ---------- scenery, drawn once ----------
+    add(root, stage, fx, hud, hpRow, dots, info);
+    const Wu = UI.W, Hu = UI.Hh, floorY = Hu * 0.7, roomX = (i) => (i + 1) * ROOM;
+    const css = root.getBoundingClientRect().width / Wu;   // CSS pixels per unit
+    // backing pixels for the pictures: at most 1.5 per CSS pixel, which is plenty for flat sticker art
+    const k = Math.min(1.5, window.devicePixelRatio || 1) * css;
+    const TS = 0.82;   // the town sits further back: smaller, and it slides slower
     const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const g = c.getContext('2d'); g.scale(k, k); return [c, g]; };
     const greyOf = (src) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d');
       if ('filter' in g) { g.filter = 'grayscale(0.78) brightness(1.04)'; g.drawImage(src, 0, 0); g.filter = 'none'; }
       else { g.drawImage(src, 0, 0); const im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const l = d[i] * 0.3 + d[i + 1] * 0.55 + d[i + 2] * 0.15; for (let j = 0; j < 3; j++) d[i + j] = l * 0.8 + d[i + j] * 0.2; } g.putImageData(im, 0, 0); }
       return c; };
+
     // ---- the pieces of a town, drawn with some care since they are only drawn once ----
     const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))))); return `rgb(${c[0]},${c[1]},${c[2]})`; };
     const WALLS = ['#f3e3c6', '#f6d2b8', '#dcebd6', '#e6dcf2', '#f2e6a8', '#d6e6f2'], roofC = ROOF[reg] || '#c8563a';
@@ -137,11 +137,37 @@
     { cg.fillStyle = '#e2d4b4'; cg.fillRect(0, 0, CT, 44); cg.fillStyle = '#cbbd9c'; cg.fillRect(0, 0, CT, 3); cg.fillStyle = 'rgba(60,40,80,.12)'; for (let row = 0, y = 8; y < 44; row++, y += 7) for (let q = (row % 2) * 6; q < CT; q += 12) { cg.beginPath(); cg.ellipse(q + 5, y, 5, 2.6, 0, 0, 6.29); cg.fill(); } }
     const cobGrey = greyOf(cobC);
 
+    // ---------- layers: sky, distant rooftops, the town, the street, the actors ----------
+    const worldW = roomX(last) + ROOM + Wu;
+    const layer = (cls, w, h, x, y) => { const d = el('div', 'sg-l ' + cls); d.style.width = w * css + 'px'; d.style.height = h * css + 'px'; d.style.left = x * css + 'px'; d.style.top = y * css + 'px'; stage.appendChild(d); return d; };
+    const pic = (c, w, h, x, y, cls) => { c.className = 'sg-pic' + (cls ? ' ' + cls : ''); c.style.width = w * css + 'px'; c.style.height = h * css + 'px'; c.style.left = (x || 0) * css + 'px'; c.style.top = (y || 0) * css + 'px'; return c; };
+    const tiled = (tile, tw, th, w) => { const [c, g] = mk(w, th); g.setTransform(1, 0, 0, 1, 0, 0); for (let X = 0; X < c.width; X += tile.width) g.drawImage(tile, X, 0); return c; };
+    const sky = layer('sg-sky', Wu, floorY, 0, 0); add(sky, pic(bgGrey, Wu, floorY), pic(bgC, Wu, floorY, 0, 0, 'col'));
+    const farW = worldW * 0.4 + Wu + HT, far = layer('sg-far', farW, 90, 0, floorY - 112); add(far, pic(tiled(hillGrey, HT, 90, farW), farW, 90), pic(tiled(hillC, HT, 90, farW), farW, 90, 0, 0, 'col'));
+    const town = layer('sg-town', worldW, SH, 0, floorY - 14 - SH + 10); town.style.transformOrigin = '0 100%';
+    const townGrey = mk(worldW, SH)[0], tg = townGrey.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0);
+    const lit = rooms.map(() => 0), colSets = [];
+    rooms.forEach((rm, i) => { const [g, c] = sets[i]; tg.drawImage(g, Math.round((roomX(i) - OX) * k), 0); colSets.push(pic(c, ROOM, SH, roomX(i) - OX, 0, 'col')); });
+    add(town, pic(townGrey, worldW, SH), ...colSets);
+    const grass = layer('sg-grass', Wu, Hu - floorY + 14, 0, floorY - 14); grass.style.background = pal.low; const grassGrey = el('div', 'sg-grassg'); grass.appendChild(grassGrey);
+    const street = layer('sg-street', worldW + CT, 44, 0, floorY - 6); add(street, pic(tiled(cobC, CT, 44, worldW + CT), worldW + CT, 44));
+    const act = layer('sg-act', worldW, Hu, 0, 0);
+    const dimEl = layer('sg-dim', Wu, Hu, 0, 0);
+    const setLit = (i, v) => { lit[i] = v; colSets[i].style.opacity = v; };
+    const setAll = (v) => { for (const c of stage.querySelectorAll('.sg-sky .col, .sg-far .col')) c.style.opacity = v; grassGrey.style.opacity = 1 - v; };
+    setAll(0);
+
+    // actors: one small picture each, moved by transform
+    const actors = new Map();
+    const actor = (keyId, size, flip) => { const ak = keyId + '|' + size + '|' + (flip ? 1 : 0); let a = actors.get(ak); if (!a) { const c = A.sprite(keyId, '', Math.round(size * k)); const d = el('div', 'sg-a' + (flip ? ' flip' : '')); d.style.width = size * css + 'px'; d.style.height = size * css + 'px'; c.style.width = '100%'; c.style.height = '100%'; d.appendChild(c); act.appendChild(d); a = { d, size, seen: true }; actors.set(ak, a); } a.seen = true; return a; };
+    const place = (a, x, y, alpha, sc) => { a.d.style.transform = `translate3d(${(x - a.size / 2) * css}px, ${(y - a.size * 0.85) * css}px, 0)` + (sc && sc !== 1 ? ` scale(${sc})` : ''); a.d.style.opacity = alpha == null ? 1 : alpha; a.d.style.display = ''; };
+
     // ---------- state ----------
     const at = () => (S.siege ? S.siege.room : rooms.length);
     let room = at(), bandX = roomX(room) - LEAD - (fresh ? 70 : 0), goal = roomX(room) - LEAD, waiting = false, shown = -1, t0 = performance.now(), raf = 0, T = 0;
-    let camX = null, shake = 0, wipe = -1, mode = fresh ? 'intro' : 'walk', introT = 0, keeperT = -1, dim = 0, all = 0;
-    const lit = rooms.map((_, i) => (i < room ? 1 : 0)), spawnT = {}, healT = {}, parts = [], hpShown = {};
+    let camX = null, shake = 0, mode = fresh ? 'intro' : 'walk', introT = 0, keeperT = -1;
+    const spawnT = {}, hpShown = {};
+    for (let i = 0; i < room; i++) setLit(i, 1);
     const band = () => Rd.bandPets().filter(Boolean);
     for (const p of band()) hpShown[p.id] = Rd.siegeHp(p);
     if (pr.res && pr.res.hpBefore) for (const p of band()) if (pr.res.hpBefore[p.id] != null) hpShown[p.id] = pr.res.hpBefore[p.id];
@@ -150,64 +176,49 @@
     const hpEls = {};
     const drawHp = () => {
       hpRow.innerHTML = '';
-      for (const p of band()) { const v = hpShown[p.id] || 0, row = el('div', 'rd-sgp' + (v <= 0 ? ' down' : '')), bar = el('div', 'rd-sgbar'), fill = el('i'); fill.style.width = Math.round(v * 100) + '%'; fill.className = v < 0.3 ? 'low' : v < 0.6 ? 'mid' : ''; bar.appendChild(fill);
-        add(row, UI.sp(p.form, 0.42, { anim: false }), add(el('div', 'grow'), bar, el('span', 'small', v <= 0 ? tr('Resting') : Math.round(v * 100) + '%'))); hpRow.appendChild(row); hpEls[p.id] = { fill, row }; }
+      for (const p of band()) { const v = hpShown[p.id] || 0, row = el('div', 'rd-sgp' + (v <= 0 ? ' down' : '')), bar = el('div', 'rd-sgbar'), fill = el('i'), lab = el('span', 'small', v <= 0 ? tr('Resting') : Math.round(v * 100) + '%'); fill.style.width = Math.round(v * 100) + '%'; fill.className = v < 0.3 ? 'low' : v < 0.6 ? 'mid' : ''; bar.appendChild(fill);
+        add(row, UI.sp(p.form, 0.42, { anim: false }), add(el('div', 'grow'), bar, lab)); hpRow.appendChild(row); hpEls[p.id] = { fill, row, lab }; }
     };
+    const setHpBars = () => { for (const p of band()) { const e = hpEls[p.id]; if (!e) continue; const v = hpShown[p.id] || 0; e.fill.style.width = Math.round(v * 100) + '%'; e.fill.className = v < 0.3 ? 'low' : v < 0.6 ? 'mid' : ''; e.lab.textContent = v <= 0 ? tr('Resting') : Math.round(v * 100) + '%'; e.row.classList.toggle('down', v <= 0); } };
     const tweenHp = (to, label, done) => {
       const from = Object.assign({}, hpShown), s0 = performance.now();
       for (const p of band()) if (to[p.id] > (from[p.id] || 0) + 0.001 && hpEls[p.id]) { const pop = el('span', 'rd-sgpop', label); hpEls[p.id].row.appendChild(pop); setTimeout(() => pop.remove(), 1400); }
-      const step = () => { const q = ease((performance.now() - s0) / 800); for (const p of band()) hpShown[p.id] = (from[p.id] || 0) + ((to[p.id] != null ? to[p.id] : from[p.id] || 0) - (from[p.id] || 0)) * q; drawHp(); if (q < 1) requestAnimationFrame(step); else if (done) done(); };
+      const step = () => { const q = ease((performance.now() - s0) / 800); for (const p of band()) hpShown[p.id] = (from[p.id] || 0) + ((to[p.id] != null ? to[p.id] : from[p.id] || 0) - (from[p.id] || 0)) * q; setHpBars(); if (q < 1) requestAnimationFrame(step); else if (done) done(); };
       requestAnimationFrame(step);
     };
     drawHp();
 
-    // ---------- each frame: place the pictures, then the pets and a few sparks ----------
-    const sprC = new Map();
-    const spr = (key0, X, Y, size, flip, alpha) => { const px = Math.round(size * k), ck = key0 + '|' + px; let c = sprC.get(ck); if (!c) { c = A.sprite(key0, '', px); sprC.set(ck, c); } x.globalAlpha = alpha == null ? 1 : alpha; if (flip) { x.save(); x.translate(X, Y); x.scale(-1, 1); x.drawImage(c, -size / 2, -size * 0.85, size, size); x.restore(); } else x.drawImage(c, X - size / 2, Y - size * 0.85, size, size); x.globalAlpha = 1; };
-    const world = (cam, colour) => {
-      x.drawImage(colour ? bgC : bgGrey, 0, 0, Wu, floorY);
-      const hx = (((-cam * 0.45) % HT) + HT) % HT - HT; for (let X = hx; X < Wu; X += HT) x.drawImage(colour ? hillC : hillGrey, X, floorY - 88, HT, 90);
-      x.fillStyle = colour ? pal.low : '#cfd2c4'; x.fillRect(0, floorY, Wu, Hu - floorY);
-      const cx0 = (((-cam) % CT) + CT) % CT - CT; for (let X = cx0; X < Wu; X += CT) x.drawImage(colour ? cobC : cobGrey, X, floorY + 2, CT, 44);
-      rooms.forEach((rm, i) => { const X = roomX(i) - cam; if (X < -ROOM || X > Wu + OX) return; const [g, c] = sets[i], sx = X - OX, sy = floorY - SH + 10;
-        if (colour) x.drawImage(c, sx, sy, ROOM, SH); else { x.drawImage(g, sx, sy, ROOM, SH); if (lit[i] > 0) { x.globalAlpha = lit[i]; x.drawImage(c, sx, sy, ROOM, SH); x.globalAlpha = 1; } } });
-    };
-    const draw = () => {
+    // ---------- notes and sparkles: little DOM pieces with a CSS flight ----------
+    const notes = (wx, wy, n) => { for (let i = 0; i < n; i++) { const e = el('i', 'sg-note', i % 3 ? '♪' : '♫'), a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 50; e.style.left = (wx - (camX || 0)) * css + 'px'; e.style.top = wy * css + 'px'; e.style.setProperty('--dx', Math.cos(a) * d * css * 0.5 + 'px'); e.style.setProperty('--dy', (Math.sin(a) * d * 0.4 - 40) * css * 0.5 + 'px'); e.style.color = BUNT[i % BUNT.length]; e.style.animationDelay = Math.random() * 0.2 + 's'; fx.appendChild(e); setTimeout(() => e.remove(), 1500); } };
+
+    // ---------- each frame: a few transforms ----------
+    const frame = () => {
       const target = bandX - Wu * (rooms[room] && rooms[room].t === 'keeper' ? 0.3 : 0.36); if (camX == null) camX = target;
       let cam;
       if (mode === 'intro') { const q = ease(Math.min(1, introT / 3)); const from = roomX(last) - Wu * 0.3; cam = from + (target - from) * q; } else { camX += (target - camX) * 0.12; cam = camX; }
-      x.setTransform(k, 0, 0, k, shake ? (Math.random() - 0.5) * shake * k : 0, 0);
-      world(cam, all >= 1);
-      if (wipe >= 0) { x.save(); x.beginPath(); x.arc(roomX(last) - cam + 90, floorY - 50, wipe, 0, 6.29); x.clip(); world(cam, true); x.restore(); }
-      // Din waiting at the next fight: they drop in as the band comes close
+      const sx = shake ? (Math.random() - 0.5) * shake : 0;
+      far.style.transform = `translate3d(${(-cam * 0.4 + sx) * css}px,0,0)`;
+      town.style.transform = `translate3d(${(-cam * TS + Wu * 0.1 + sx) * css}px,0,0) scale(${TS})`;
+      street.style.transform = `translate3d(${(-(((cam % CT) + CT) % CT) + sx) * css}px,0,0)`;
+      act.style.transform = `translate3d(${(-cam + sx) * css}px,0,0)`;
+      for (const a of actors.values()) a.seen = false;
+      // Din at the next fight walk in from the right when the band gets there
       const rm = rooms[room];
-      if (rm && rm.t !== 'heal' && spawnT[room] != null) { const X = roomX(room) - cam + 22; rm.din.forEach((d, j) => { const tt = Math.min(1, (T - spawnT[room] - j * 0.15) / 0.45); if (tt <= 0) return; const big = rm.t === 'keeper' && j === 0, drop = (1 - ease(tt)) * -120;
-        spr(d, X + (big ? 48 : j * 28), floorY + 4 + drop + Math.sin(T * 3 + j) * 2 + (j % 2) * 5, big ? 76 * (keeperT >= 0 ? 1 + 0.2 * Math.max(0, 1 - (T - keeperT) / 1.2) : 1) : 42, true); }); }
-      // the band
+      if (rm && rm.t !== 'heal' && spawnT[room] != null) rm.din.forEach((d, j) => { const big = rm.t === 'keeper' && j === 0, size = big ? 70 : 40, home = roomX(room) + 24 + (big ? 44 : j * 28), q = Math.min(1, (T - spawnT[room] - j * 0.18) / 1.3), from = cam + Wu + 30 + j * 20, x = from + (home - from) * ease(q), walk = q < 1 ? Math.abs(Math.sin(T * 10 + j)) * 3 : 0;
+        place(actor(d, size, true), x, floorY + 6 - walk + Math.sin(T * 3 + j) * 1.5 + (j % 2) * 4, 1, big && keeperT >= 0 ? 1 + 0.2 * Math.max(0, 1 - (T - keeperT) / 1.2) : 1); });
       const walking = bandX < goal - 0.5;
-      band().forEach((p, j) => { const v = hpShown[p.id] || 0; spr(p.form, bandX - cam - j * 28, floorY + 4 - (walking && v > 0 ? Math.abs(Math.sin(T * 11 + j)) * 4 : 0), 42, false, v > 0 ? 1 : 0.4); });
-      if (healT[room] != null) { const q = T - healT[room]; if (q < 1.6) { x.globalAlpha = Math.max(0, 0.5 - q * 0.3); x.fillStyle = '#bff3ef'; x.beginPath(); x.arc(roomX(room) - cam + 44, floorY - 20, 30 + q * 40, 0, 6.29); x.fill(); x.globalAlpha = 1; } }
-      // sparks and notes
-      for (const p of parts) { const q = p.life / p.max; x.globalAlpha = 1 - q; if (p.k === 'note') { x.fillStyle = p.col; x.font = 'bold 14px sans-serif'; x.fillText('♪', p.x - cam, p.y); } else { x.fillStyle = p.col; x.fillRect(p.x - cam - 1.5, p.y - 1.5, 3, 3); } }
-      x.globalAlpha = 1;
-      if (dim > 0) { x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = `rgba(30,20,50,${dim})`; x.fillRect(0, 0, Wu, Hu); }
+      band().forEach((p, j) => { const v = hpShown[p.id] || 0; place(actor(p.form, 40, false), bandX - j * 27, floorY + 6 - (walking && v > 0 ? Math.abs(Math.sin(T * 11 + j)) * 4 : 0), v > 0 ? 1 : 0.4); });
+      for (const a of actors.values()) if (!a.seen) a.d.style.display = 'none';
     };
-    const burst = (wx, wy, n, kind, cols) => { for (let i = 0; i < n && parts.length < 60; i++) { const a = Math.random() * 6.28, sp = 30 + Math.random() * 60; parts.push({ k: kind, x: wx, y: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0, max: 0.8 + Math.random() * 0.7, col: cols[i % cols.length] }); } };
-    // a part of town wakes up: its picture fades from grey to colour, with notes
-    const light = (i) => { const s0 = performance.now(); const step = () => { lit[i] = ease((performance.now() - s0) / 900); if (lit[i] < 1) requestAnimationFrame(step); }; step(); burst(roomX(i) + 40, floorY - 50, 12, 'note', BUNT); };
-    let idleFrames = 0;
     const loop = (now) => {
       const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; T += dt;
       if (mode === 'intro') { introT += dt; if (introT > 3.2) { mode = 'walk'; endIntro(); } }
       else if (mode === 'walk') { if (bandX < goal) bandX = Math.min(goal, bandX + dt * 75); else if (!waiting) arrive(); }
       shake = Math.max(0, shake - dt * 16);
-      for (const p of parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'note' ? -8 : 50) * dt; }
-      for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life > parts[i].max) parts.splice(i, 1);
-      // while only the Din's breathing moves, draw every other frame
-      const still = waiting && !parts.length && !shake && wipe < 0 && mode !== 'intro'; idleFrames = still ? idleFrames + 1 : 0;
-      if (!still || idleFrames % 2 === 0) draw();
-      raf = requestAnimationFrame(loop);
+      frame(); raf = requestAnimationFrame(loop);
     };
+    // a part of town wakes up: its picture fades from grey to colour, with notes
+    const light = (i) => { setLit(i, 1); notes(roomX(i) + 40, floorY - 50, 10); };
 
     // ---------- overlays and the card ----------
     const letterbox = (on) => root.classList.toggle('rd-lbox', on);
@@ -220,29 +231,29 @@
       const rm = rooms[room]; if (!rm) return;
       if (rm.t === 'heal') return setInfo(tr('The fountain'), tr('The band sits by the water and catches its breath. Every pet gets back {p} of its health, and a pet that was resting gets back up.', { p: Math.round(rm.amt * 100) + '%' }), [[tr('Rest a while'), healNow, 'gold']]);
       spawnT[room] = T; Au.sfx('cue');
-      if (rm.t === 'keeper') return keeperIntro();
+      if (rm.t === 'keeper') return setTimeout(keeperIntro, 900);
       const left = rooms.slice(room).filter((r) => r.t !== 'heal').length;
-      setInfo(H.T.list(rm.din.map((d) => H.DIN[d].n)), tr('{where} · level {n} · {left} battles to {venue}', { where: tr(WHERE[rm.at] || 'In town'), n: rm.lv, left, venue }), [[tr('Play them out'), fight, 'coral']]);
+      setTimeout(() => setInfo(H.T.list(rm.din.map((d) => H.DIN[d].n)), tr('{where} · level {n} · {left} battles to {venue}', { where: tr(WHERE[rm.at] || 'In town'), n: rm.lv, left, venue }), [[tr('Play them out'), fight, 'coral']]), 900);
     };
     const healNow = () => {
-      info.hidden = true; const i = room, r = Rd.siegeHeal(); healT[i] = T; lit[i] = 0; light(i); Au.sfx('heal');
+      info.hidden = true; const i = room, r = Rd.siegeHeal(); setLit(i, 0); light(i); Au.sfx('heal');
+      const pulse = el('i', 'sg-pulse'); pulse.style.left = ((roomX(i) + 44 - camX) * TS + Wu * 0.1) * css + 'px'; pulse.style.top = (floorY - 20) * css + 'px'; fx.appendChild(pulse); setTimeout(() => pulse.remove(), 1600);
       const to = {}; for (const p of band()) to[p.id] = r[p.id] ? r[p.id][1] : hpShown[p.id];
       tweenHp(to, '+' + Math.round(rooms[i].amt * 100) + '%', () => setTimeout(advance, 300));
     };
     const keeperIntro = () => {
-      const rm = rooms[room], kd = H.DIN[rm.din[0]]; letterbox(true); keeperT = T; Au.sfx('boss'); shake = 3;
-      const s0 = performance.now(); const dimIn = () => { dim = Math.min(0.3, ((performance.now() - s0) / 1200) * 0.3); if (dim < 0.3 && mode !== 'end' && info.hidden !== false) requestAnimationFrame(dimIn); }; info.hidden = true; dimIn();
+      const rm = rooms[room], kd = H.DIN[rm.din[0]]; letterbox(true); keeperT = T; Au.sfx('boss'); shake = 3; info.hidden = true; dimEl.classList.add('on');
       setTimeout(() => titleCard(tr('Loud {din}', { din: kd.n }), tr('It sits in {venue} · level {n}', { venue, n: rm.lv }), 'boss', 1800), 400);
-      setTimeout(() => { letterbox(false); dim = 0; setInfo(venue, tr('Play the Loud one out and {place} wakes up. Your band has what health it has left.', { place: placeName }), [[tr('Play it out'), fight, 'coral']]); }, 2400);
+      setTimeout(() => { letterbox(false); dimEl.classList.remove('on'); setInfo(venue, tr('Play the Loud one out and {place} wakes up. Your band has what health it has left.', { place: placeName }), [[tr('Play it out'), fight, 'coral']]); }, 2400);
     };
     // the venue wakes: colour spreads out from it over the whole town, notes, confetti, the stamp
     const victory = () => {
       mode = 'end'; info.hidden = true; hud.style.opacity = '0'; hpRow.style.opacity = '0'; dots.style.opacity = '0'; letterbox(true); Au.sfx('win');
-      const vx = roomX(last) + 90; burst(vx, floorY - 70, 20, 'note', BUNT);
-      const s0 = performance.now(); const grow = () => { const q = (performance.now() - s0) / 1500; wipe = ease(Math.min(1, q)) * Wu * 1.6; if (q < 1) requestAnimationFrame(grow); else { wipe = -1; all = 1; } }; requestAnimationFrame(grow);
-      setTimeout(() => { burst(vx - 60, floorY - 90, 14, 'note', BUNT); Au.sfx('good'); }, 600);
-      setTimeout(() => { UI.confetti(40); fx.appendChild(add(el('div', 'rd-sgstamp'), el('div', 'disp', tr('{place} sings!', { place: placeName })), el('div', 'small', tr('It is yours now')))); Au.sfx('stamp'); }, 1300);
-      setTimeout(() => { letterbox(false); setInfo(tr('{place} is awake!', { place: placeName }), tr('{n} battles, all the way to {venue}. The whole place is singing again.', { n: fights, venue }), [[tr('Into {place}', { place: placeName }), () => UI.go('roads', { captured: id }), 'gold']]); }, 2900);
+      for (let i = last; i >= 0; i--) setTimeout(() => setLit(i, 1), (last - i) * 220);
+      setTimeout(() => setAll(1), 300); notes(roomX(last) + 60, floorY - 60, 14);
+      setTimeout(() => { notes(roomX(last) - 40, floorY - 80, 12); Au.sfx('good'); }, 600);
+      setTimeout(() => { UI.confetti(40); fx.appendChild(add(el('div', 'rd-sgstamp'), el('div', 'disp', tr('{place} sings!', { place: placeName })))); Au.sfx('stamp'); }, 1300);
+      setTimeout(() => { letterbox(false); setInfo(tr('{place} is awake!', { place: placeName }), tr('{n} battles, all the way to {venue}. Every street is singing again.', { n: fights, venue }), [[tr('Into {place}', { place: placeName }), () => UI.go('roads', { captured: id }), 'gold']]); }, 2900);
     };
     const endIntro = () => { letterbox(false); hud.style.opacity = ''; hpRow.style.opacity = ''; dots.style.opacity = ''; setInfo(tr('Waking {place}', { place: placeName }), tr('{n} battles through town to {venue}. Health carries over: only a fifth comes back after each one.', { n: fights, venue })); };
 
@@ -251,7 +262,7 @@
     if (mode === 'intro') {
       letterbox(true); hud.style.opacity = '0'; hpRow.style.opacity = '0'; dots.style.opacity = '0'; Au.sfx('cue');
       setTimeout(() => titleCard(tr('Wake up {place}', { place: placeName }), tr('{n} battles to {venue}', { n: fights, venue }), 'intro', 2200), 500);
-      cv.addEventListener('click', () => { if (mode === 'intro') introT = 3.2; });
+      stage.addEventListener('click', () => { if (mode === 'intro') introT = 3.2; });
     } else if (!pr.res) setInfo(tr('Waking {place}', { place: placeName }), tr('The band plays on.'));
     if (pr.res) {
       const out = pr.res; waiting = true; info.hidden = true;
@@ -260,13 +271,13 @@
           key(tr('Fall back'), () => { UI.closeModal(); const t = Rd.poiT(out.back); S.pos = { q: t.q, r: t.r }; Rd.save(); UI.go('roads', {}); }, 'go wide big')), 80);
       } else {
         // the room just won: the band still stands there; the next room is announced only after it walks on
-        const i = out.siegeRoom - 1; room = out.siegeWon ? last : i; bandX = goal = roomX(i) - LEAD; camX = null; lit[i] = 0; shown = -1;
-        const next = out.siegeWon ? victory : () => { tweenHp(out.hpAfter, '+' + Math.round((R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover) * 100) + '%', () => { light(i); Au.sfx('good'); setTimeout(advance, 600); }); };
+        const i = out.siegeRoom - 1; room = out.siegeWon ? last : i; bandX = goal = roomX(i) - LEAD; camX = null; setLit(i, 0); shown = -1;
+        const back = Math.round((R.SIEGE.recover + (Rd.has('encore') ? 0.1 : 0) + Rd.bonus().recover) * 100);
+        const next = out.siegeWon ? victory : () => { tweenHp(out.hpAfter, '+' + back + '%', () => { light(i); Au.sfx('good'); setTimeout(advance, 600); }); };
         setTimeout(() => RU.result(out, () => { UI.closeModal(); next(); }), 80);
       }
     }
     raf = requestAnimationFrame(loop);
-    const onR = () => fit(); window.addEventListener('resize', onR);
-    return { leave: () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onR); } };
+    return { leave: () => { cancelAnimationFrame(raf); } };
   };
 })(window.H);
