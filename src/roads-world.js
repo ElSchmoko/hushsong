@@ -78,9 +78,12 @@
 
   // ---------- 3D height ----------
   const ridge = (x, z) => { const r = 1 - Math.abs(fbm(x * 0.21 + 11.3, z * 0.21 + 3.7) * 2 - 1); return r * r * r; };
-  W.H = (x, z) => {
+  // height, plus the elevation and region weights it came from (the map colours the ground from those)
+  W.HE = (x, z) => {
     const { e, w } = E2(x, z);
     let h = Math.max(0.02, 0.2 + (e - SEA) * 2.4);
+    // the coast: ground slips under the sea where the land runs out, so shorelines follow the land, not the hexes
+    h -= 0.3 * (1 - sm(sat((e - SEA + 0.015) / 0.025)));
     // gentle swell everywhere on land, rolling hills where the ground rises
     const land = sm(sat((e - T[0]) / 0.05));
     h += land * (vnoise(x * 0.55 + 3, z * 0.55 + 9) - 0.5) * 0.12;
@@ -98,9 +101,10 @@
     }
     h += (vnoise(x * 1.7 + 5, z * 1.7 + 1) - 0.5) * 0.04 * (1 + m);
     // rivers cut a bed through the land
-    if (W.riverD) { const d = W.riverD(x, z); if (d < 0.6) h -= (1 - sm(sat((d - 0.08) / 0.5))) * Math.min(0.22, h * 0.5); }
-    return h;
+    if (W.riverD) { const d = W.riverD(x, z); if (d < 0.6) h -= (1 - sm(sat((d - 0.08) / 0.5))) * Math.min(0.22, Math.max(0, h) * 0.5); }
+    return { h, e, w };
   };
+  W.H = (x, z) => W.HE(x, z).h;
   W.STEP = [0, 0.1, 0.2, 0.28, 0.48, 0.7];
 
   // ---------- build the world ----------
