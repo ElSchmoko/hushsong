@@ -167,5 +167,5 @@
     shortwave: { c: '#a85ad8', f: { zig: 1 } }, longwave: { c: '#5a4ab8', f: { zig: 1 } }, pirate: { c: '#4a4a5a', f: { zig: 1 }, pal: { metal: '#ffc928' } },
     deejay: { c: '#dc80f2', f: { tuned: 1, phones: '#ff6b5e' } }, mixtape: { c: '#ff6ab0', f: { tuned: 1, phones: '#ffc928' } }, broadcast: { c: '#8ab0ff', f: { tuned: 1, gold: 1, phones: '#5ad0e8' } },
   });
-  // A.buildPets() runs at the end of art-pets3.js, once every species is described.
+  // A.buildPets() runs at the end of art-pets4.js, once every species is described.
 })(window.H);

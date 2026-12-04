@@ -148,5 +148,5 @@
     chromatic: { c: '#2fc8b8', f: { slider: 1 } }, mistral: { c: '#a8d8ff', f: { slider: 1, flare: 1 } }, sirocco: { c: '#f0a030', f: { slider: 1, flare: 1, double: 1 } },
     cornet: { c: '#e8704a', f: { bell: 0.8 } }, mariachi: { c: '#a8203a', f: { bell: 1.0 }, pal: { gold: '#ffd84a' } }, mambo: { c: '#ff8a2a', f: { bell: 0.85, twin: 1 } },
   });
-  A.buildPets();
+  // A.buildPets() runs at the end of art-pets4.js, once every species is described.
 })(window.H);

@@ -39,7 +39,7 @@
       this.rnd = o.rng || Math.random; this.lastMove = [null, null]; this.units = []; this.over = null; this.turn = 0; this.ev = []; this.acting = null; this.waiting = null; this.rules = o.rules || {};
       o.allies.forEach((s, i) => s && this._add(s, 0, i)); o.enemies.forEach((s, i) => s && this._add(s, 1, i));
       for (const u of this.units) {
-        u.max = Math.round(u.base.hp * (1 + this.mod(u, 'hp'))); u.hp = u.max;
+        u.max = Math.round(u.base.hp * (1 + this.mod(u, 'hp'))); u.hp = u.max; u.prevHp = u.max;
         let g = this.rnd() * 0.12; for (const p of u.perks) if (p.startGauge) g = Math.max(g, p.startGauge);
         u.gauge = Math.min(GMAX - 1, g * GMAX);
         if (u.shift) u.family = H.FAMILY_ORDER[Math.floor(this.rnd() * 5)];
@@ -158,6 +158,7 @@
       if (actor.shift && actor.turns > 1 && (actor.turns - 1) % actor.shift === 0) { const i = H.FAMILY_ORDER.indexOf(actor.family); actor.family = H.FAMILY_ORDER[(i + 1 + Math.floor(this.rnd() * 3)) % 5]; this.emit({ t: 'shift', u: actor.uid, family: actor.family }); }
       if (actor.st.poison) this.applyDamage(actor, actor.st.poison.val, { kind: 'poison', by: this.units[actor.st.poison.by] });
       if (actor.alive && actor.st.regen) this.heal(null, actor, actor.st.regen.val, false, false, this.units[actor.st.regen.by]);
+      if (actor.alive && actor.verseFor != null) { const d = this.units[actor.verseFor]; actor.verseFor = null; if (!d.alive && !d.revived) { this.emit({ t: 'note', u: actor.uid, txt: H.T('Second Verse!') }); this.revive(d, this.has(actor, 'verse')); } }
       if (actor.alive) { this.bump(actor, 'turn'); this.fire(actor, 'turn'); }
       if (!actor.alive || this.over) { this.acting = null; this.checkOver(); this.emit(this.sync()); return { events: this.ev, wait: null }; }
       // a stun costs one turn; after that the unit shrugs off stuns until it has acted again, so nobody is ever locked out
@@ -193,6 +194,8 @@
       if (!this.over && this.turn > 500) { this.over = 'lose'; this.emit({ t: 'end', win: false }); }
     }
     endTurn(u, used) {
+      // Hold the Count: acting before a Clave has had its first turn costs a Slow
+      if (u.alive) for (const w of this.alive(1 - u.side)) { const hc = this.has(w, 'holdCount'); if (hc && w.turns === 0) this.applySt(w, u, 'sdown', hc); }
       if (u.alive) {
         const cut = this.sum(u, 'cdCut'); for (const a of u.ab) { if (a === used) a.cd = a.def.cd ? Math.max(1, a.def.cd - cut) : 0; else if (a.cd > 0) a.cd--; }
         if (u.cdReset) { u.ab.forEach((a) => (a.cd = 0)); u.cdReset = false; }
@@ -203,6 +206,7 @@
         for (const k of Object.keys(u.st)) { const s = u.st[k]; if (s.fresh) s.fresh = false; else if (--s.dur <= 0) { delete u.st[k]; this.emit({ t: 'stoff', u: u.uid, s: k }); } }
       }
       if (this.mic && this.micHolder(u) && used) this.passMic(u.side);
+      if (u.alive) u.prevHp = u.hp;
       this.acting = null; this.checkOver();
     }
     // enemies a single hit from this unit may land on
@@ -313,6 +317,9 @@
           else if (k === 'detonate') { for (const t of groupOf(fx[1])) if (t.st.poison) v += dmgV(t, t.st.poison.val * t.st.poison.dur, { shatter: true }); }
           else if (k === 'spread') v += 0.15;
           else if (k === 'cdr') v += 0.25;
+          else if (k === 'even') { const ts = groupOf(fx[1]); if (ts.length > 1) { const sh = ts.reduce((a, t) => a + t.hp, 0) / ts.reduce((a, t) => a + t.max, 0); for (const t of ts) { const d = sh - t.hp / t.max; v += d > 0 ? healV(t, d * t.max) : d * 0.5; } } }
+          else if (k === 'rewind') { for (const t of groupOf(fx[1])) v += healV(t, Math.max(0, Math.min(t.max, t.prevHp || t.max) - t.hp)); }
+          else if (k === 'transfer') { for (const t of groupOf(fx[1])) for (const s2 in t.st) if (!H.STATUS[s2].buff && t.st[s2].dur < 90) v += (s2 === 'stun' ? 0.4 : 0.1 * t.st[s2].dur) + 0.12 * foes.length; }
           else if (k === 'recoil') v -= fx[1] * 1.6 * (0.5 + (1 - u.hp / u.max));
         }
         return v;
@@ -424,6 +431,9 @@
         else if (k === 'detonate') { for (const t of this.targets(c, fx[1])) if (t.st.poison) { const d = t.st.poison.val * t.st.poison.dur; delete t.st.poison; this.emit({ t: 'stoff', u: t.uid, s: 'poison' }); this.applyDamage(t, d, { kind: 'poison', src: c.src }); } }
         else if (k === 'spread') { const from = c.last[0]; if (from && from.alive) for (const t of this.alive(1 - c.src.side)) if (t !== from) for (const s of ['sdown', 'poison', 'stun', 'pdown', 'offkey']) if (from.st[s]) this.applySt(null, t, s, from.st[s].dur, { rawVal: from.st[s].val }); }
         else if (k === 'cdr') c.src.cdReset = true;
+        else if (k === 'even') this.evenOut(this.targets(c, fx[1]));
+        else if (k === 'rewind') { for (const t of this.targets(c, fx[1])) { const back = Math.max(0, Math.min(t.max, t.prevHp || t.max) - t.hp); if (back > 0) this.heal(c.src, t, back, true); } }
+        else if (k === 'transfer') { const foes = this.alive(1 - c.src.side), moved = []; for (const t of this.targets(c, fx[1])) for (const s of Object.keys(t.st)) if (!H.STATUS[s].buff && t.st[s].dur < 90) { moved.push([s, t.st[s]]); delete t.st[s]; this.emit({ t: 'stoff', u: t.uid, s }); } for (const [s, v] of moved) for (const f of foes) this.applySt(null, f, s, v.dur, { rawVal: v.val, val: v.val }); if (moved.length) this.emit({ t: 'note', u: c.src.uid, txt: H.T('Sent back!') }); }
         else if (k === 'recoil') { if (c.src.alive) this.applyDamage(c.src, c.src.max * fx[1], { kind: 'burst' }); }
       }
     }
@@ -462,6 +472,7 @@
       m *= (1 + b) * Math.max(0.2, 1 + this.mod(tgt, 'taken') - (lt ? lt.taken || 0 : 0)) * (tgt.st.offkey ? 1.25 : 1) * this.dmgMul() * this.guardK(tgt, c, aoe) * (0.95 + this.rnd() * 0.1);
       const cap = this.has(tgt, 'cap'); if (cap) m = Math.min(m, tgt.max * cap);
       m = Math.max(1, Math.round(m));
+      if (!this.rules.share) for (const w of this.alive(tgt.side)) { const cv = w !== tgt && this.has(w, 'cover'); if (!cv) continue; let part = Math.round(m * cv); const wc = this.has(w, 'cap'); if (wc) part = Math.min(part, Math.round(w.max * wc)); if (part <= 0) continue; m -= part; let wa = 0; if (w.shield > 0) { wa = Math.min(w.shield, part); w.shield -= wa; } this.emit({ t: 'note', u: w.uid, txt: H.T('Covered!') }); this.applyDamage(w, part - wa, { src, abs: wa, kind: 'cover' }); break; }
       let abs = 0; if (tgt.shield > 0 && !o.shatter) { abs = Math.min(tgt.shield, m); tgt.shield -= abs; }
       const dealt = m - abs;
       this.applyDamage(tgt, dealt, { src, abs, crit, adv, kind: 'hit' });
@@ -497,6 +508,7 @@
       // Shared Stage: a hit is split evenly over the whole side
       if (this.rules.share && info.kind === 'hit' && !info.split) { const side = this.alive(tgt.side); if (side.length > 1) { for (const v of side) this.applyDamage(v, amt / side.length, Object.assign({}, info, { split: true, abs: v === tgt ? info.abs : 0 })); return; } }
       if (info.kind === 'poison' && tgt.shield > 0) { const a = Math.min(tgt.shield, amt); tgt.shield -= a; info.abs = a; amt -= a; }
+      if (amt >= tgt.hp && !tgt.once.reverse && this.has(tgt, 'reverse')) { tgt.once.reverse = true; const back = Math.max(1, Math.min(tgt.max, tgt.prevHp || tgt.max)); this.emit({ t: 'note', u: tgt.uid, txt: H.T('Rewind!') }); this.emit({ t: 'dmg', src: info.src ? info.src.uid : -1, tgt: tgt.uid, amt: 0, abs: info.abs || 0, crit: !!info.crit, adv: info.adv || 0, kind: info.kind, hp: tgt.hp, shield: tgt.shield }); const g0 = tgt.hp; tgt.hp = back; if (back > g0) this.emit({ t: 'heal', tgt: tgt.uid, amt: back - g0, hp: tgt.hp }); this.applySt(tgt, tgt, 'taunt', 2, { force: true }); return; }
       let stood = false; if (amt >= tgt.hp && tgt.hp > 1 && !tgt.once.stand && this.has(tgt, 'lastStand')) { tgt.once.stand = true; stood = true; amt = tgt.hp - 1; this.emit({ t: 'note', u: tgt.uid, txt: H.T('Hangs on!') }); }
       const was = tgt.hp / tgt.max, hp0 = tgt.hp; tgt.hp = Math.max(0, tgt.hp - amt);
       { const real = hp0 - tgt.hp, abs = info.abs || 0, by = info.src || info.by; tgt.stat.taken += real; tgt.stat.blocked += abs;
@@ -512,12 +524,16 @@
         if (this.sideDead(0) || this.sideDead(1)) { this.checkOver(); return; }
         // Chain Reaction: the fallen bursts and hits its own side
         if (this.rules.chain) { this.emit({ t: 'note', u: tgt.uid, txt: H.T('Chain!') }); for (const v of this.alive(tgt.side)) this.applyDamage(v, tgt.max * this.rules.chain, { kind: 'burst' }); if (this.over) return; }
+        if (!tgt.revived) for (const g of this.alive(tgt.side)) if (this.has(g, 'verse') && !g.once.verse) { g.once.verse = true; g.verseFor = tgt.uid; this.emit({ t: 'note', u: g.uid, txt: H.T('Hold on!') }); break; }
         for (const g of this.alive(tgt.side)) this.fire(g, 'allyFall'); return;
       }
       // a giant staggers each time it loses another quarter of its HP
       if (tgt.giant) for (const step of tgt.giant) if (was > step && tgt.hp / tgt.max <= step) { this.emit({ t: 'note', u: tgt.uid, txt: H.T('Staggered!') }); this.applySt(null, tgt, 'stun', 1, { force: true }); this.applySt(null, tgt, 'offkey', 2, { force: true }); }
       if (tgt.enrageAt && !tgt.once.enrage && tgt.hp / tgt.max < tgt.enrageAt) { tgt.once.enrage = true; tgt.st.sup = { dur: 99, fresh: false }; this.emit({ t: 'st', u: tgt.uid, s: 'sup', dur: 99 }); this.emit({ t: 'note', u: tgt.uid, txt: H.T('Faster!') }); }
     }
+    // the band's HP evens out, each to the same share of its max HP
+    evenOut(ts) { ts = ts.filter((t) => t.alive); if (ts.length < 2) return; const share = ts.reduce((a, t) => a + t.hp, 0) / ts.reduce((a, t) => a + t.max, 0);
+      for (const t of ts) { const to = Math.max(1, Math.round(t.max * share)), d = to - t.hp; if (!d) continue; t.hp = to; this.emit(d > 0 ? { t: 'heal', tgt: t.uid, amt: d, hp: t.hp } : { t: 'dmg', src: -1, tgt: t.uid, amt: -d, abs: 0, crit: false, adv: 0, kind: 'even', hp: t.hp, shield: t.shield }); } }
     revive(u, pct) { u.alive = true; u.revived = true; u.hp = Math.max(1, Math.round(u.max * pct)); u.gauge = 0; u.st = {}; this.emit({ t: 'revive', u: u.uid, hp: u.hp }); }
     heal(src, tgt, amt, quiet, echo, by) {
       if (!tgt.alive) return; if (src) amt *= 1 + this.mod(src, 'heal'); amt = Math.round(amt); if (amt <= 0) return;
@@ -575,7 +591,14 @@
       else if (s === 'regen') { val = o.rawVal != null ? o.rawVal : Math.max(1, Math.round((o.val || 0.4) * (src ? this.vol(src) : 10))); if (cur) val = Math.max(cur.val, val); }
       else if (s === 'dodge') val = Math.max(o.val || 1, cur ? cur.val : 0);
       tgt.st[s] = { dur: Math.max(dur, cur ? cur.dur : 0), val, fresh: tgt === this.acting, by: src ? src.uid : cur ? cur.by : null };
-      this.emit({ t: 'st', u: tgt.uid, s, dur: tgt.st[s].dur }); return true;
+      this.emit({ t: 'st', u: tgt.uid, s, dur: tgt.st[s].dur });
+      if (!this.echoing) { this.echoing = true; try {
+        // Valley Echo: a bad effect an enemy puts on it goes to every enemy too
+        if (!def.buff && src && src.side !== tgt.side && this.has(tgt, 'valleyEcho')) { this.emit({ t: 'note', u: tgt.uid, txt: H.T('Valley Echo!') }); for (const f of this.alive(src.side)) this.applySt(null, f, s, dur, { rawVal: tgt.st[s] ? tgt.st[s].val : undefined, val: o.val }); }
+        // Mountain Air: an enemy's Speed Up or Power Up comes to the whole band too
+        if (def.buff) { const r = this.alive(1 - tgt.side).find((x) => { const ma = this.has(x, 'mountainAir'); return ma && ma.includes(s); }); if (r) { this.emit({ t: 'note', u: r.uid, txt: H.T('Mountain Air!') }); for (const a of this.alive(r.side)) this.applySt(null, a, s, dur); } }
+      } finally { this.echoing = false; } }
+      return true;
     }
   }
   H.Battle = Battle;

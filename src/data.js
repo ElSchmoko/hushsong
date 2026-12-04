@@ -78,7 +78,14 @@
     doo:     { family: 'voice',  base: { hp: 128, vol: 22, poise: 24, tempo: 98 }, animal: 'songbook', lore: 'A little songbook whose pages sing in harmony. It shields the band with its covers and shakes off whatever is weighing them down.' },
     huff:    { family: 'breath', base: { hp: 108, vol: 24.4, poise: 18, tempo: 110 }, animal: 'harmonica', lore: 'A harmonica that huffs in and puffs out. It finishes off whatever is flagging, and blows away whatever is propping enemies up.' },
   });
-  H.SPECIES_ORDER = ['thud', 'twang', 'hum', 'blare', 'yelp', 'clack', 'screech', 'squeak', 'clang', 'howl', 'bong', 'jangle', 'peep', 'oompah', 'warble', 'tock', 'plink', 'skirl', 'bop', 'chatter', 'tink', 'wah', 'thrum', 'doo', 'huff'];
+  Object.assign(H.SPECIES, {
+    knock:  { family: 'drum',   base: { hp: 152, vol: 21, poise: 30, tempo: 86 },  animal: 'cajón', lore: 'A box turtle whose shell is a box drum. It sits tight through the opening count, and makes rushing in a bad idea.' },
+    gliss:  { family: 'string', base: { hp: 142, vol: 21, poise: 28, tempo: 96 },  animal: 'harp', lore: 'A swan whose wing is a harp. It spreads that wing over the whole band.' },
+    conk:   { family: 'breath', base: { hp: 146, vol: 20.5, poise: 30, tempo: 90 }, animal: 'conch', lore: 'A hermit crab living in a conch shell. It ducks inside when things get loud, and its tide evens the band out.' },
+    halloo: { family: 'brass',  base: { hp: 124, vol: 22.5, poise: 22, tempo: 100 }, animal: 'alphorn', lore: 'A long mountain salamander shaped like an alphorn. Whatever it hears, the valley sends back.' },
+    whirr:  { family: 'voice',  base: { hp: 132, vol: 23, poise: 24, tempo: 98 },  animal: 'cassette', lore: 'A cassette tape on crab legs, with reels for eyes. It can pause the show, and rewind it.' },
+  });
+  H.SPECIES_ORDER = ['thud', 'twang', 'hum', 'blare', 'yelp', 'clack', 'screech', 'squeak', 'clang', 'howl', 'bong', 'jangle', 'peep', 'oompah', 'warble', 'tock', 'plink', 'skirl', 'bop', 'chatter', 'tink', 'wah', 'thrum', 'doo', 'huff', 'knock', 'gliss', 'conk', 'halloo', 'whirr'];
   H.STARTERS = ['thud', 'twang', 'hum'];
 
   /* Every pet keeps one signature through both of its paths. Moves do what they say every time: no chances, at most two effects, short durations. */
@@ -614,6 +621,114 @@
       finale: A('Broadcast', 4, [['heal', 'allies', 0.6], ['st', 'allies', 'pup', 3], ['st', 'allies', 'regen', 3, { val: 0.3 }]]) },
   });
 
+  /* ---- five pets for the opening of a fight: they blunt fast bands and big first turns ---- */
+  Object.assign(H.FORMS, {
+    /* KNOCK: a cajón. It holds the opening count: the first strikes come in soft, and whoever rushes in pays for it */
+    knock: { sp: 'knock', tier: 0, n: 'Knock',
+      beat: A('Rap', 0, [D('one', 1.0)]),
+      phrase: A('Box In', 3, [D('one', 0.8), ['shield', 'self', 0, { pct: 0.12 }]]) },
+    bolero: { sp: 'knock', tier: 1, parent: 'knock', role: 'rhythm', n: 'Bolero',
+      beat: A('Slap Tone', 0, [D('one', 0.95, { push: 0.2 }), ['shield', 'self', 0.4]]),
+      phrase: A('Sit Tight', 3, [['st', 'self', 'taunt', 2], ['shield', 'self', 0, { pct: 0.12 }], ['st', 'self', 'ring', 3]]),
+      passive: { n: 'Brace', d: 'Every enemy starts the battle with Power Down for 2 turns.', on: { start: [['st', 'all', 'pdown', 2]] } } },
+    fandango: { sp: 'knock', tier: 2, parent: 'bolero', n: 'Fandango',
+      finale: A('Heel and Toe', 4, [D('all', 0.4, { h: 2, push: 0.1 }), ['st', 'self', 'taunt', 2]]) },
+    habanera: { sp: 'knock', tier: 2, parent: 'bolero', n: 'Habanera',
+      finale: A('Box Fort', 4, [['shield', 'allies', 0, { pct: 0.14 }], ['st', 'allies', 'ring', 2]]) },
+    clave: { sp: 'knock', tier: 1, parent: 'knock', role: 'bass', n: 'Clave',
+      beat: A('Three-Two', 0, [D('one', 1.0), ['flip', 'same']]),
+      phrase: A('Count Off', 3, [D('one', 1.2, { push: 0.35, st: [['sdown', 1]] })]),
+      passive: { n: 'Hold the Count', d: 'Enemies that act before it has had a turn are Slowed for 2 turns.', holdCount: 2 } },
+    paradiddle: { sp: 'knock', tier: 2, parent: 'clave', n: 'Paradiddle',
+      finale: A('Paradiddle', 4, [D('one', 0.58, { h: 4, vs: { sdown: 0.5 } })]) },
+    batucada: { sp: 'knock', tier: 2, parent: 'clave', n: 'Batucada',
+      finale: A('Street Parade', 4, [D('rand', 0.46, { h: 5, st: [['sdown', 1]] }), ['gauge', 'others', 0.25]]) },
+
+    /* GLISS: a harp. It spreads its wing over the band */
+    gliss: { sp: 'gliss', tier: 0, n: 'Gliss',
+      beat: A('Wingbeat', 0, [D('one', 1.0)]),
+      phrase: A('Harp Run', 3, [D('all', 0.4), ['shield', 'ally', 0.5]]) },
+    pedalharp: { sp: 'gliss', tier: 1, parent: 'gliss', role: 'rhythm', n: 'Pedal Harp',
+      beat: A('Brush', 0, [D('one', 0.9), ['shield', 'ally', 0.5]]),
+      phrase: A('Key Change', 3, [['flip', 'allies'], ['shield', 'allies', 0.35]]),
+      passive: { n: 'Wing Cover', d: 'A quarter of every hit on its bandmates lands on it instead.', cover: 0.25 } },
+    swanlake: { sp: 'gliss', tier: 2, parent: 'pedalharp', n: 'Swan Lake',
+      finale: A('Swan Lake', 4, [['shield', 'allies', 0, { pct: 0.12 }], ['st', 'allies', 'regen', 2, { val: 0.3 }]]) },
+    arpeggio: { sp: 'gliss', tier: 2, parent: 'pedalharp', n: 'Arpeggio',
+      finale: A('Arpeggio', 4, [D('all', 0.45, { h: 3, inc: 0.15, drain: 0.3 })]) },
+    aeolian: { sp: 'gliss', tier: 1, parent: 'gliss', role: 'harmony', n: 'Aeolian',
+      beat: A('Breeze', 0, [D('one', 0.6), ['heal', 'ally', 0.4]]),
+      phrase: A('Wind Harp', 3, [['heal', 'allies', 0.6], ['st', 'ally', 'dodge', 2, { val: 1 }]], { need: 'hurt' }),
+      passive: { n: 'Second Verse', d: 'Once per battle, the first bandmate to fall comes back with 25% HP when this pet next takes its turn.', verse: 0.25 } },
+    pastorale: { sp: 'gliss', tier: 2, parent: 'aeolian', n: 'Pastorale',
+      finale: A('Pastorale', 5, [['heal', 'allies', 0.4], ['st', 'allies', 'dodge', 2, { val: 1 }]]) },
+    lyric: { sp: 'gliss', tier: 2, parent: 'aeolian', n: 'Lyric',
+      finale: A('Lyric', 4, [['heal', 'allies', 0.45], ['cleanse', 'allies'], ['shield', 'allies', 0.3]]) },
+
+    /* CONK: a conch shell. It ducks into its shell, and its tide evens the band out */
+    conk: { sp: 'conk', tier: 0, n: 'Conk',
+      beat: A('Pinch', 0, [D('one', 1.0)]),
+      phrase: A('Tide Turns', 3, [['even', 'allies'], ['heal', 'allies', 0.3]]) },
+    triton: { sp: 'conk', tier: 1, parent: 'conk', role: 'rhythm', n: 'Triton',
+      beat: A('Claw Snap', 0, [D('one', 1.0, { ifSelf: { taunt: 0.4 } }), ['shield', 'self', 0.3]]),
+      phrase: A('Pull In', 3, [['st', 'self', 'taunt', 2], ['st', 'self', 'dodge', 2, { val: 2 }], ['shield', 'self', 0, { pct: 0.14 }]], { d: 'Taunt on itself for 2 turns. The next 2 hits on it miss. Shield for itself.' }),
+      passive: { n: 'Thick Shell', d: 'No single hit can take more than 25% of its max HP.', cap: 0.25 } },
+    breakwater: { sp: 'conk', tier: 2, parent: 'triton', n: 'Breakwater',
+      finale: A('Breakwater', 4, [['shield', 'allies', 0, { pct: 0.12 }], ['st', 'all', 'sdown', 2]]) },
+    riptide: { sp: 'conk', tier: 2, parent: 'triton', n: 'Riptide',
+      finale: A('Riptide', 4, [D('all', 1.0, { push: 0.4, drain: 0.3 })]) },
+    tidepool: { sp: 'conk', tier: 1, parent: 'conk', role: 'harmony', n: 'Tidepool',
+      beat: A('Splash', 0, [D('one', 0.6), ['heal', 'ally', 0.5]]),
+      phrase: A('High Tide', 3, [['even', 'allies'], ['heal', 'allies', 0.75]], { need: 'hurt' }),
+      passive: { n: 'Duck In', d: 'The whole band starts each battle with Dodge: the first hit on each of them misses.', on: { start: [['st', 'allies', 'dodge', 2, { val: 1 }]] } } },
+    springtide: { sp: 'conk', tier: 2, parent: 'tidepool', n: 'Spring Tide',
+      finale: A('Spring Tide', 4, [['even', 'allies'], ['heal', 'allies', 0.35], ['st', 'allies', 'regen', 2, { val: 0.3 }]]) },
+    lagoon: { sp: 'conk', tier: 2, parent: 'tidepool', n: 'Lagoon',
+      finale: A('Calm Waters', 4, [['heal', 'allies', 0.75], ['st', 'allies', 'regen', 2, { val: 0.3 }], ['st', 'all', 'sdown', 1]]) },
+
+    /* HALLOO: an alphorn. Whatever happens, the valley sends it back */
+    halloo: { sp: 'halloo', tier: 0, n: 'Halloo',
+      beat: A('Call', 0, [D('one', 1.0)]),
+      phrase: A('Valley Call', 3, [D('one', 1.1), ['spread']]) },
+    alpenhorn: { sp: 'halloo', tier: 1, parent: 'halloo', role: 'bass', n: 'Alpenhorn',
+      beat: A('Long Note', 0, [D('one', 1.0, { st: [['offkey', 1]] })]),
+      phrase: A('Answer Back', 3, [D('all', 0.5, { st: [['offkey', 2]] }), ['shield', 'self', 0, { pct: 0.12 }]]),
+      passive: { n: 'Valley Echo', d: 'When an enemy puts a bad effect on it, every enemy gets that effect too.', valleyEcho: 1 } },
+    yodel: { sp: 'halloo', tier: 2, parent: 'alpenhorn', n: 'Yodel',
+      finale: A('Yodel', 4, [D('all', 0.7, { st: [['offkey', 2], ['pdown', 2]] })]) },
+    echovalley: { sp: 'halloo', tier: 2, parent: 'alpenhorn', n: 'Echo Valley',
+      finale: A('Answering Call', 4, [['transfer', 'allies'], D('all', 1.0, { perBad: 0.3 })]) },
+    ranz: { sp: 'halloo', tier: 1, parent: 'halloo', role: 'harmony', n: 'Ranz',
+      beat: A('Warm Note', 0, [D('one', 0.6), ['heal', 'ally', 0.4]]),
+      phrase: A('Mountain Song', 3, [['heal', 'allies', 0.7], ['st', 'allies', 'sup', 1]], { need: 'hurt' }),
+      passive: { n: 'Mountain Air', d: 'Whenever an enemy gains Speed Up or Power Up, the whole band gets it too.', mountainAir: ['sup', 'pup'] } },
+    alpenglow: { sp: 'halloo', tier: 2, parent: 'ranz', n: 'Alpenglow',
+      finale: A('Alpenglow', 4, [['heal', 'allies', 0.85], ['st', 'allies', 'regen', 3, { val: 0.4 }], ['steal', 'big']]) },
+    summit: { sp: 'halloo', tier: 2, parent: 'ranz', n: 'Summit',
+      finale: A('Summit', 4, [['heal', 'allies', 0.7], ['st', 'allies', 'sup', 2], ['st', 'allies', 'pup', 2]]) },
+
+    /* WHIRR: a cassette. It can pause the show, and rewind it */
+    whirr: { sp: 'whirr', tier: 0, n: 'Whirr',
+      beat: A('Play', 0, [D('one', 1.0)]),
+      phrase: A('Rewind', 4, [['rewind', 'self']]) },
+    bside: { sp: 'whirr', tier: 1, parent: 'whirr', role: 'rhythm', n: 'B-Side',
+      beat: A('Flip Side', 0, [D('one', 1.0), ['shield', 'self', 0.5]]),
+      phrase: A('Rewind & Hold', 4, [['rewind', 'self'], ['st', 'self', 'taunt', 2]]),
+      passive: { n: 'Auto-Reverse', d: 'Once per battle, when it would be knocked out, it rewinds to the HP it had at the end of its last turn instead (full HP if it has not acted yet), and Taunts for 2 turns.', reverse: 1 } },
+    lofi: { sp: 'whirr', tier: 2, parent: 'bside', n: 'Lo-Fi',
+      finale: A('Turn It Down', 4, [D('all', 0.65, { st: [['pdown', 2]] }), ['shield', 'allies', 0, { pct: 0.12 }]]) },
+    replay: { sp: 'whirr', tier: 2, parent: 'bside', n: 'Replay',
+      finale: A('Instant Replay', 4, [['rewind', 'allies'], ['heal', 'allies', 0.4], ['st', 'self', 'taunt', 2]]) },
+    pause: { sp: 'whirr', tier: 1, parent: 'whirr', role: 'bass', n: 'Pause',
+      beat: A('Stop', 0, [D('one', 1.0, { push: 0.2 })]),
+      phrase: A('Hold Music', 3, [D('all', 0.55, { push: 0.15, st: [['sdown', 1]] })]),
+      passive: { n: 'Pause Button', d: 'Every enemy starts the battle Muted: on its first turn it can only use its Basic move.', on: { start: [['st', 'all', 'mute', 1]] } } },
+    slowmo: { sp: 'whirr', tier: 2, parent: 'pause', n: 'Slow Mo',
+      finale: A('Slow Motion', 4, [D('all', 0.6, { push: 0.2, st: [['sdown', 2]] })]) },
+    fastforward: { sp: 'whirr', tier: 2, parent: 'pause', n: 'Fast Forward',
+      finale: A('Fast Forward', 4, [D('rand', 0.5, { h: 4 }), ['st', 'allies', 'sup', 2]]) },
+  });
+
   H.TIER_MUL = [1, 1.08, 1.16];
   // Evolving costs echoes: the pet's own (a shell that holds a pet you already have gives 1) and plain echoes, which fit any pet.
   H.ECHO_COST = [0, 3, 6];
@@ -941,6 +1056,9 @@
     if (k === 'spread') return T('Then copies its bad effects onto every other enemy.');
     if (k === 'detonate') return T('Then all Poison on enemies deals its remaining damage at once.');
     if (k === 'recoil') return T('Costs the user {p} of its max HP.', { p: pc(fx[1]) });
+    if (k === 'even') return T('The band\'s HP evens out: everyone ends up on the same share of their max HP.');
+    if (k === 'rewind') return tg === 'self' ? T('Heals back all the HP it lost since the end of its last turn.') : T('Every bandmate heals back the HP it lost since the end of its own last turn.');
+    if (k === 'transfer') return T('Takes every bad effect off the band and puts it on every enemy.');
     return '';
   }
   H.cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

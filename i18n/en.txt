@@ -22,7 +22,7 @@
 0gtqyd5	{p} stronger for each fallen bandmate.	data	
 1f7wvud	{p} stronger for each bandmate that has fallen or is below half HP.	data	
 01otle1	{p} stronger against enemies with {st}.	data moves	
-1tbjmve	{p} stronger while it has {st}.	data	
+1tbjmve	{p} stronger while it has {st}.	data moves	
 0a8oif0	If that defeats the enemy, all its moves are ready again.	data moves	
 0os6g8v	If that defeats the enemy, it takes another turn right away.	data moves	
 1lbrklu	{c} chance: {fx}	data	
@@ -41,6 +41,10 @@
 1wqphzd	Then copies its bad effects onto every other enemy.	data moves	
 04clvli	Then all Poison on enemies deals its remaining damage at once.	data moves	
 00bdm66	Costs the user {p} of its max HP.	data moves	
+1m7mf0q	The band's HP evens out: everyone ends up on the same share of their max HP.	data moves	
+0vgx6gm	Heals back all the HP it lost since the end of its last turn.	data moves	
+0urmvry	Every bandmate heals back the HP it lost since the end of its own last turn.	data moves	
+0m6l45z	Takes every bad effect off the band and puts it on every enemy.	data moves	
 0eo8xqz	Your whole band acts before any enemy, and all enemies are slowed for {t}.	data ensembles	
 13kjpwg	Your band's first {n} hits are critical hits.	data ensembles	
 0ohlr4q	Tailwind: your band takes its turns {p} sooner for the whole battle.	data ensembles	
@@ -66,6 +70,7 @@
 1bwxzco	Campfire	ui-modes ui-tour data	
 1hpqu3m	Skip	ui-modes ui-screens ui-tour data	
 13347be	Legendary	ui-screens data	
+0bk85tv	Play	ui-screens data	
 15m6zkv	World Tour	ui-screens ui-tour data	
 1uei586	Headliners	ui-tour data	
 0bgmlfx	Drum	data	
@@ -215,6 +220,11 @@
 0ulqhj0	A double bass that walks on its spike. Its low notes hold the line and slow everything around it down.	data	
 0qwhhhy	A little songbook whose pages sing in harmony. It shields the band with its covers and shakes off whatever is weighing them down.	data	
 09u3bzj	A harmonica that huffs in and puffs out. It finishes off whatever is flagging, and blows away whatever is propping enemies up.	data	
+122adhe	A box turtle whose shell is a box drum. It sits tight through the opening count, and makes rushing in a bad idea.	data	
+0j36xlw	A swan whose wing is a harp. It spreads that wing over the whole band.	data	
+19ea1uv	A hermit crab living in a conch shell. It ducks inside when things get loud, and its tide evens the band out.	data	
+1rech2g	A long mountain salamander shaped like an alphorn. Whatever it hears, the valley sends back.	data	
+0my704e	A cassette tape on crab legs, with reels for eyes. It can pause the show, and rewind it.	data	
 01x3s9q	The marsh can hear itself	data	
 1ojydxp	Muffle sat on every sound here. With it gone, the reeds rustle again and the frogs are trying out a tune.	data	
 01t2fwo	The bells ring again	data	
@@ -652,6 +662,74 @@
 0sgn6pd	The band starts every battle with Power Up.	data	
 06ioqpd	Mixtape	data	
 0t2h378	Broadcast	data	
+1ahhkpw	Rap	data	
+0zv8vll	Box In	data	
+1l61tgl	Slap Tone	data	
+0cpxt3z	Sit Tight	data	
+0bq2mbg	Every enemy starts the battle with Power Down for 2 turns.	data	
+1xm11xa	Heel and Toe	data	
+1wls9ff	Box Fort	data	
+106vfuw	Three-Two	data	
+06ezkwx	Count Off	data	
+172yhz4	Hold the Count	data	
+1a5ipt2	Enemies that act before it has had a turn are Slowed for 2 turns.	data	
+0mzuvxj	Paradiddle	data	
+1g4629r	Street Parade	data	
+0a86zuq	Wingbeat	data	
+03iucdx	Harp Run	data	
+1kt5dhv	Brush	data	
+1pkoab8	Key Change	data	
+13nu1m5	Wing Cover	data	
+0oaalr8	A fifth of every hit on its bandmates lands on it instead.	data	
+0irbk3z	Swan Lake	data	
+0fha8nb	Arpeggio	data	
+14tmnq6	Breeze	data	
+1kteym8	Wind Harp	data	
+1pw5a2s	Second Verse	data	
+1rhga1r	Once per battle, the first bandmate to fall comes back with 25% HP when this pet next takes its turn.	data	
+0ez4lik	Pastorale	data	
+0wpltv8	Lyric	data	
+1wp6xpj	Pinch	data	
+15zy63l	Tide Turns	data	
+125o5aq	Claw Snap	data	
+1jx1p39	Pull In	data	
+0he5akp	Taunt on itself for 2 turns. The next 2 hits on it miss. Shield for itself.	data	
+17krbi4	Thick Shell	data	
+1dgp427	No single hit can take more than 25% of its max HP.	data	
+0zshkk7	Breakwater	data	
+1b388q8	Riptide	data	
+1uke4cm	Splash	data	
+1dbi8h7	High Tide	data	
+0s1vyp3	Duck In	data	
+00178k0	The whole band starts each battle with Dodge: the first hit on each of them misses.	data	
+1ai8s60	Spring Tide	data	
+1o09tei	Calm Waters	data	
+0kke5u2	Valley Call	data	
+1je2m2p	Long Note	data	
+1qggxfl	Come Get Me	data	
+023w6fb	Valley Echo	data	
+1f2g7it	When an enemy puts a bad effect on it, every enemy gets that effect too.	data	
+1di0beu	Yodel	data	
+0e26iaz	Answering Call	data	
+11tsv0k	Warm Note	data	
+0w7ng7r	Mountain Song	data	
+149eqte	Mountain Air	data	
+0vj0dc8	Whenever an enemy gains Speed Up or Power Up, the whole band gets it too.	data	
+1maj9ce	Alpenglow	data	
+0dknyqq	Summit	data	
+02l41ce	Rewind	data	
+01a5b6p	Flip Side	data	
+1er4x5d	Rewind & Hold	data	
+0ib8u4p	Auto-Reverse	data	
+19xeh0z	Once per battle, when it would be knocked out, it rewinds to the HP it had at the end of its last turn instead (full HP if it has not acted yet).	data	
+1x3qxu1	Turn It Down	data	
+08qg2g1	Instant Replay	data	
+0ky4lc5	Stop	data	
+1i7zx97	Hold Music	data	
+0g2113b	Pause Button	data	
+0g6pwo6	Every enemy starts the battle Muted: on its first turn it can only use its Basic move.	data	
+1wnta2i	Slow Motion	data	
+1txlrde	Fast Forward	data	
 18vix4v	Bash	data	
 1a9gry0	Crash	data	
 1m23wf6	Needle	data	
@@ -745,7 +823,6 @@
 12eqhw1	The Din copy your band, move for move.	data	
 002004f	Hot Potato	data	
 0ctam6o	A ticking potato passes on with every single hit. When its fuse runs out, whoever holds it loses 30% HP.	data	
-1pkoab8	Key Change	data	
 1cfq8ai	Every 6 turns, everyone moves one step round the family loop.	data	
 1yxenyh	Volume Knob	data	
 0zlkzru	Hits start at half strength and grow louder every 2 turns, up to 250%.	data	
@@ -979,6 +1056,8 @@
 0onaigk	The slowest bandmate gets its next turn sooner.	moves	
 0el6hwd	Good effects on all enemies turn into bad ones, and their Shield breaks.	moves	
 0xa5m0d	Steals the good effects and Shield of the enemy with the most HP.	moves	
+1aq1byh	Good effects on it turn into bad ones, and their Shield breaks.	moves	
+00gbbpl	{st} on the most hurt bandmate for {t}.	moves	
 0ebcfe0	Hits a random enemy for {p}.	moves	
 0dye84z	+{v} Power	items	
 1i3vqsq	+{v} HP	items	
@@ -993,20 +1072,27 @@
 0eujuva	Loud {din}	engine ui-screens	
 03alka9	Boom!	engine	
 0kui9jn	Lights out!	engine ui-modes ui-pvp	
+131ftof	Second Verse!	engine	
 0c1w867	Echo!	engine	
 0mq77hg	Encore!	engine ui-modes ui-tour	
 1qm2xxm	Again!	engine ui-modes	
 06jee3b	Playback!	engine	
 08s3kwt	Gust!	engine	
+08gszsx	Sent back!	engine	
 0xke2xn	Muddled!	engine	
+01ors3k	Covered!	engine	
+176tgsd	Rewind!	engine	
 0k2fpcm	Hangs on!	engine	
 0rd3yt1	Chain!	engine	
+0erj7jk	Hold on!	engine	
 0belrl0	Staggered!	engine	
 1xob2db	Faster!	engine	
 0nlpt1o	Called off!	engine	
 088ops5	Stolen!	engine	
 0m7hiye	Flipped!	engine	
 1lwo7a3	Shrugs it off	engine	
+17a04sy	Valley Echo!	engine	
+1lr9rrt	Mountain Air!	engine	
 0hn3zaj	Adventure	game ui-ranks ui-screens	
 03gtdjg	Rehearsal	game ui-battle ui-core ui-screens	
 13u5rhp	Encore	game ui-core ui-ranks ui-screens	
@@ -1147,7 +1233,6 @@
 1mw0j2l	+{n} shells	ui-screens	
 1l232k4	Hushsong	ui-screens	
 0skq8vk	Collect musical pets. Bring the music back.	ui-screens	
-0bk85tv	Play	ui-screens	
 1y45tsh	Open my first shell	ui-screens	
 1yi0f7c	Once, everything sang	ui-screens	
 0lomxls	Every hill, harbour and hall had its own tune, and musical pets played them all day long.	ui-screens	
