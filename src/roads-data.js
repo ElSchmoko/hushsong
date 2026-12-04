@@ -78,12 +78,14 @@
   /* ---------- wild pets: which ground they like ---------- */
   // Each patrol may hold a wild pet, taken from the pets of the ground it stands on.
   R.WILD = {
-    marsh: { shore: ['yelp'], meadow: ['peep', 'clack'], woods: ['squeak', 'tock'], hills: ['plink'] },
-    works: { shore: ['wah'], meadow: ['clang', 'tink'], woods: ['bong'], hills: ['blare'] },
-    dunes: { shore: ['chatter'], meadow: ['skirl', 'bop'], woods: ['screech'], hills: ['bop'] },
+    // gliss: a swan of the reed lakes · whirr: a tape-reel scavenger in the foundry woods · halloo: an alphorn salamander of the
+    // foundry hills · conk: a hermit crab on the dune coast · knock: a box turtle plodding over the dune flats
+    marsh: { shore: ['yelp', 'gliss'], meadow: ['peep', 'clack'], woods: ['squeak', 'tock'], hills: ['plink'] },
+    works: { shore: ['wah'], meadow: ['clang', 'tink'], woods: ['bong', 'whirr'], hills: ['blare', 'halloo'] },
+    dunes: { shore: ['chatter', 'conk'], meadow: ['skirl', 'bop', 'knock'], woods: ['screech'], hills: ['bop'] },
   };
   // the pets that live in each region: find them all for a shell
-  R.BOOKS = { marsh: ['peep', 'clack', 'yelp', 'squeak', 'tock', 'plink', 'doo', 'jangle'], works: ['clang', 'tink', 'bong', 'oompah', 'blare', 'wah', 'thrum'], dunes: ['skirl', 'bop', 'chatter', 'screech', 'warble', 'huff'] };
+  R.BOOKS = { marsh: ['peep', 'clack', 'yelp', 'gliss', 'squeak', 'tock', 'plink', 'doo', 'jangle'], works: ['clang', 'tink', 'bong', 'whirr', 'oompah', 'blare', 'halloo', 'wah', 'thrum'], dunes: ['skirl', 'bop', 'knock', 'chatter', 'conk', 'screech', 'warble', 'huff'] };
   R.SONGBOOK = R.BOOKS.marsh;
   R.WILD_CHANCE = 0.45;
   // join chance, in parts of 1: shown on screen before and after every fight
