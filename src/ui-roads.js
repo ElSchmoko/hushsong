@@ -93,7 +93,7 @@
     card = el('div', 'rd-card'); const bottom = el('div', 'rd-bottom'); root.appendChild(bottom); bottom.appendChild(card);
     const ctr = el('button', 'rd-centre'); ctr.type = 'button'; ctr.setAttribute('aria-label', tr('Back to the band')); ctr.appendChild(UI.icon('ic_home', 1)); ctr.addEventListener('click', () => { Au.sfx('tap'); M.G.follow = true; M.G.zoom = Math.max(M.G.zoom, 0.8); }); root.appendChild(ctr);
     navEl = UI.nav('roads'); bottom.appendChild(navEl);
-    regionLabels = W.REG_ORDER.map((id) => { const R0 = W.REG[id], l = el('div', 'rd-reg' + (R0.closed ? ' closed' : '')); labelBox.appendChild(l); const t = W.list.filter((u) => u.reg === id && u.kind).sort((a, b) => Math.hypot(a.x - R0.at[0], a.z - R0.at[1]) - Math.hypot(b.x - R0.at[0], b.z - R0.at[1]))[0]; return { id, l, t }; });
+    regionLabels = W.REG_ALL.map((id) => { const R0 = W.REG[id], l = el('div', 'rd-reg' + (R0.closed ? ' closed' : '')); labelBox.appendChild(l); const t = W.list.filter((u) => u.reg === id && u.kind).sort((a, b) => Math.hypot(a.x - R0.at[0], a.z - R0.at[1]) - Math.hypot(b.x - R0.at[0], b.z - R0.at[1]))[0]; return { id, l, t }; });
     // place names over the map
     labels = R.PLACES.filter((P) => P.cap || P.stage || P.dungeon).map((P) => { const l = el('div', 'rd-lab' + (P.dungeon ? ' dun' : P.stage ? ' boss' : '')); l.textContent = placeName(P); labelBox.appendChild(l); return { P, l }; });
 
@@ -139,7 +139,7 @@
     card.classList.toggle('bare', !(acts && acts.length));   // just words over the map: no box
   };
   RU.setCard = setCard;
-  const kindName = (t) => tr((t.reg === 'dunes' ? W.KIND_DUNES : W.KIND)[t.kind].n);
+  const kindName = (t) => tr((W.REG[t.reg].kinds || W.KIND)[t.kind].n);
   const quietName = (t) => (t.song > 0.9 ? tr('singing') : t.song > 0.3 ? tr('humming') : tr('silent'));
   const areaName = (t) => (t.owner ? tr('{place} lands', { place: placeName(Rd.place(t.owner)) }) : tr(W.REG[t.reg].n));
   const idle = () => { const t = M.here(); if (!t) return; setCard(tr('Your band'), areaName(t) + ' · ' + kindName(t).toLowerCase() + ' · ' + quietName(t), tr('Tap the land to travel. Drag to look around, pinch to zoom.')); };
@@ -161,7 +161,7 @@
     if (!Rd.allowed(t)) {
       if (t.closed) return closedCard(t);
       if (W.walk(t)) return setCard(tr('Not yet'), areaName(t), tr('Tilly wants you near Hushwick until it is awake.'));
-      return setCard(kindName(t), areaName(t) + ' · ' + quietName(t), tr((t.reg === 'dunes' ? W.KIND_DUNES : W.KIND)[t.kind].d || W.KIND[t.kind].d));
+      return setCard(kindName(t), areaName(t) + ' · ' + quietName(t), tr((W.REG[t.reg].kinds || W.KIND)[t.kind].d || W.KIND[t.kind].d));
     }
     if (go(t, null)) setCard(tr('On the road'), areaName(t) + ' · ' + kindName(t).toLowerCase(), tr('Tap the land to travel.'));
   };

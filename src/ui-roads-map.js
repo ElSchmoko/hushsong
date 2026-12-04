@@ -139,6 +139,19 @@
       reed: merge([[new T.ConeGeometry(0.02, 0.36, 3), 0, 0.18, 0], [new T.ConeGeometry(0.02, 0.3, 3), 0.06, 0.15, 0.03, 0, 0, -0.15], [new T.ConeGeometry(0.02, 0.32, 3), -0.05, 0.16, -0.02, 0, 0, 0.15]]),
       cat: merge([[new T.CylinderGeometry(0.03, 0.03, 0.08, 5), 0, 0.37, 0], [new T.CylinderGeometry(0.028, 0.028, 0.07, 5), 0.085, 0.31, 0.03]]),
       lily: merge([[new T.CylinderGeometry(0.11, 0.11, 0.015, 8), 0, 0, 0]]),
+      // the lands to come
+      palm: merge([[new T.CylinderGeometry(0.025, 0.04, 0.34, 5), 0.03, 0.17, 0, 0, 0, -0.18], [new T.CylinderGeometry(0.022, 0.026, 0.3, 5), 0.1, 0.45, 0, 0, 0, -0.42]]),
+      frond: merge([0, 1, 2, 3, 4, 5].map((k) => [new T.ConeGeometry(0.06, 0.34, 3), 0.17 + Math.cos(k * 1.05) * 0.13, 0.58, Math.sin(k * 1.05) * 0.13, Math.sin(k * 1.05) * 1.15, 0, -Math.cos(k * 1.05) * 1.15, 1, 0.35])),
+      coral: merge([[new T.ConeGeometry(0.03, 0.2, 5), 0, 0.1, 0], [new T.ConeGeometry(0.025, 0.16, 5), 0.05, 0.08, 0.02, 0, 0, -0.5], [new T.ConeGeometry(0.025, 0.15, 5), -0.04, 0.07, -0.02, 0.4, 0, 0.5], [new T.IcosahedronGeometry(0.05, 0), 0.02, 0.02, 0.06]]),
+      giant: merge([[new T.CylinderGeometry(0.06, 0.11, 0.62, 6), 0, 0.31, 0], [new T.CylinderGeometry(0.02, 0.03, 0.22, 4), 0.1, 0.45, 0, 0, 0, -0.9]]),
+      crown: merge([[new T.IcosahedronGeometry(0.36, 0), 0, 0.86, 0, 0, 0, 0, 1, 0.75], [new T.IcosahedronGeometry(0.25, 0), 0.22, 0.74, 0.1, 0, 0, 0, 1, 0.8], [new T.IcosahedronGeometry(0.22, 0), -0.2, 0.76, -0.08, 0, 0, 0, 1, 0.8]]),
+      stem: merge([[new T.CylinderGeometry(0.025, 0.035, 0.14, 6), 0, 0.07, 0], [new T.CylinderGeometry(0.018, 0.024, 0.09, 6), 0.08, 0.045, 0.03]]),
+      cap: merge([[new T.SphereGeometry(0.075, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0.13, 0, 0, 0, 0, 1, 0.7], [new T.SphereGeometry(0.05, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), 0.08, 0.085, 0.03, 0, 0, 0, 1, 0.7]]),
+      acacia: merge([[new T.CylinderGeometry(0.02, 0.035, 0.42, 5), 0, 0.21, 0, 0, 0, 0.12], [new T.CylinderGeometry(0.015, 0.02, 0.2, 4), -0.07, 0.36, 0, 0, 0, 0.7]]),
+      flat: merge([[new T.CylinderGeometry(0.3, 0.22, 0.09, 8), 0.02, 0.46, 0], [new T.CylinderGeometry(0.17, 0.13, 0.07, 7), -0.15, 0.43, 0.05]]),
+      tor: merge([[new T.DodecahedronGeometry(0.15, 0), 0, 0.1, 0, 0.2, 0.4, 0, 1, 0.75], [new T.DodecahedronGeometry(0.11, 0), 0.03, 0.27, 0.02, 0.5, 1.1, 0.2, 1, 0.8], [new T.DodecahedronGeometry(0.08, 0), -0.01, 0.4, -0.01, 0.1, 0.3, 0.4, 1, 0.85]]),
+      mound: merge([[new T.ConeGeometry(0.08, 0.3, 6), 0, 0.15, 0], [new T.ConeGeometry(0.05, 0.2, 5), 0.06, 0.1, 0.03]]),
+      crystal: merge([[new T.OctahedronGeometry(0.07, 0), 0, 0.16, 0, 0, 0, 0.1, 1, 3], [new T.OctahedronGeometry(0.05, 0), 0.07, 0.1, 0.02, 0, 0, -0.55, 1, 2.6], [new T.OctahedronGeometry(0.045, 0), -0.06, 0.08, -0.03, 0.5, 0, 0.5, 1, 2.4]]),
       plank: merge([[new T.BoxGeometry(0.34, 0.05, 0.86), 0, 0, 0], [new T.BoxGeometry(0.03, 0.12, 0.86), 0.16, 0.08, 0], [new T.BoxGeometry(0.03, 0.12, 0.86), -0.16, 0.08, 0]]),
     };
     // drifting motes
@@ -191,6 +204,9 @@
   const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   const palC = {}, pc = (id) => palC[id] || (palC[id] = Object.fromEntries(Object.entries(W.REG[id].pal).map(([k, v]) => [k, rgb(v)])));
   const SNOW = { ridge: 1.5, dunes: 9 };
+  // water colour blends between regions too
+  const waterCol = (w) => { const out = [0, 0, 0]; for (const [id, k] of regMix(w)) { const c = pc(id).water; out[0] += c[0] * k; out[1] += c[1] * k; out[2] += c[2] * k; } return out; };
+  const FOAM = rgb('#e2fff8');
   // what the ground is at a world point, as soft bands rather than hexes: the elevation (with a little wobble) picks
   // shore, meadow, woods, hills or mountain, each fading into the next; neighbouring regions fade into each other too
   const bandsOf = (wx, wz, e) => {
@@ -220,7 +236,7 @@
       c = mix3(c, rc, rock);
       // snow: a ragged snowline, drifts on flat ledges below it, bare rock where it is too steep to hold
       // snow: the shader draws it, crisp and ragged, from this smooth amount (over 0.5 means snow)
-      const sl = SNOW[id] || 1.95, cap = S(0.5 + (y - sl - 0.08) * 1.6) * sm(S((ny - 0.3) / 0.3)), ledge = S(0.5 + (y - sl + 0.25) * 1.5) * sm(S((ny - 0.86) / 0.08)) * 0.85;
+      const sl = W.REG[id].snow || SNOW[id] || 1.95, cap = S(0.5 + (y - sl - 0.08) * 1.6) * sm(S((ny - 0.3) / 0.3)), ledge = S(0.5 + (y - sl + 0.25) * 1.5) * sm(S((ny - 0.86) / 0.08)) * 0.85;
       for (let i = 0; i < 3; i++) out[i] += c[i] * k;
       rockT += rock * k; snowT += Math.max(cap, ledge) * k; hillT += B.hi * (1 - rock) * sm(S((slope - 0.06) / 0.14)) * k;
     }
@@ -262,12 +278,24 @@
       g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(this.col.length), 3)); g.setAttribute('sway', new T.Float32BufferAttribute(this.sw, 1));
       g.setAttribute('terr', new T.Float32BufferAttribute(this.tr, 3));
       g.computeBoundingSphere();
-      // song colour fades across a tile's edges: each point near an edge leans towards the tile next door
-      // (weight 1 right on the edge, so both sides agree there; 0 a third of the way in)
-      const nv = this.pos.length / 3, nw = new Float32Array(nv * 4);
+      // song colour fades across a tile's edges along a wandering line: each point is nudged by world noise (the same nudge
+      // whichever tile asks, so both sides agree), then weighs its own tile and the nearest neighbours by how far inside each it is
+      const nv = this.pos.length / 3, nw = new Float32Array(nv * 5), memo = new Map();
+      const inside = (px, pz) => { let m = -9; for (let k = 0; k < 6; k++) { const v = px * DIR[k][0] + pz * DIR[k][1]; if (v > m) m = v; } return 0.866 - m; };
+      const gIn = (ed) => W.sm(W.sat((ed + 0.4) / 0.8));
       for (let i = 0; i < nv; i++) {
-        const x = this.pos[i * 3], z = this.pos[i * 3 + 2]; let o = i * 4; nw[o] = nw[o + 2] = -1;
-        for (let k = 0; k < 6; k++) { const ed = 0.866 - (x * DIR[k][0] + z * DIR[k][1]); if (ed > 0.32) continue; const wt = 1 - W.sm(W.sat(ed / 0.32)); if (o < i * 4 + 4) { nw[o] = k; nw[o + 1] = wt; o += 2; } }
+        const lx = this.pos[i * 3], lz = this.pos[i * 3 + 2], o = i * 5, key = Math.round(lx * 20) * 1000 + Math.round(lz * 20);
+        let r = memo.get(key);
+        if (!r) {
+          r = [1, -1, 0, -1, 0];
+          if (inside(lx, lz) < 0.82) {
+            const wx = t.x + lx, wz = t.z + lz, x = lx + (W.vnoise(wx * 0.9 + 3, wz * 0.9) - 0.5) * 0.8, z = lz + (W.vnoise(wx * 0.9, wz * 0.9 + 7) - 0.5) * 0.8;
+            r[0] = gIn(inside(x, z)); let j = 1;
+            for (let k = 0; k < 6 && j < 5; k++) { if (x * DIR[k][0] + z * DIR[k][1] < 0.3) continue; const wk = gIn(inside(x - DIR[k][0] * 1.7320508, z - DIR[k][1] * 1.7320508)); if (wk > 0.001) { r[j] = k; r[j + 1] = wk; j += 2; } }
+          }
+          memo.set(key, r);
+        }
+        nw.set(r, o);
       }
       const grey = new Float32Array(this.col.length);
       for (let i = 0; i < this.col.length; i += 3) { const gg = greyOf([this.col[i], this.col[i + 1], this.col[i + 2]]); grey[i] = gg[0]; grey[i + 1] = gg[1]; grey[i + 2] = gg[2]; }
@@ -284,7 +312,6 @@
     const Y = (x, z) => Math.max(SEA_Y - 0.3, Hm(x, z).h);
     const side = rgb(pal.wall);
     const L1 = [CORN[0][0] / N, CORN[0][1] / N], L2 = [CORN[1][0] / N, CORN[1][1] / N], det2 = L1[0] * L2[1] - L1[1] * L2[0];
-    const deep = rgb(pal.water).map((v) => v * 0.97), shallow = mixHex(pal.water, '#e2fff8', 0.5);
     // the ground: every tile has some, under water too (it shows where a lake or the sea runs shallow)
     const vert = (x, z) => {
       const he = Hm(x, z), y = Y(x, z), a = Y(x + L1[0], z + L1[1]), b = Y(x - L1[0], z - L1[1]), c = Y(x + L2[0], z + L2[1]), d = Y(x - L2[0], z - L2[1]), e = Y(x + L2[0] - L1[0], z + L2[1] - L1[1]), f = Y(x - L2[0] + L1[0], z - L2[1] + L1[1]);
@@ -296,7 +323,7 @@
       return { p: [x, y, z], n, c: col.map((v) => v * k), m: [rock, snow, hill], y };
     };
     // the water: a flat sheet at sea level, paler where the ground beneath comes up (vSw: 0 deep, 1 at the waterline)
-    const wvert = (x, z) => { const kk = W.sat(1 - (SEA_Y - Hm(x, z).h) / 0.28), c = deep.map((v, i) => v + (shallow[i] - v) * Math.pow(kk, 1.6) * 0.75); return { p: [x, SEA_Y, z], n: [0, 1, 0], c, s: kk, y: Hm(x, z).h }; };
+    const wvert = (x, z) => { const he = Hm(x, z), kk = W.sat(1 - (SEA_Y - he.h) / 0.28), wc = waterCol(he.w), deep = wc.map((v) => v * 0.97), shallow = mix3(wc, FOAM, 0.5), c = deep.map((v, i) => v + (shallow[i] - v) * Math.pow(kk, 1.6) * 0.75); return { p: [x, SEA_Y, z], n: [0, 1, 0], c, s: kk, y: Hm(x, z).h }; };
     const wantWater = water || coast;
     let low = !wantWater ? 9 : 0;
     for (let k = 0; k < 6; k++) {
@@ -324,7 +351,11 @@
       for (const [x, z, k, w] of spots(16, 10, (B, w) => (B.forest * 0.62 + B.hill * 0.1 + B.low * 0.025) * (1 - (w.dunes || 0) * 0.66))) {
         const y0 = Y(x, z); if (y0 > 1.15) continue;
         const s = 0.7 + k * 0.55, ry = k * 6.28, r2 = pick(w, rnd(t, Math.round(k * 997))), p2 = W.REG[r2].pal;
-        if (r2 === 'ridge') { land.put(P.trunk, x, y0, z, s, ry, rgb('#7a5236'), 0.3); land.put(P.pine, x, y0, z, s, ry, shade(p2.tree, k), 0.9); land.put(P.snowtip, x, y0, z, s, ry, rgb('#ffffff'), 0.9); }
+        if (r2 === 'keys') { land.put(P.palm, x, y0, z, s, ry, rgb('#a87a52'), 0.4); land.put(P.frond, x, y0, z, s, ry, shade(k > 0.5 ? p2.tree : p2.tree2, k), 1.1); }
+        else if (r2 === 'hollow') { const big = s * 1.35; land.put(P.giant, x, y0, z, big, ry, rgb('#5e4a5a'), 0.2); land.put(P.crown, x, y0, z, big, ry, shade(k > 0.45 ? p2.tree : p2.tree2, k), 0.6); }
+        else if (r2 === 'steppe') { land.put(P.acacia, x, y0, z, s, ry, rgb('#6e5236'), 0.3); land.put(P.flat, x, y0, z, s, ry, shade(k > 0.5 ? p2.tree : p2.tree2, k), 0.5); }
+        else if (r2 === 'glass') { if (k > 0.55) land.put(P.crystal, x, y0, z, s * 1.4, ry, rgb(['#8ff0ff', '#ffb4e8', '#c4a8ff', '#a8ffd8'][Math.floor(k * 7.99) % 4]), 0); else { land.put(P.trunk, x, y0, z, s, ry, rgb('#8a7a9a'), 0.3); land.put(P.blob, x, y0, z, s, ry, shade(k > 0.3 ? p2.tree2 : p2.tree, k), 0.8); } }
+        else if (r2 === 'ridge') { land.put(P.trunk, x, y0, z, s, ry, rgb('#7a5236'), 0.3); land.put(P.pine, x, y0, z, s, ry, shade(p2.tree, k), 0.9); land.put(P.snowtip, x, y0, z, s, ry, rgb('#ffffff'), 0.9); }
         else if (r2 === 'dunes') { if (k > 0.5) land.put(P.cactus, x, y0, z, s * 0.9, ry, shade('#4fae6a', k), 0); else det.put(P.bush, x, y0, z, s * 1.2, ry, shade('#b8b060', k), 0.6); }
         else { const autumn = ['#e0783e', '#ffb050', '#e8503a', '#ffd060', '#c4a040'], c = r2 === 'works' ? autumn[Math.floor(k * 4.99)] : k > 0.5 ? p2.tree : p2.tree2, big = r2 === 'marsh' && k > 0.7; land.put(P.trunk, x, y0, z, s, ry, rgb('#7a5236'), 0.3); land.put(P.blob, x, y0, z, s * (big ? 1.2 : 1), ry, shade(c, k), 0.8, big ? 0.8 : 1); }
       }
@@ -334,6 +365,14 @@
       for (const [x, z, k, w] of spots(5, 500, (B, w) => B.hill * 0.6 + B.mount * 0.45 + (w.dunes || 0) * 0.35 + 0.05)) land.put(P.rock, x, Y(x, z), z, 0.7 + k * 1.1, k * 6, shade(W.REG[pick(w, k)].pal.rock, k), 0);
       for (const [x, z, k] of spots(5, 600, (B, w) => (B.shore + B.low * 0.5) * W.sat(((w.marsh || 0) - 0.3) * 2) * 0.7)) { const y0 = Y(x, z); det.put(P.reed, x, y0, z, 0.9 + k * 0.4, k * 6, shade('#4f9a4a', k), 1.4); det.put(P.cat, x, y0, z, 0.9 + k * 0.4, k * 6, rgb('#8a5a3a'), 1.4); }
     }
+    if (t.kind > 0 || coast) {
+      // mushrooms in the hollow wood, tors and mounds on the steppe, crystal shards on the glass slopes
+      for (const [x, z, k, w] of spots(5, 700, (B, w) => (w.hollow || 0) * (B.forest + B.low * 0.4) * 0.8)) { const y0 = Y(x, z); det.put(P.stem, x, y0, z, 1 + k * 0.6, k * 6, rgb('#f0e6d8'), 0); det.put(P.cap, x, y0, z, 1 + k * 0.6, k * 6, rgb(['#e8506a', '#b07cff', '#ff9a5a', '#7ce0ff'][Math.floor(k * 3.99)]), 0); }
+      for (const [x, z, k, w] of spots(3, 720, (B, w) => (w.steppe || 0) * (B.low * 0.25 + B.hill * 0.6))) land.put(k > 0.4 ? P.tor : P.mound, x, Y(x, z), z, 0.8 + k * 0.7, k * 6, k > 0.4 ? shade(W.REG.steppe.pal.rock, k) : rgb('#c0784e'), 0);
+      for (const [x, z, k, w] of spots(8, 740, (B, w) => (w.glass || 0) * (B.hill * 0.9 + B.mount * 0.8 + B.low * 0.2 + B.forest * 0.2))) land.put(P.crystal, x, Y(x, z), z, 1.2 + k * 1.3, k * 6, rgb(['#8ff0ff', '#ffb4e8', '#c4a8ff', '#a8ffd8'][Math.floor(k * 3.99)]), 0);
+    }
+    // coral heads in the shallows of the keys, just breaking the surface
+    if ((water || coast) && t.reg === 'keys') for (let i = 0; i < 5; i++) { const x = (rnd(t, 900 + i) * 2 - 1) * 0.85, z = (rnd(t, 950 + i) * 2 - 1) * 0.85, k = rnd(t, 990 + i), y0 = Y(x, z); if (y0 < SEA_Y - 0.03 && y0 > SEA_Y - 0.3) det.put(P.coral, x, SEA_Y - 0.06, z, 0.9 + k * 0.7, k * 6, rgb(['#ff8a9a', '#ffb060', '#c48cff', '#ff6ab4'][Math.floor(k * 3.99)]), 0); }
     if (!water) {
       for (const n of t.road) {
         const ex = (n.x - t.x) / 2, ez = (n.z - t.z) / 2, L = Math.hypot(ex, ez), px = -ez / L, pz = ex / L, S = 6;
@@ -374,8 +413,8 @@
     for (const m of grp.userData.parts) {
       const c = m.geometry.attributes.color.array, b = m.userData.base, g = m.userData.grey, nw = m.userData.nw;
       for (let v = 0, n = c.length / 3; v < n; v++) {
-        let k = ks; const i1 = nw[v * 4], i2 = nw[v * 4 + 2];
-        if (i1 >= 0) { const w1 = nw[v * 4 + 1], w2 = i2 >= 0 ? nw[v * 4 + 3] : 0; k = (ks + kn[i1] * w1 + (i2 >= 0 ? kn[i2] * w2 : 0)) / (1 + w1 + w2); }
+        let k = ks; const o = v * 5, i1 = nw[o + 1], i2 = nw[o + 3];
+        if (i1 >= 0) { const w0 = nw[o], w1 = nw[o + 2], w2 = i2 >= 0 ? nw[o + 4] : 0; k = (ks * w0 + kn[i1] * w1 + (i2 >= 0 ? kn[i2] * w2 : 0)) / (w0 + w1 + w2 || 1); }
         for (let q = v * 3; q < v * 3 + 3; q++) c[q] = (g[q] + (b[q] - g[q]) * k) / 255;
       }
       m.geometry.attributes.color.needsUpdate = true;
@@ -402,14 +441,14 @@
   function lodBuild(tiles) {
     const parts = [[], []];   // land, water: each triangle has three points { p, c (colour), m (rock, snow), ts (tiles whose song it shows) }
     for (const t of tiles) {
-      const pal = W.REG[t.reg].pal, own = [t.li];
-      const he = W.HE(t.x, t.z), yc = Math.max(LOWY, he.h), g0 = ground(t.x, t.z, yc, 0.9, he.e, he.w, 0), mid = { p: [t.x, yc, t.z], c: g0[0], m: [g0[1], g0[2], 0], ts: own };
+      const pal = W.REG[t.reg].pal, own = [t.li], soft = [t.li, t.li, ...W.nbs(t).map((u) => u.li)];
+      const he = W.HE(t.x, t.z), yc = Math.max(LOWY, he.h), g0 = ground(t.x, t.z, yc, 0.9, he.e, he.w, 0), mid = { p: [t.x, yc, t.z], c: g0[0], m: [g0[1], g0[2], 0], ts: soft };
       const pts = CORN.map(([cx0, cz0]) => { const x = t.x + cx0, z = t.z + cz0, v = corner(x, z); return { p: [x, v.y, z], c: v.c, m: v.m, ts: v.ts }; });
       // per triangle: ground only where some of it is above the water, water only where some ground is below it
-      const wc = rgb(pal.water), W0 = (x, z) => ({ p: [x, SEA_Y, z], c: wc, ts: own });
+      const W0 = (x, z, ts) => ({ p: [x, SEA_Y, z], c: waterCol(W.HE(x, z).w), ts });
       for (let k = 0; k < 6; k++) { const b = pts[(k + 1) % 6], c = pts[k], ys = [yc, b.p[1], c.p[1]];
         if (Math.max(...ys) > SEA_Y - 0.03) parts[0].push([mid, b, c]);
-        if (Math.min(...ys) < SEA_Y + 0.01) parts[1].push([W0(t.x, t.z), W0(b.p[0], b.p[2]), W0(c.p[0], c.p[2])]); }
+        if (Math.min(...ys) < SEA_Y + 0.01) parts[1].push([W0(t.x, t.z, soft), W0(b.p[0], b.p[2], b.ts), W0(c.p[0], c.p[2], c.ts)]); }
       if (t.kind === 0) continue;
       // roads and rivers as plain strips, so the map still reads from far away
       for (const [list, hex, w] of [[t.river, pal.water, 0.24], [t.road, '#f2dca8', 0.16]]) { const c3 = rgb(hex);
@@ -460,6 +499,10 @@
     works: { col: '#ffad48', size: 0.085, wind: 0.1, rise: 0.45, h0: 0.2, h: 3.2, wob: 0.15 },
     dunes: { col: '#f6e2ac', size: 0.07, wind: 1.3, rise: 0.02, h0: 0.06, h: 0.7, wob: 0.05 },
     ridge: { col: '#ffffff', size: 0.09, wind: 0.2, rise: -0.35, h0: 0.1, h: 3, wob: 0.2 },
+    keys: { col: '#e6fffb', size: 0.07, wind: 0.25, rise: 0.25, h0: 0.05, h: 1.2, wob: 0.3, blink: 1 },
+    hollow: { col: '#b9a4ff', size: 0.1, wind: 0.04, rise: 0.12, h0: 0.2, h: 1.8, wob: 0.35, blink: 1 },
+    steppe: { col: '#fff0b8', size: 0.06, wind: 0.9, rise: 0.05, h0: 0.1, h: 1.2, wob: 0.12 },
+    glass: { col: '#dff6ff', size: 0.08, wind: 0.1, rise: 0.08, h0: 0.2, h: 2.4, wob: 0.15, blink: 1 },
   };
   const feet = [];
   const foot = (i) => { if (!feet[i]) { const m = new T.Mesh(shadowGeo, new T.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0, depthWrite: false })); m.scale.set(0.09, 1, 0.06); m.layers.set(1); scene.add(m); feet[i] = m; } feet[i].visible = true; return feet[i]; };

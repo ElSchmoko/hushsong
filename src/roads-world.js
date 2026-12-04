@@ -15,7 +15,8 @@
   Object.assign(W, { hash, sm, sat, vnoise, fbm });
 
   // ---------- hexes (pointy top, circumradius 1) ----------
-  const SQ3 = Math.sqrt(3), RAD = 35;
+  // RAD: the whole map; OLD_RAD: the first island (its shape must never change: saves and places sit on it)
+  const SQ3 = Math.sqrt(3), RAD = 48, OLD_RAD = 35;
   const hexToXZ = (q, r) => [SQ3 * (q + r / 2), 1.5 * r];
   function xzToHex(x, z) {
     const q = (SQ3 / 3) * x - z / 3, r = (2 / 3) * z;
@@ -41,6 +42,21 @@
       pal: { water: '#4fd6d0', shore: '#fbe6a8', low: '#f7d488', forest: '#e6c070', hill: '#f2b874', mount: '#e08a5a', wall: '#b0603e', tree: '#4fb36a', tree2: '#8fd07a', grass: '#d8b860', rock: '#d89a6e' } },
   };
   W.REG_ORDER = ['marsh', 'works', 'ridge', 'dunes'];
+  // Lands still to come: islands of their own off the first island's coast, joined to it where they meet.
+  // Each is a biome: its own palette, ground, plants, weather and scale. Closed until a region opens them.
+  //   r: island radius · isle: extra small-scale land/water noise (archipelagos) · peak: sharper mountains · flat: tames mountains
+  Object.assign(W.REG, {
+    keys: { mist: '#e4f7f4', n: 'Coral Keys', at: [-50, 33], r: 23, spread: 260, bias: -0.04, amp: 0.75, isle: 0.16, music: [0, 4, 7, 9], closed: true, snow: 9,
+      pal: { water: '#38d8cc', shore: '#fff1dc', low: '#a6e486', forest: '#62d28a', hill: '#cfe388', mount: '#e0a490', wall: '#b8705c', tree: '#38bd6e', tree2: '#8ee06c', grass: '#86d86c', rock: '#f2b2a6' } },
+    hollow: { mist: '#e6e4f4', n: 'Hollow Wood', at: [-61, -12], r: 22, spread: 260, bias: 0.03, amp: 0.45, music: [0, 2, 3, 7], closed: true, snow: 9,
+      pal: { water: '#58a8da', shore: '#cfc6a6', low: '#72c292', forest: '#3f9178', hill: '#6aa684', mount: '#6f8c7e', wall: '#485a58', tree: '#2e7c69', tree2: '#4fa27c', grass: '#62b08a', rock: '#8aa696' } },
+    steppe: { mist: '#fbf3df', n: 'Drum Steppe', at: [24, -60], r: 23, spread: 260, bias: 0.015, amp: 0.55, flat: 0.8, music: [0, 2, 5, 7], closed: true, snow: 9,
+      pal: { water: '#5cc4da', shore: '#ecdcaa', low: '#ecd06e', forest: '#d4ba56', hill: '#e0ae60', mount: '#b0765c', wall: '#7c503c', tree: '#6c9c3c', tree2: '#94ae4c', grass: '#e6c662', rock: '#c0947a' } },
+    glass: { mist: '#eeebfa', n: 'Glass Peaks', at: [63, 8], r: 22, spread: 260, bias: 0.07, amp: 1.15, peak: 0.6, music: [0, 4, 6, 11], closed: true, snow: 9,
+      pal: { water: '#7ee2f2', shore: '#ebe4f4', low: '#bcdccc', forest: '#90ccbc', hill: '#c4b8e4', mount: '#ac9cd6', wall: '#6e5e9c', tree: '#5ab4a2', tree2: '#96d4c4', grass: '#aedcc4', rock: '#ccc0ec' } },
+  });
+  W.NEW_ORDER = ['keys', 'hollow', 'steppe', 'glass'];
+  W.REG_ALL = W.REG_ORDER.concat(W.NEW_ORDER);
   W.KIND = [
     { n: 'Water', d: 'Too deep to wade.' },
     { n: 'Shore', d: 'Soft ground by the water.' },
@@ -50,6 +66,11 @@
     { n: 'Mountains', d: 'Too steep to cross.' },
   ];
   W.KIND_DUNES = [{ n: 'Oasis' }, { n: 'Sand' }, { n: 'Dunes' }, { n: 'Scrub' }, { n: 'Red rocks' }, { n: 'Mesa', d: 'Sheer cliffs. No way up.' }];
+  W.REG.dunes.kinds = W.KIND_DUNES;
+  W.REG.keys.kinds = [{ n: 'Lagoon', d: 'Warm and clear, but too deep to wade.' }, { n: 'White sand' }, { n: 'Sea grass' }, { n: 'Palm grove' }, { n: 'Coral bluffs' }, { n: 'Sea cliffs', d: 'Sheer and salt-white. No way up.' }];
+  W.REG.hollow.kinds = [{ n: 'Still water', d: 'Dark and deep.' }, { n: 'Mossy bank' }, { n: 'Glade' }, { n: 'Old wood', d: 'Easy walking, under trees older than songs.' }, { n: 'Roots', d: 'Huge roots to climb over.' }, { n: 'Crags', d: 'Too steep to cross.' }];
+  W.REG.steppe.kinds = [{ n: 'Watering hole' }, { n: 'Mud flats' }, { n: 'Savanna', d: 'Tall gold grass. Easy walking.' }, { n: 'Acacia grove' }, { n: 'Kopjes', d: 'Rocky knolls. A good lookout.' }, { n: 'Tors', d: 'Stacked stone. No way up.' }];
+  W.REG.glass.kinds = [{ n: 'Clear pool', d: 'So clear you see the bottom. Still too deep.' }, { n: 'Glass sand' }, { n: 'Frost meadow' }, { n: 'Shimmer wood' }, { n: 'Crystal slopes' }, { n: 'Glass peaks', d: 'Sharp as a high note. No way up.' }];
   const SEA = 0.445, T = [SEA, 0.47, 0.545, 0.6, 0.655];
   W.SEA = SEA; W.T = T;
 
@@ -62,16 +83,38 @@
     for (const id in out) out[id] /= sum || 1;
     return out;
   }
-  W.regionW = regionW;
-  W.regionAt = (x, z) => { const w = regionW(x, z); let best = 'marsh'; for (const id in w) if (w[id] > w[best]) best = id; return best; };
+  W.regionW = (x, z) => E2(x, z).w;
+  W.regionAt = (x, z) => { const w = E2(x, z).w; let best = 'marsh'; for (const id in w) if (w[id] > (w[best] || 0)) best = id; return best; };
   // elevation: noise scaled per region, a region bias, and an island edge that sinks into the sea
-  const E2 = (x, z) => {
+  const E1 = (x, z) => {
     const w = regionW(x, z); let bias = 0, amp = 0;
     for (const id in w) { bias += w[id] * W.REG[id].bias; amp += w[id] * W.REG[id].amp; }
-    const rr = Math.hypot(x, z * 1.05) / (RAD * 1.5) + (vnoise(x * 0.12 + 7, z * 0.12 + 2) - 0.5) * 0.18;
+    const rr = Math.hypot(x, z * 1.05) / (OLD_RAD * 1.5) + (vnoise(x * 0.12 + 7, z * 0.12 + 2) - 0.5) * 0.18;
     const edge = sm(sat((rr - 0.76) / 0.24));
     const n = fbm(x * 0.085 + 31, z * 0.085 + 17) + (vnoise(x * 0.04, z * 0.04) - 0.5) * 0.25 - 0.5;
     return { e: 0.53 + n * amp + bias - edge * 0.45, w };
+  };
+  // the lands to come: each new island has its own elevation; where it rises above the first island's, it wins.
+  // Far from them nothing changes at all (the first island stays exactly as it was).
+  const E2 = (x, z) => {
+    const o = E1(x, z); let best = -9, raw = 0; const wn = {};
+    const n = fbm(x * 0.085 + 31, z * 0.085 + 17) + (vnoise(x * 0.04, z * 0.04) - 0.5) * 0.25 - 0.5;
+    for (const id of W.NEW_ORDER) {
+      const R0 = W.REG[id], d = Math.hypot(x - R0.at[0], z - R0.at[1]) + (vnoise(x * 0.15 + 2, z * 0.15 + 6) - 0.5) * 8;
+      if (d > R0.r * 1.15) continue;
+      const m = 1 - sm(sat((d / R0.r - 0.55) / 0.45)), isle = R0.isle ? (vnoise(x * 0.33 + 5, z * 0.33 + 9) - 0.5) * R0.isle : 0;
+      const e = 0.53 + (n + isle) * R0.amp + R0.bias - (1 - m) * 0.5;
+      if (e > best) best = e;
+      const gw = Math.exp(-(d * d) / R0.spread); wn[id] = gw; raw += gw;
+    }
+    // the first island's land never changes; new land fills its sea, rising gently away from the old coast
+    if (o.e >= SEA) return o;
+    best = Math.min(best, o.e + (SEA - o.e) * 6);
+    if (best < o.e - 0.03) return o;
+    const s = sm(sat((best - o.e) / 0.06 + 0.5)), w = {};
+    for (const id in o.w) w[id] = o.w[id] * (1 - s);
+    for (const id in wn) w[id] = (w[id] || 0) + (wn[id] / raw) * s;
+    return { e: Math.max(o.e, best), w };
   };
   W.E = (x, z) => E2(x, z).e;
   W.kindE = (e) => (e < T[0] ? 0 : e < T[1] ? 1 : e < T[2] ? 2 : e < T[3] ? 3 : e < T[4] ? 4 : 5);
@@ -92,7 +135,7 @@
     h += hilly * (bumps * bumps * 1.2 + b2 * 0.2) * (1 - w.dunes * 0.6);
     // mountains: connected ranges
     const m = sm(sat((e - (T[3] + 0.015)) / 0.07));
-    if (m > 0) { const r = ridge(x, z); h += m * (0.12 + 1.55 * r) * (1 - w.dunes * 0.55) + m * m * 0.4 * r * (1 - w.dunes); }
+    if (m > 0) { const r = ridge(x, z), tame = 1 - (w.steppe || 0) * W.REG.steppe.flat, sharp = 1 + (w.glass || 0) * W.REG.glass.peak; h += m * (0.12 + 1.55 * r * sharp) * (1 - w.dunes * 0.55) * tame + m * m * 0.4 * r * (1 - w.dunes) * tame * sharp; }
     // desert: long dune ridges on the sand, flat-topped mesas where the rock rises
     if (w.dunes > 0.05) {
       const dir = (x * 0.8 + z * 0.6 + (vnoise(x * 0.25, z * 0.25) - 0.5) * 2.5) / 2.6, f = dir - Math.floor(dir), dune = f < 0.72 ? sm(f / 0.72) : sm((1 - f) / 0.28);
@@ -122,10 +165,12 @@
 
     // rivers: from high ground, always downhill, until they reach water
     const used = new Set();
-    const sources = list.filter((t) => t.kind === 4 && t.reg !== 'dunes' && nbs(t).some((n) => n.kind === 5)).sort((a, b) => hash(a.q * 7, a.r * 3) - hash(b.q * 7, b.r * 3));
-    W.rivers = [];
+    const isOld = (t) => W.REG_ORDER.includes(t.reg) && hexDist(t, { q: 0, r: 0 }) <= OLD_RAD;
+    const src = (old) => list.filter((t) => t.kind === 4 && t.reg !== 'dunes' && t.reg !== 'steppe' && isOld(t) === old && nbs(t).some((n) => n.kind === 5)).sort((a, b) => hash(a.q * 7, a.r * 3) - hash(b.q * 7, b.r * 3));
+    const sources = src(true).concat(src(false));
+    W.rivers = []; let nOld = 0;
     for (const s of sources) {
-      if (W.rivers.length >= 5) break;
+      const old = isOld(s); if (old ? nOld >= 5 : W.rivers.length - nOld >= 4) continue;
       if (W.rivers.some((rv) => rv.some((t) => hexDist(t, s) < 5))) continue;
       const path = [s]; let cur = s, ok = false;
       for (let i = 0; i < 40; i++) {
@@ -135,7 +180,7 @@
         if (next.kind === 0 || used.has(next)) { ok = true; break; }
       }
       if (!ok || path.length < 6) continue;
-      W.rivers.push(path);
+      W.rivers.push(path); if (old) nOld++;
       for (let i = 0; i < path.length - 1; i++) { path[i].river.push(path[i + 1]); path[i + 1].river.push(path[i]); used.add(path[i]); }
     }
     // each tile keeps the river segments near it, so height lookups stay cheap
