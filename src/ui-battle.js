@@ -68,8 +68,34 @@
       const foot = Math.round(3 + (r + 1) * pitch - Math.max(2, (pitch - 60) / 2)), y = foot - bb.b, hy = Math.max(Math.round(3 + r * pitch), y + bb.t - HB - 1);
       return { x, y, hx: x + sz / 2 - 26, hy, bw: 52, bb };
     };
-    const V = battle.units.map((u) => Object.assign(place(u), { u, sz: sizeOf(u), ph: Math.random() * 6, ox: 0, oy: 0, hp: u.hp, lag: u.hp, max: u.max, shield: u.shield, gx: u.gauge, st: {}, alive: true, flash: 0, shake: 0, alpha: 1, family: u.family }));
+    const V = battle.units.map((u) => Object.assign(place(u), { u, sz: sizeOf(u), ph: Math.random() * 6, ox: 0, oy: 0, rot: 0, bubble: 0, hp: u.hp, lag: u.hp, max: u.max, shield: u.shield, gx: u.gauge, st: {}, alive: true, flash: 0, shake: 0, alpha: 1, family: u.family }));
     const floats = [], parts = [], tweens = [], shots = [], hits = []; let preview = null, previewKey = '';
+    // the Roads preview's battles get a heavier hand: screen shake, a hit-stop on crits, notes for shots, impact stars,
+    // afterimages on a lunge, a cut-in for finales, a spotlight on whoever acts, sparkles for heals, a bubble for shields,
+    // and fallen fighters tipping over as grey notes drift off them
+    const fx = roads, stars = []; let quake = 0, hitstop = 0, flashA = 0;
+    const noteGlyph = (x, y, col, s2, rot) => { fctx.save(); fctx.translate(x, y); fctx.rotate(rot || 0); fctx.scale(s2 || 1, s2 || 1); fctx.lineWidth = 1.6; fctx.strokeStyle = INK; fctx.fillStyle = col;
+      fctx.beginPath(); fctx.moveTo(2.4, 0); fctx.lineTo(2.4, -8.5); fctx.quadraticCurveTo(5.8, -6.5, 6.4, -3.4); fctx.stroke(); fctx.beginPath(); fctx.ellipse(0, 0, 3, 2.2, -0.4, 0, 6.2832); fctx.fill(); fctx.stroke(); fctx.restore(); };
+    const fxStars = (dt) => {
+      for (let i = stars.length - 1; i >= 0; i--) {
+        const q = stars[i]; q.t += dt * speed; if (q.t < 0) continue; const kk = q.t / q.dur; if (kk >= 1) { stars.splice(i, 1); continue; }
+        if (q.k === 'star') { const r = q.r * (0.45 + 0.75 * Math.sqrt(kk)); fctx.globalAlpha = 1 - kk * kk; fctx.beginPath(); for (let j = 0; j < 16; j++) { const a = q.a + (j / 16) * 6.2832, rr = j % 2 ? r * 0.42 : r * (0.8 + 0.2 * Math.sin(j * 7.3 + q.a)); fctx.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); } fctx.closePath(); fctx.fillStyle = q.col; fctx.strokeStyle = INK; fctx.lineWidth = 1.6; fctx.fill(); fctx.stroke(); }
+        else if (q.k === 'ring') { fctx.globalAlpha = 1 - kk; fctx.strokeStyle = q.col; fctx.lineWidth = 3 * (1 - kk) + 0.5; fctx.beginPath(); fctx.ellipse(q.x, q.y, q.r * (0.2 + kk), q.r * (0.2 + kk) * 0.75, 0, 0, 6.2832); fctx.stroke(); }
+        else if (q.k === 'note') { fctx.globalAlpha = Math.min(1, (1 - kk) * 2.2); noteGlyph(q.x + Math.sin(kk * 6 + q.a) * 3, q.y - kk * q.rise, q.col, q.s, Math.sin(q.a + kk * 3) * 0.4); }
+        else if (q.k === 'plus') { const y = q.y - kk * q.rise, r = 2.6 * q.s; fctx.globalAlpha = Math.min(1, (1 - kk) * 2.2); fctx.fillStyle = INK; fctx.fillRect(q.x - r - 0.9, y - r * 0.36 - 0.9, r * 2 + 1.8, r * 0.72 + 1.8); fctx.fillRect(q.x - r * 0.36 - 0.9, y - r - 0.9, r * 0.72 + 1.8, r * 2 + 1.8); fctx.fillStyle = q.col; fctx.fillRect(q.x - r, y - r * 0.36, r * 2, r * 0.72); fctx.fillRect(q.x - r * 0.36, y - r, r * 0.72, r * 2); }
+        fctx.globalAlpha = 1;
+      }
+      if (flashA > 0) { fctx.fillStyle = '#ffffff'; fctx.globalAlpha = flashA; fctx.fillRect(-6, -6, W + 12, FH + 12); fctx.globalAlpha = 1; flashA = Math.max(0, flashA - dt * 4); }
+    };
+    const rising = (v, kind, n) => { for (let i = 0; i < n; i++) stars.push({ k: kind, x: v.x + v.sz / 2 + (Math.random() - 0.5) * v.sz * 0.55, y: v.y + v.sz * (0.45 + Math.random() * 0.25), rise: 22 + Math.random() * 18, s: 0.8 + Math.random() * 0.5, a: Math.random() * 6, col: kind === 'plus' ? '#7fe89a' : kind === 'note' && v.alive ? '#7fe89a' : '#d9d2ea', t: -i * 0.06, dur: 0.85 }); };
+    // a finale: the field darkens behind a band of the fighter's colour, speed lines rush past, the pet slides in with the move's name
+    const cutIn = (v, name) => new Promise((res) => {
+      if (window.__hsSpeed) return res();
+      const c = el('div', 'cutin ' + (v.u.side ? 'foe' : 'ally')); c.style.setProperty('--c', FCOL[v.family] || '#ffc928');
+      add(c, el('div', 'ci-dim'), el('div', 'ci-band'), el('div', 'ci-lines'), add(el('div', 'ci-pet'), UI.sp(v.u.spec.sprite, 1.9, { anim: false, flip: !!v.u.side })), el('div', 'ci-name', tr(name)));
+      fwrap.appendChild(c); Au.sfx('cue');
+      setTimeout(() => { c.classList.add('out'); setTimeout(() => c.remove(), 260); res(); }, 900 / speed);
+    });
     const VW = roads ? V.find((v) => v.u.wild) : null; let cap = null, wildIntro = -1;   // the Roads preview: a wild pet in the fight, and its capture
     let active = -1, speed = window.__hsSpeed || (S.settings.speed > 2 ? 2 : S.settings.speed || 1), auto = !!S.settings.auto, dead = false, paused = false, clock = 0, lastT = performance.now(), target = -1, waiting = null, sel = 0, shown = null, mine = false, note = '';
     const tween = (o, p, to, dur) => { for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === o && tweens[i].p === p) tweens.splice(i, 1); tweens.push({ o, p, from: o[p], to, t: 0, dur: Math.max(1, dur / speed) }); };
@@ -174,11 +200,15 @@
       if (v.alpha <= 0.02) return;
       const img = A.sprite(v.u.spec.sprite, v.u.spec.mirror ? (v.flash > 0 ? 'mirrorflash' : 'mirror') : v.flash > 0 ? 'flash' : '', v.sz * k);
       const sx = v.x + v.ox + (v.shake > 0 ? (Math.random() < 0.5 ? -1 : 1) : 0), sy = v.y + v.oy, cx = sx + (v.bb.l + v.bb.r) / 2, fy = sy + v.bb.b - 1.5, sw = Math.min(v.sz > 48 ? 60 : 34, v.bb.r - v.bb.l);
+      if (fx && active === v.u.uid && v.alive) { const g = fctx.createLinearGradient(0, fy - 80, 0, fy); g.addColorStop(0, 'rgba(255,240,190,0)'); g.addColorStop(1, 'rgba(255,240,190,0.28)'); fctx.fillStyle = g; fctx.beginPath(); fctx.moveTo(cx - sw * 0.2, fy - 80); fctx.lineTo(cx + sw * 0.2, fy - 80); fctx.lineTo(cx + sw * 0.62, fy); fctx.lineTo(cx - sw * 0.62, fy); fctx.fill();
+        const r2 = fctx.createRadialGradient(cx, fy, 1, cx, fy, sw * 0.7); r2.addColorStop(0, 'rgba(255,240,190,0.6)'); r2.addColorStop(1, 'rgba(255,240,190,0)'); fctx.fillStyle = r2; fctx.beginPath(); fctx.ellipse(cx, fy, sw * 0.7, 7, 0, 0, 6.2832); fctx.fill(); }
       fctx.globalAlpha = v.alpha * 0.2; fctx.fillStyle = INK; fctx.beginPath(); fctx.ellipse(cx, fy, sw / 2, 3.2, 0, 0, 6.2832); fctx.fill();
+      if (fx && Math.abs(v.ox) > 4 && v.alive) for (const [f, a] of [[0.6, 0.3], [1.1, 0.14]]) { fctx.save(); fctx.globalAlpha = v.alpha * a; fctx.translate(sx - v.ox * f + v.sz / 2, sy + v.bb.b); fctx.scale(v.u.side === 1 ? -1 : 1, 1); fctx.drawImage(img, -v.sz / 2, -v.bb.b, v.sz, v.sz); fctx.restore(); }
       fctx.globalAlpha = v.alpha;
       if (active === v.u.uid && v.alive) { fctx.save(); fctx.lineWidth = 2.2; fctx.strokeStyle = INK; fctx.setLineDash([4, 3]); fctx.lineDashOffset = -clock * 8; fctx.beginPath(); fctx.ellipse(cx, fy + 0.6, sw / 2 + 5, 5.4, 0, 0, 6.2832); fctx.stroke(); fctx.strokeStyle = '#ffc928'; fctx.lineWidth = 1.2; fctx.stroke(); fctx.restore(); }
       const br = v.alive ? Math.sin(clock * 2.6 + v.ph) * 0.018 : 0;   // a slow breath, from the feet up
-      fctx.save(); if (v.grey > 0.01) fctx.filter = `grayscale(${v.grey}) brightness(${1 + v.grey * 0.08})`; fctx.translate(sx + v.sz / 2, sy + v.bb.b); fctx.scale((v.u.side === 1 ? -1 : 1) * (1 + br) * (v.sq ? 1 + v.sq : 1), (1 - br) * (v.sq ? 1 - v.sq : 1)); fctx.drawImage(img, -v.sz / 2, -v.bb.b, v.sz, v.sz); fctx.restore();
+      fctx.save(); if (v.grey > 0.01) fctx.filter = `grayscale(${v.grey}) brightness(${1 + v.grey * 0.08})`; else if (fx && active === v.u.uid && v.alive) fctx.filter = `drop-shadow(0 0 ${2.5 + Math.sin(clock * 6) * 1.2}px #ffd25a) drop-shadow(0 0 1px #fff6c8)`; fctx.translate(sx + v.sz / 2, sy + v.bb.b); if (v.rot) fctx.rotate(v.rot); fctx.scale((v.u.side === 1 ? -1 : 1) * (1 + br) * (v.sq ? 1 + v.sq : 1), (1 - br) * (v.sq ? 1 - v.sq : 1)); fctx.drawImage(img, -v.sz / 2, -v.bb.b, v.sz, v.sz); fctx.restore();
+      if (fx && v.bubble > 0 && v.alive) { const b = Math.min(1, v.bubble), bx = sx + (v.bb.l + v.bb.r) / 2, by = sy + (v.bb.t + v.bb.b) / 2, rx = (v.bb.r - v.bb.l) / 2 + 5, ry = (v.bb.b - v.bb.t) / 2 + 5, wob = 1 + Math.sin(clock * 9) * 0.03; fctx.globalAlpha = b; fctx.fillStyle = 'rgba(130,190,255,0.2)'; fctx.strokeStyle = '#a8d0ff'; fctx.lineWidth = 1.6; fctx.beginPath(); fctx.ellipse(bx, by, rx * wob, ry / wob, 0, 0, 6.2832); fctx.fill(); fctx.stroke(); fctx.strokeStyle = 'rgba(255,255,255,0.9)'; fctx.lineWidth = 1.4; fctx.beginPath(); fctx.ellipse(bx, by, rx * 0.78, ry * 0.78, 0, 3.6, 4.6); fctx.stroke(); fctx.globalAlpha = 1; }
       fctx.globalAlpha = 1;
     };
     const drawBars = (v) => {
@@ -236,19 +266,22 @@
       else { const r = 4 + 10 * k; for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1], [1.3, 0], [-1.3, 0]]) { dot(x + dx * r, y + dy * r * 0.8, '#e6e0f0', 1.6); dot(x + dx * r * 0.55, y + dy * r * 0.45, '#9a94b8'); } }
     };
     const loop = (now) => {
-      if (dead) return; const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; clock += dt;
+      if (dead) return; let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (hitstop > 0) { hitstop -= dt; dt = 0; } clock += dt;
+      fctx.save(); if (fx && quake > 0.05) { fctx.translate((Math.random() - 0.5) * quake, (Math.random() - 0.5) * quake * 0.7); quake = Math.max(0, quake - dt * 22); }
       for (let i = tweens.length - 1; i >= 0; i--) { const t = tweens[i]; t.t += dt * 1000; const kk = Math.min(1, t.t / t.dur); t.o[t.p] = t.from + (t.to - t.from) * kk; if (kk >= 1) tweens.splice(i, 1); }
-      fctx.drawImage(bg, 0, 0, W, FH); driftNotes();
+      if (fx) fctx.drawImage(bg, -5, -5, W + 10, FH + 10); else fctx.drawImage(bg, 0, 0, W, FH); driftNotes();
       const ord = V.slice().sort((a, b) => a.y + a.bb.b - (b.y + b.bb.b));
-      for (const v of ord) { if (v.flash > 0) v.flash -= dt * speed; if (v.shake > 0) v.shake -= dt * speed; if (v.lag > v.hp) v.lag = Math.max(v.hp, v.lag - v.max * dt * speed * 0.7); else v.lag = v.hp; drawUnit(v); }
+      for (const v of ord) { if (v.bubble > 0) v.bubble -= dt * 1.3; if (v.flash > 0) v.flash -= dt * speed; if (v.shake > 0) v.shake -= dt * speed; if (v.lag > v.hp) v.lag = Math.max(v.hp, v.lag - v.max * dt * speed * 0.7); else v.lag = v.hp; drawUnit(v); }
       // what the move being aimed would do, worked out once per move and target
       if (waiting != null && mine && !opening) { const u = battle.units[battle.waiting], a = u && u.ab[sel], pk = battle.waiting + '|' + battle.turn + '|' + sel + '|' + target; if (a && a.cd === 0) { if (pk !== previewKey) { previewKey = pk; preview = battle.preview(u, a.def, target >= 0 ? battle.units[target] : null); } } else { preview = null; previewKey = ''; } } else { preview = null; previewKey = ''; }
       for (const v of ord) drawBars(v);
-      for (let i = shots.length - 1; i >= 0; i--) { const q = shots[i]; q.t += dt * speed; const kk = Math.min(1, q.t / q.dur); if (kk >= 1) { shots.splice(i, 1); continue; } dot(q.x0 + (q.x1 - q.x0) * kk, q.y0 + (q.y1 - q.y0) * kk - Math.sin(kk * Math.PI) * 8, q.col, 2.2); }
+      for (let i = shots.length - 1; i >= 0; i--) { const q = shots[i]; q.t += dt * speed; const kk = Math.min(1, q.t / q.dur); if (kk >= 1) { shots.splice(i, 1); continue; } if (fx) { for (let j = 3; j >= 1; j--) { const k2 = Math.max(0, kk - j * 0.09); fctx.globalAlpha = 0.5 - j * 0.12; dot(q.x0 + (q.x1 - q.x0) * k2, q.y0 + (q.y1 - q.y0) * k2 - Math.sin(k2 * Math.PI) * 12, q.col, 1.6 - j * 0.3); } fctx.globalAlpha = 1; noteGlyph(q.x0 + (q.x1 - q.x0) * kk, q.y0 + (q.y1 - q.y0) * kk - Math.sin(kk * Math.PI) * 12, q.col, 1.25, kk * 7); } else dot(q.x0 + (q.x1 - q.x0) * kk, q.y0 + (q.y1 - q.y0) * kk - Math.sin(kk * Math.PI) * 8, q.col, 2.2); }
       for (let i = hits.length - 1; i >= 0; i--) { const q = hits[i]; q.t += dt * speed; const kk = q.t / 0.26; if (kk >= 1) { hits.splice(i, 1); continue; } drawHit(q, kk); }
       for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt * speed; p.x += p.vx * dt * speed; p.y += p.vy * dt * speed; p.vy += 220 * dt * speed; if (p.t > 0.45) { parts.splice(i, 1); continue; } fctx.fillStyle = p.col; fctx.beginPath(); fctx.arc(p.x, p.y, p.t < 0.25 ? 1.3 : 0.8, 0, 6.2832); fctx.fill(); }
-      for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; if (f.t > 1.0) { floats.splice(i, 1); continue; } const y = f.y - Math.min(1, f.t * 2.4) * 12; fctx.globalAlpha = f.t > 0.8 ? (1 - f.t) * 5 : 1; A.text(fctx, f.text, Math.max(18, Math.min(W - 18, f.x)), Math.max(2, y - (f.big ? 6 : 0)), f.col, f.big); fctx.globalAlpha = 1; }
+      for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; if (f.t > 1.0) { floats.splice(i, 1); continue; } const y = f.y - Math.min(1, f.t * 2.4) * 12; fctx.globalAlpha = f.t > 0.8 ? (1 - f.t) * 5 : 1; const fxp = Math.max(18, Math.min(W - 18, f.x)), fyp = Math.max(2, y - (f.big ? 6 : 0)); if (fx && f.big && f.t < 0.18) { const sc = 1 + (1 - f.t / 0.18) * 0.8; fctx.save(); fctx.translate(fxp, fyp); fctx.scale(sc, sc); A.text(fctx, f.text, 0, 0, f.col, f.big); fctx.restore(); } else A.text(fctx, f.text, fxp, fyp, f.col, f.big); fctx.globalAlpha = 1; }
       if (VW && (wildIntro >= 0 || cap)) drawWild(dt);
+      if (fx) fxStars(dt);
+      fctx.restore();
       requestAnimationFrame(loop);
     };
 
@@ -267,23 +300,24 @@
         if (dead) return; const e = evs[i], nx = evs[i + 1];
         switch (e.t) {
           case 'turn': active = e.u; V[e.u].gx = GMAX; await wait(V[e.u].u.side === 1 ? 260 : 120); break;
-          case 'ability': { const v = V[e.u]; if (!e.follow || e.kind !== 'beat') { const idx = v.u.ab.findIndex((a) => a.def.n === e.n); mine = false; shown = { u: v.u, idx, name: e.n }; render(); } const dir = v.u.side === 0 ? 1 : -1; tween(v, 'ox', dir * (e.kind === 'beat' ? 8 : 12), 100); setTimeout(() => tween(v, 'ox', 0, 150), 130 / speed); await wait(e.follow ? 180 : v.u.side === 1 ? 520 : 380); break; }
+          case 'ability': { const v = V[e.u]; if (fx && !e.follow && (e.kind === 'finale' || (e.kind === 'phrase' && !v.cutDone && speed < 2))) { v.cutDone = 1; await cutIn(v, e.n); } if (!e.follow || e.kind !== 'beat') { const idx = v.u.ab.findIndex((a) => a.def.n === e.n); mine = false; shown = { u: v.u, idx, name: e.n }; render(); } const dir = v.u.side === 0 ? 1 : -1; tween(v, 'ox', dir * (e.kind === 'beat' ? 8 : 12), 100); setTimeout(() => tween(v, 'ox', 0, 150), 130 / speed); await wait(e.follow ? 180 : v.u.side === 1 ? 520 : 380); break; }
           case 'dmg': { const v = V[e.tgt];
             if (e.src >= 0 && e.kind === 'hit' && V[e.src].alpha > 0.5) { const a = V[e.src]; shots.push({ x0: a.x + a.sz / 2 + (a.u.side ? -8 : 8), y0: a.y + a.sz * 0.45, x1: v.x + v.sz / 2, y1: v.y + v.sz * 0.5, t: 0, dur: 0.14, col: a.u.side === 0 ? FCOL[a.family] : '#9a94b8', ally: a.u.side === 0 }); await wait(140); }
             v.hp = e.hp; v.shield = e.shield; v.flash = 0.12; v.shake = 0.18; const pz = e.kind === 'poison';
             if (e.src >= 0 && e.kind === 'hit') { const a = V[e.src]; hits.push({ x: v.x + v.sz / 2, y: v.y + v.sz * 0.55, t: 0, fam: a.u.side === 0 ? a.family : 'none', col: FCOL[a.family] || '#b8b4d0', dir: a.u.side === 0 ? 1 : -1 }); }
             float(v, e.amt === 0 && e.abs ? tr('Block') : String(e.amt), e.crit ? '#ffc928' : pz ? '#d8a0ff' : e.adv > 0 ? '#b8ffb0' : e.adv < 0 ? '#d9d2ea' : '#ffffff', !(e.amt === 0 && e.abs));
             if (e.crit) float(v, tr('Critical!'), '#ffc928'); else if (e.adv > 0 && e.kind === 'hit') float(v, tr('Strong'), '#b8ffb0'); else if (e.adv < 0 && e.kind === 'hit') float(v, tr('Weak'), '#d9d2ea');
-            burst(v, pz ? '#b060e0' : FCOL[fam(e.src)] || '#fff', e.crit ? 9 : 5); Au.sfx(pz ? 'bad' : 'hit', { family: e.src >= 0 && V[e.src].u.side === 0 ? fam(e.src) : null, crit: e.crit, heavy: e.amt > v.max * 0.25 });
+            burst(v, pz ? '#b060e0' : FCOL[fam(e.src)] || '#fff', e.crit ? 9 : 5);
+            if (fx && e.amt > 0) { const big = e.crit || e.amt > v.max * 0.25, hx2 = v.x + v.sz / 2 + (Math.random() - 0.5) * 6, hy2 = v.y + v.sz * 0.5; stars.push({ k: 'star', x: hx2, y: hy2, r: big ? 16 : 10, a: Math.random() * 6, col: e.crit ? '#ffd25a' : pz ? '#e0b8ff' : '#ffffff', t: 0, dur: 0.24 }, { k: 'ring', x: hx2, y: hy2, r: big ? 30 : 20, col: pz ? '#b060e0' : FCOL[fam(e.src)] || '#ffffff', t: 0, dur: 0.32 }); quake = Math.max(quake, e.crit ? 7 : big ? 4.5 : 2.2); if (e.crit) { hitstop = 0.1; flashA = 0.4; } } Au.sfx(pz ? 'bad' : 'hit', { family: e.src >= 0 && V[e.src].u.side === 0 ? fam(e.src) : null, crit: e.crit, heavy: e.amt > v.max * 0.25 });
             await wait(nx && nx.t === 'dmg' ? 170 : 300); break; }
-          case 'heal': { const v = V[e.tgt]; v.hp = e.hp; float(v, '+' + e.amt, '#7fe89a', true); Au.sfx('heal'); await wait(nx && nx.t === 'heal' ? 80 : 240); break; }
-          case 'shield': { const v = V[e.u]; v.shield = e.shield; if (e.amt) { float(v, tr('Shield'), '#a8d0ff'); Au.sfx('shield'); await wait(nx && nx.t === 'shield' ? 60 : 200); } break; }
+          case 'heal': { const v = V[e.tgt]; v.hp = e.hp; if (fx) { rising(v, 'plus', 5); rising(v, 'note', 2); } float(v, '+' + e.amt, '#7fe89a', true); Au.sfx('heal'); await wait(nx && nx.t === 'heal' ? 80 : 240); break; }
+          case 'shield': { const v = V[e.u]; v.shield = e.shield; if (fx && e.amt) v.bubble = 1.4; if (e.amt) { float(v, tr('Shield'), '#a8d0ff'); Au.sfx('shield'); await wait(nx && nx.t === 'shield' ? 60 : 200); } break; }
           case 'st': { const v = V[e.u]; v.st[e.s] = e.dur || 1; const d = H.STATUS[e.s]; float(v, H.STATUS[e.s].n, d.buff ? '#ffe58a' : '#ff9a9a'); Au.sfx(d.buff ? 'good' : 'bad'); await wait(nx && nx.t === 'st' ? 70 : 220); break; }
           case 'stoff': delete V[e.u].st[e.s]; break;
           case 'miss': float(V[e.tgt], tr('Dodged'), '#a8e6ff'); Au.sfx('miss'); await wait(260); break;
           case 'skip': { const v = V[e.u]; float(v, tr('Stunned'), '#ffe58a'); idle(tr('{name} is stunned and misses a turn', { name: v.u.name })); Au.sfx('skip'); await wait(520); break; }
-          case 'fall': { const v = V[e.u]; v.alive = false; v.st = {}; tween(v, 'alpha', 0, 420); tween(v, 'oy', 6, 420); Au.sfx('fall'); if (active === e.u) active = -1; if (target === e.u) target = -1; Au.music.din(battle.alive(1).length / 3); await wait(420); break; }
-          case 'revive': { const v = V[e.u]; v.alive = true; v.hp = e.hp; v.alpha = 0; v.oy = 0; tween(v, 'alpha', 1, 250); float(v, tr('Back up!'), '#ffe58a'); Au.sfx('evolve'); await wait(420); break; }
+          case 'fall': { const v = V[e.u]; v.alive = false; v.st = {}; if (fx) { tween(v, 'rot', (v.u.side ? 1 : -1) * 0.55, 420); rising(v, 'note', 8); quake = Math.max(quake, 3); } tween(v, 'alpha', 0, 420); tween(v, 'oy', 6, 420); Au.sfx('fall'); if (active === e.u) active = -1; if (target === e.u) target = -1; Au.music.din(battle.alive(1).length / 3); await wait(420); break; }
+          case 'revive': { const v = V[e.u]; v.alive = true; v.hp = e.hp; v.alpha = 0; v.oy = 0; v.rot = 0; tween(v, 'alpha', 1, 250); float(v, tr('Back up!'), '#ffe58a'); Au.sfx('evolve'); await wait(420); break; }
           case 'note': float(V[e.u], e.txt, '#ffe58a'); await wait(220); break;
           case 'gauge': { const v = V[e.u]; if (Math.abs(e.d) >= 0.1) float(v, e.d > 0 ? tr('Sooner') : tr('Later'), e.d > 0 ? '#ffe58a' : '#ff9a9a'); break; }
           case 'shift': { const v = V[e.u]; v.family = e.family; float(v, tr('Changes!'), FCOL[e.family]); burst(v, FCOL[e.family], 12); Au.sfx('bad'); await wait(420); break; }
@@ -291,7 +325,7 @@
           case 'keychange': { e.fams.forEach((f, k) => { const v = V[k]; if (v.alive && v.family !== f) { v.family = f; burst(v, FCOL[f], 6); } }); say(tr('Key change!'), 'ens'); Au.sfx('cue'); for (const v of V) if (v.alive) float(v, H.FAMILIES[v.family].n, FCOL[v.family]); await wait(700); break; }
           case 'mark': { const v = V[e.u]; if (e.m === 'potato') { tw.potato = Object.assign({}, tw.potato || { left: 0 }, { uid: e.u }); float(v, tr('Hot potato!'), '#ffb050'); Au.sfx('tap', 6); } else { if (tw.mic) tw.mic[v.u.side] = e.u; float(v, tr('Mic!'), '#ffe58a'); } await wait(180); break; }
           case 'ensemble': break;
-          case 'end': active = -1; await wait(500); break;
+          case 'end': active = -1; if (fx && !battle.alive(1).length) for (const v of V) if (v.alive && v.u.side === 0) { rising(v, 'note', 4); tween(v, 'oy', -9, 140); setTimeout(() => tween(v, 'oy', 0, 200), 160 / speed); } await wait(500); break;
         }
       }
     }

@@ -13,6 +13,11 @@
     add(panel, who, line, next); add(root, stage, cast, panel);
     const skip = key(tr('Skip'), () => finish(), 'soft sm rd-skip'); if (pr.scene !== 'prologue' || Rd.S.pets.length) root.appendChild(skip);
     let i = -1, bgKey = '', typer = 0;
+    if (P && pr.scene === 'capture') {
+      const vil = el('div', 'rd-village'), keys = P.size === 'town' ? ['rd_townhouse', 'rd_house', P.art, 'rd_townhouse', 'rd_house'] : ['rd_cottage', P.art, 'rd_cottage'];
+      keys.forEach((k, j) => { const w = add(el('div', 'rd-vh' + (k === P.art ? ' main' : '')), UI.sp(k, k === P.art ? 1.8 : 1.25, { anim: false })); w.style.setProperty('--i', String(j)); vil.appendChild(w); });
+      root.insertBefore(el('div', 'fx-rays rd-storyrays'), cast); root.insertBefore(vil, cast); root.insertBefore(RU.FX.motes(10, 'fx-mst'), cast);
+    }
     const expand = (k) => { const band = Rd.bandPets().filter(Boolean).map((p) => p.form); return k === '$band' ? (band.length ? band : ['hum']) : k === '$starter' || k === '$lead' ? [band[0] || 'hum'] : [k]; };
     const say = (s) => { clearInterval(typer); line.textContent = ''; let k = 0; typer = setInterval(() => { k += 2; line.textContent = s.slice(0, k); if (k >= s.length) clearInterval(typer); }, window.__hsSpeed ? 1 : 22); };
     const go = (k) => {
@@ -212,11 +217,12 @@
     root.classList.add('rd-intro');
     const bg = UI.bgEl('fen', UI.W, UI.Hh, 0.5, 'hush'); bg.classList.add('rd-bg'); root.appendChild(bg);
     const col = el('div', 'rd-introc');
-    add(col, el('span', 'tag', tr('Preview')), txt('rd-title', tr('Hushsong Roads')),
+    root.appendChild(el('div', 'fx-rays rd-introrays')); root.appendChild(RU.FX.motes(12));
+    add(col, el('span', 'tag', tr('Preview')), add(el('div', 'rd-title fx-logo'), RU.FX.letters(tr('Hushsong'), 'fx-word'), RU.FX.letters(tr('Roads'), 'fx-word two')),
       txt('rd-blurb', tr('Take a band across Reed Marsh on a 3D map. Befriend wild pets, free its villages and towns from the Din, and face Muffle.')),
       txt('small rd-blurb dim', tr('A fresh start with its own save. Your pets and items stay safe in the main game.')));
-    const band = el('div', 'parade'); for (const sp of S.pets.length ? Rd.bandPets().filter(Boolean).map((p) => p.form) : ['thud', 'twang', 'hum', 'howl']) band.appendChild(UI.sp(sp, 1.1)); col.appendChild(band);
-    col.appendChild(key(S.started && S.pets.length ? tr('Continue') : tr('Begin'), () => { Au.sfx('tap', 4); UI.go(S.started && S.pets.length ? 'roads' : 'roadsstory', { scene: 'prologue' }); }, 'go wide big'));
+    const band = el('div', 'parade rd-hopline'); for (const sp of S.pets.length ? Rd.bandPets().filter(Boolean).map((p) => p.form) : ['thud', 'twang', 'hum', 'howl']) band.appendChild(UI.sp(sp, 1.1)); col.appendChild(band);
+    col.appendChild(key(S.started && S.pets.length ? tr('Continue') : tr('Begin'), () => { Au.sfx('tap', 4); UI.go(S.started && S.pets.length ? 'roads' : S.started ? 'roadsstory' : 'roadstrailer', { scene: 'prologue' }); }, 'go wide big'));
     if (S.started) col.appendChild(key(tr('Start over'), () => UI.confirm(tr('Start over?'), tr('Your preview progress goes. The main game is not touched.'), tr('Start over'), () => { Rd.wipe(); H.RoadsMap.G.band = null; for (const t of H.RW.list) { t.song = null; } UI.redraw(); }, 'coral'), 'soft wide'));
     col.appendChild(key(tr('‹ Home'), () => UI.go('home'), 'soft wide backk'));
     root.appendChild(col);
