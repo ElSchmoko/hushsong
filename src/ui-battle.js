@@ -68,7 +68,7 @@
       const foot = Math.round(3 + (r + 1) * pitch - Math.max(2, (pitch - 60) / 2)), y = foot - bb.b, hy = Math.max(Math.round(3 + r * pitch), y + bb.t - HB - 1);
       return { x, y, hx: x + sz / 2 - 26, hy, bw: 52, bb };
     };
-    const V = battle.units.map((u) => Object.assign(place(u), { u, sz: sizeOf(u), ph: Math.random() * 6, ox: 0, oy: 0, rot: 0, bubble: 0, hp: u.hp, lag: u.hp, max: u.max, shield: u.shield, gx: u.gauge, st: {}, alive: true, flash: 0, shake: 0, alpha: 1, family: u.family }));
+    const V = battle.units.map((u) => Object.assign(place(u), { u, sz: sizeOf(u), ph: Math.random() * 6, ox: 0, oy: 0, rot: 0, bubble: 0, charge: 0, hp: u.hp, lag: u.hp, max: u.max, shield: u.shield, gx: u.gauge, st: {}, alive: true, flash: 0, shake: 0, alpha: 1, family: u.family }));
     const floats = [], parts = [], tweens = [], shots = [], hits = []; let preview = null, previewKey = '';
     // the Roads preview's battles get a heavier hand: screen shake, a hit-stop on crits, notes for shots, impact stars,
     // afterimages on a lunge, a cut-in for finales, a spotlight on whoever acts, sparkles for heals, a bubble for shields,
@@ -81,21 +81,27 @@
         const q = stars[i]; q.t += dt * speed; if (q.t < 0) continue; const kk = q.t / q.dur; if (kk >= 1) { stars.splice(i, 1); continue; }
         if (q.k === 'star') { const r = q.r * (0.45 + 0.75 * Math.sqrt(kk)); fctx.globalAlpha = 1 - kk * kk; fctx.beginPath(); for (let j = 0; j < 16; j++) { const a = q.a + (j / 16) * 6.2832, rr = j % 2 ? r * 0.42 : r * (0.8 + 0.2 * Math.sin(j * 7.3 + q.a)); fctx.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); } fctx.closePath(); fctx.fillStyle = q.col; fctx.strokeStyle = INK; fctx.lineWidth = 1.6; fctx.fill(); fctx.stroke(); }
         else if (q.k === 'ring') { fctx.globalAlpha = 1 - kk; fctx.strokeStyle = q.col; fctx.lineWidth = 3 * (1 - kk) + 0.5; fctx.beginPath(); fctx.ellipse(q.x, q.y, q.r * (0.2 + kk), q.r * (0.2 + kk) * 0.75, 0, 0, 6.2832); fctx.stroke(); }
+        else if (q.k === 'swirl') { const an = q.a + kk * 4.2, rr = q.r * (1 - kk * kk), x = q.x + Math.cos(an) * rr, y = q.y + Math.sin(an) * rr * 0.62; fctx.globalAlpha = Math.min(1, kk * 4) * (1 - kk * 0.5); if (q.col === '#fff6c8') dot(x, y, q.col, 1.1); else noteGlyph(x, y, q.col, q.s, an); }
+        else if (q.k === 'pillar') { const a = Math.sin(kk * Math.PI), g = fctx.createLinearGradient(0, q.y - q.h, 0, q.y); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, q.col); fctx.globalAlpha = a * 0.55; fctx.fillStyle = g; fctx.beginPath(); fctx.moveTo(q.x - q.r * 0.6, q.y - q.h); fctx.lineTo(q.x + q.r * 0.6, q.y - q.h); fctx.lineTo(q.x + q.r, q.y); fctx.lineTo(q.x - q.r, q.y); fctx.fill(); fctx.globalAlpha = a * 0.8; fctx.fillStyle = '#ffffff'; fctx.fillRect(q.x - 1, q.y - q.h * kk, 2, q.h * kk); }
+        else if (q.k === 'ground') { const r = q.r * (0.15 + kk); fctx.globalAlpha = (1 - kk) * 0.9; fctx.strokeStyle = q.col; fctx.lineWidth = 4 * (1 - kk) + 0.8; fctx.beginPath(); fctx.ellipse(q.x, q.y, r, r * 0.28, 0, 0, 6.2832); fctx.stroke(); }
         else if (q.k === 'note') { fctx.globalAlpha = Math.min(1, (1 - kk) * 2.2); noteGlyph(q.x + Math.sin(kk * 6 + q.a) * 3, q.y - kk * q.rise, q.col, q.s, Math.sin(q.a + kk * 3) * 0.4); }
         else if (q.k === 'plus') { const y = q.y - kk * q.rise, r = 2.6 * q.s; fctx.globalAlpha = Math.min(1, (1 - kk) * 2.2); fctx.fillStyle = INK; fctx.fillRect(q.x - r - 0.9, y - r * 0.36 - 0.9, r * 2 + 1.8, r * 0.72 + 1.8); fctx.fillRect(q.x - r * 0.36 - 0.9, y - r - 0.9, r * 0.72 + 1.8, r * 2 + 1.8); fctx.fillStyle = q.col; fctx.fillRect(q.x - r, y - r * 0.36, r * 2, r * 0.72); fctx.fillRect(q.x - r * 0.36, y - r, r * 0.72, r * 2); }
         fctx.globalAlpha = 1;
       }
+      if (tint && tint.a > 0.005) { fctx.globalCompositeOperation = 'overlay'; fctx.fillStyle = tint.col; fctx.globalAlpha = tint.a * 1.6; fctx.fillRect(-6, -6, W + 12, FH + 12); fctx.globalAlpha = 1; fctx.globalCompositeOperation = 'source-over'; tint.a = Math.max(0, tint.a - dt * 0.45); }
       if (flashA > 0) { fctx.fillStyle = '#ffffff'; fctx.globalAlpha = flashA; fctx.fillRect(-6, -6, W + 12, FH + 12); fctx.globalAlpha = 1; flashA = Math.max(0, flashA - dt * 4); }
     };
     const rising = (v, kind, n) => { for (let i = 0; i < n; i++) stars.push({ k: kind, x: v.x + v.sz / 2 + (Math.random() - 0.5) * v.sz * 0.55, y: v.y + v.sz * (0.45 + Math.random() * 0.25), rise: 22 + Math.random() * 18, s: 0.8 + Math.random() * 0.5, a: Math.random() * 6, col: kind === 'plus' ? '#7fe89a' : kind === 'note' && v.alive ? '#7fe89a' : '#d9d2ea', t: -i * 0.06, dur: 0.85 }); };
-    // a finale: the field darkens behind a band of the fighter's colour, speed lines rush past, the pet slides in with the move's name
-    const cutIn = (v, name) => new Promise((res) => {
-      if (window.__hsSpeed) return res();
-      const c = el('div', 'cutin ' + (v.u.side ? 'foe' : 'ally')); c.style.setProperty('--c', FCOL[v.family] || '#ffc928');
-      add(c, el('div', 'ci-dim'), el('div', 'ci-band'), el('div', 'ci-lines'), add(el('div', 'ci-pet'), UI.sp(v.u.spec.sprite, 1.9, { anim: false, flip: !!v.u.side })), el('div', 'ci-name', tr(name)));
-      fwrap.appendChild(c); Au.sfx('cue');
-      setTimeout(() => { c.classList.add('out'); setTimeout(() => c.remove(), 260); res(); }, 900 / speed);
-    });
+    // a big move (a finale, or a phrase): notes swirl in to the fighter, a ring of its colour bursts at its feet and the field
+    // takes on that colour for a moment; the hits that follow land harder
+    let tint = null;
+    const powerUp = (v) => {
+      const col = FCOL[v.family] || '#ffc928', cx = v.x + (v.bb.l + v.bb.r) / 2, cy = v.y + (v.bb.t + v.bb.b) / 2, fy = v.y + v.bb.b;
+      for (let i = 0; i < 12; i++) stars.push({ k: 'swirl', x: cx, y: cy, r: 40 + (i % 3) * 8, a: (i / 12) * 6.2832, col: i % 3 === 2 ? '#fff6c8' : col, s: 1.3 + (i % 3) * 0.2, t: -i * 0.015, dur: 0.5 });
+      stars.push({ k: 'pillar', x: cx, y: fy, r: (v.bb.r - v.bb.l) * 0.7, h: (v.bb.b - v.bb.t) * 1.6, col, t: 0, dur: 0.6 }, { k: 'ground', x: cx, y: fy, r: 40, col, t: -0.05, dur: 0.55 }, { k: 'ground', x: cx, y: fy, r: 28, col: '#ffffff', t: -0.15, dur: 0.45 });
+      tint = { col, a: 0.26 }; v.charge = 0.8; Au.sfx('cue');
+      return wait(460);
+    };
     const VW = roads ? V.find((v) => v.u.wild) : null; let cap = null, wildIntro = -1;   // the Roads preview: a wild pet in the fight, and its capture
     let active = -1, speed = window.__hsSpeed || (S.settings.speed > 2 ? 2 : S.settings.speed || 1), auto = !!S.settings.auto, dead = false, paused = false, clock = 0, lastT = performance.now(), target = -1, waiting = null, sel = 0, shown = null, mine = false, note = '';
     const tween = (o, p, to, dur) => { for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === o && tweens[i].p === p) tweens.splice(i, 1); tweens.push({ o, p, from: o[p], to, t: 0, dur: Math.max(1, dur / speed) }); };
@@ -207,7 +213,7 @@
       fctx.globalAlpha = v.alpha;
       if (active === v.u.uid && v.alive) { fctx.save(); fctx.lineWidth = 2.2; fctx.strokeStyle = INK; fctx.setLineDash([4, 3]); fctx.lineDashOffset = -clock * 8; fctx.beginPath(); fctx.ellipse(cx, fy + 0.6, sw / 2 + 5, 5.4, 0, 0, 6.2832); fctx.stroke(); fctx.strokeStyle = '#ffc928'; fctx.lineWidth = 1.2; fctx.stroke(); fctx.restore(); }
       const br = v.alive ? Math.sin(clock * 2.6 + v.ph) * 0.018 : 0;   // a slow breath, from the feet up
-      fctx.save(); if (v.grey > 0.01) fctx.filter = `grayscale(${v.grey}) brightness(${1 + v.grey * 0.08})`; else if (fx && active === v.u.uid && v.alive) fctx.filter = `drop-shadow(0 0 ${2.5 + Math.sin(clock * 6) * 1.2}px #ffd25a) drop-shadow(0 0 1px #fff6c8)`; fctx.translate(sx + v.sz / 2, sy + v.bb.b); if (v.rot) fctx.rotate(v.rot); fctx.scale((v.u.side === 1 ? -1 : 1) * (1 + br) * (v.sq ? 1 + v.sq : 1), (1 - br) * (v.sq ? 1 - v.sq : 1)); fctx.drawImage(img, -v.sz / 2, -v.bb.b, v.sz, v.sz); fctx.restore();
+      fctx.save(); if (v.grey > 0.01) fctx.filter = `grayscale(${v.grey}) brightness(${1 + v.grey * 0.08})`; else if (fx && (active === v.u.uid || v.charge > 0) && v.alive) fctx.filter = v.charge > 0 ? `drop-shadow(0 0 ${4 + v.charge * 8}px ${FCOL[v.family] || '#ffd25a'}) brightness(${1 + v.charge * 0.35})` : `drop-shadow(0 0 ${2.5 + Math.sin(clock * 6) * 1.2}px #ffd25a) drop-shadow(0 0 1px #fff6c8)`; fctx.translate(sx + v.sz / 2, sy + v.bb.b); if (v.rot) fctx.rotate(v.rot); fctx.scale((v.u.side === 1 ? -1 : 1) * (1 + br) * (v.sq ? 1 + v.sq : 1), (1 - br) * (v.sq ? 1 - v.sq : 1)); fctx.drawImage(img, -v.sz / 2, -v.bb.b, v.sz, v.sz); fctx.restore();
       if (fx && v.bubble > 0 && v.alive) { const b = Math.min(1, v.bubble), bx = sx + (v.bb.l + v.bb.r) / 2, by = sy + (v.bb.t + v.bb.b) / 2, rx = (v.bb.r - v.bb.l) / 2 + 5, ry = (v.bb.b - v.bb.t) / 2 + 5, wob = 1 + Math.sin(clock * 9) * 0.03; fctx.globalAlpha = b; fctx.fillStyle = 'rgba(130,190,255,0.2)'; fctx.strokeStyle = '#a8d0ff'; fctx.lineWidth = 1.6; fctx.beginPath(); fctx.ellipse(bx, by, rx * wob, ry / wob, 0, 0, 6.2832); fctx.fill(); fctx.stroke(); fctx.strokeStyle = 'rgba(255,255,255,0.9)'; fctx.lineWidth = 1.4; fctx.beginPath(); fctx.ellipse(bx, by, rx * 0.78, ry * 0.78, 0, 3.6, 4.6); fctx.stroke(); fctx.globalAlpha = 1; }
       fctx.globalAlpha = 1;
     };
@@ -271,7 +277,7 @@
       for (let i = tweens.length - 1; i >= 0; i--) { const t = tweens[i]; t.t += dt * 1000; const kk = Math.min(1, t.t / t.dur); t.o[t.p] = t.from + (t.to - t.from) * kk; if (kk >= 1) tweens.splice(i, 1); }
       if (fx) fctx.drawImage(bg, -5, -5, W + 10, FH + 10); else fctx.drawImage(bg, 0, 0, W, FH); driftNotes();
       const ord = V.slice().sort((a, b) => a.y + a.bb.b - (b.y + b.bb.b));
-      for (const v of ord) { if (v.bubble > 0) v.bubble -= dt * 1.3; if (v.flash > 0) v.flash -= dt * speed; if (v.shake > 0) v.shake -= dt * speed; if (v.lag > v.hp) v.lag = Math.max(v.hp, v.lag - v.max * dt * speed * 0.7); else v.lag = v.hp; drawUnit(v); }
+      for (const v of ord) { if (v.bubble > 0) v.bubble -= dt * 1.3; if (v.charge > 0) v.charge -= dt * 1.2; if (v.flash > 0) v.flash -= dt * speed; if (v.shake > 0) v.shake -= dt * speed; if (v.lag > v.hp) v.lag = Math.max(v.hp, v.lag - v.max * dt * speed * 0.7); else v.lag = v.hp; drawUnit(v); }
       // what the move being aimed would do, worked out once per move and target
       if (waiting != null && mine && !opening) { const u = battle.units[battle.waiting], a = u && u.ab[sel], pk = battle.waiting + '|' + battle.turn + '|' + sel + '|' + target; if (a && a.cd === 0) { if (pk !== previewKey) { previewKey = pk; preview = battle.preview(u, a.def, target >= 0 ? battle.units[target] : null); } } else { preview = null; previewKey = ''; } } else { preview = null; previewKey = ''; }
       for (const v of ord) drawBars(v);
@@ -300,7 +306,7 @@
         if (dead) return; const e = evs[i], nx = evs[i + 1];
         switch (e.t) {
           case 'turn': active = e.u; V[e.u].gx = GMAX; await wait(V[e.u].u.side === 1 ? 260 : 120); break;
-          case 'ability': { const v = V[e.u]; if (fx && !e.follow && (e.kind === 'finale' || (e.kind === 'phrase' && !v.cutDone && speed < 2))) { v.cutDone = 1; await cutIn(v, e.n); } if (!e.follow || e.kind !== 'beat') { const idx = v.u.ab.findIndex((a) => a.def.n === e.n); mine = false; shown = { u: v.u, idx, name: e.n }; render(); } const dir = v.u.side === 0 ? 1 : -1; tween(v, 'ox', dir * (e.kind === 'beat' ? 8 : 12), 100); setTimeout(() => tween(v, 'ox', 0, 150), 130 / speed); await wait(e.follow ? 180 : v.u.side === 1 ? 520 : 380); break; }
+          case 'ability': { const v = V[e.u]; if (fx && !e.follow && (e.kind === 'finale' || e.kind === 'phrase')) await powerUp(v); if (!e.follow || e.kind !== 'beat') { const idx = v.u.ab.findIndex((a) => a.def.n === e.n); mine = false; shown = { u: v.u, idx, name: e.n }; render(); } const dir = v.u.side === 0 ? 1 : -1; tween(v, 'ox', dir * (e.kind === 'beat' ? 8 : 12), 100); setTimeout(() => tween(v, 'ox', 0, 150), 130 / speed); await wait(e.follow ? 180 : v.u.side === 1 ? 520 : 380); break; }
           case 'dmg': { const v = V[e.tgt];
             if (e.src >= 0 && e.kind === 'hit' && V[e.src].alpha > 0.5) { const a = V[e.src]; shots.push({ x0: a.x + a.sz / 2 + (a.u.side ? -8 : 8), y0: a.y + a.sz * 0.45, x1: v.x + v.sz / 2, y1: v.y + v.sz * 0.5, t: 0, dur: 0.14, col: a.u.side === 0 ? FCOL[a.family] : '#9a94b8', ally: a.u.side === 0 }); await wait(140); }
             v.hp = e.hp; v.shield = e.shield; v.flash = 0.12; v.shake = 0.18; const pz = e.kind === 'poison';

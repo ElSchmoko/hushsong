@@ -12,45 +12,37 @@
   const letters = (s, cls) => { const w = el('div', cls); [...s].forEach((ch, i) => { const c = el('span', ch === ' ' ? 'sp' : '', ch === ' ' ? ' ' : ch); c.style.setProperty('--i', i); w.appendChild(c); }); return w; };
   const notesBurst = (host, n, y) => { for (let i = 0; i < n; i++) { const s = el('span', 'fx-note', ['♪', '♫', '♩', '♬'][i % 4]); s.style.setProperty('--x', (Math.random() * 2 - 1).toFixed(2)); s.style.setProperty('--y', (y || 0) + ''); s.style.setProperty('--r', (Math.random() * 60 - 30).toFixed(0) + 'deg'); s.style.setProperty('--d', (Math.random() * 0.4).toFixed(2) + 's'); s.style.color = ['#ff6aa0', '#2ecb6e', '#4aa8f0', '#ffc928', '#ff9234'][i % 5]; host.appendChild(s); } };
 
-  /* ---------- the trailer: a film's coming-attractions spot, played entirely straight (it should not be) ---------- */
+  /* ---------- the opening: a short, warm story of the world (with a wink or two) before the prologue ---------- */
   UI.screens.roadstrailer = (root) => {
-    root.classList.add('fx-tr'); UI.music('boss', 'fen');
+    root.classList.add('fx-tr'); UI.music('camp', 'fen');
     const stage = el('div', 'fx-stage'); root.appendChild(stage);
-    add(root, el('div', 'fx-bars'));
     let dead = false; const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(() => { if (!dead) fn(); }, window.__hsSpeed ? 1 : ms));
     const finish = () => { if (dead) return; dead = true; timers.forEach(clearTimeout); Au.sfx('tap'); UI.go('roadsstory', { scene: 'prologue' }); };
-    const skip = key(tr('Skip'), finish, 'soft sm fx-skip'); root.appendChild(skip);
+    root.appendChild(key(tr('Skip'), finish, 'soft sm fx-skip'));
     let cur = null;
-    const shot = (cls, ...kids) => { const s = add(el('div', 'fx-shot ' + (cls || '')), ...kids); stage.appendChild(s); const old = cur; cur = s; requestAnimationFrame(() => s.classList.add('on')); if (old) { old.classList.add('off'); setTimeout(() => old.remove(), 700); } return s; };
-    const back = (bg, mode, cls) => { const c = UI.bgEl(bg, UI.W, UI.Hh, 0.5, mode); c.classList.add('fx-ken'); if (cls) c.classList.add(cls); return c; };
-    const flash = () => { const f = el('div', 'fx-flash'); root.appendChild(f); setTimeout(() => f.remove(), 600); };
-    const quake = () => { root.classList.remove('quake'); void root.offsetWidth; root.classList.add('quake'); };
-    const slam = (s, cls) => { const t = el('div', 'fx-tt ' + (cls || ''), s); return t; };
-    const pet = (sp, cls) => { const w = el('div', 'fx-pet ' + (cls || '')); w.appendChild(UI.sp(sp, 1.3, { anim: false })); return w; };
+    const shot = (...kids) => { const s = add(el('div', 'fx-shot'), ...kids); stage.appendChild(s); const old = cur; cur = s; requestAnimationFrame(() => s.classList.add('on')); if (old) { old.classList.add('off'); setTimeout(() => old.remove(), 1000); } return s; };
+    const back = (bg, mode) => { const c = UI.bgEl(bg, UI.W, UI.Hh, 0.5, mode); c.classList.add('fx-ken'); return c; };
+    const line = (s, cls) => el('div', 'fx-say ' + (cls || ''), s);
+    const pet = (sp, i, sz) => { const w = el('div', 'fx-pet'); w.style.setProperty('--i', String(i || 0)); w.appendChild(UI.sp(sp, sz || 1.25, { anim: false })); return w; };
     const L = [
-      [0, () => shot('', el('div', 'fx-presents', tr('A Hushsong production')), el('div', 'fx-whisper late', tr('(probably)')))],
-      [2600, () => { shot('', back('fen', 'grey'), el('div', 'fx-vig'), slam(tr('In a world…'))); Au.sfx('boss'); }],
-      [5000, () => { const s = shot('', back('fen', 'grey', 'slow'), el('div', 'fx-vig red'), add(el('div', 'fx-row din'), pet('racket', 'l'), pet('hiss', 'r')), slam(tr('…where the Din ate every song'), 'low')); Au.sfx('noise'); quake(); return s; }],
-      [7800, () => { shot('', el('div', 'fx-vig'), slam(tr('Even the jingles.'), 'small')); }],
-      [9300, () => { shot('', el('div', 'fx-vig'), slam(tr('Especially the jingles.'), 'small'), el('div', 'fx-whisper', tr('They had it coming.'))); Au.sfx('stamp'); }],
-      // quick cuts across the land, each a flash and a name stamped on it
-      [11300, () => { flash(); shot('cut', back('works', 'hush', 'punch'), el('div', 'fx-vig'), slam(tr('Foundries'), 'stamp c1')); Au.sfx('hit'); quake(); }],
-      [12000, () => { flash(); shot('cut', back('dunes', 'hush', 'punch'), el('div', 'fx-vig'), slam(tr('Deserts'), 'stamp c2')); Au.sfx('hit'); quake(); }],
-      [12700, () => { flash(); shot('cut', back('ridge', 'hush', 'punch'), el('div', 'fx-vig'), slam(tr('Mountains'), 'stamp c3')); Au.sfx('hit'); quake(); }],
-      [13400, () => { flash(); shot('cut', back('fen', 'hush', 'punch'), el('div', 'fx-vig'), slam(tr('A marsh'), 'stamp c4'), el('div', 'fx-whisper', tr('(mostly the marsh)'))); Au.sfx('hit'); quake(); }],
-      [15000, () => { const row = add(el('div', 'fx-row band'), ...R.STARTERS.map(([sp]) => pet(sp, 'sil'))); shot('', el('div', 'fx-rays'), el('div', 'fx-spot'), row, slam(tr('One band.'))); Au.sfx('stamp'); quake(); }],
-      [16900, () => { const row = add(el('div', 'fx-row band'), pet(R.STARTERS[1][0], 'sil gone'), pet(R.STARTERS[0][0], 'sil keep'), pet(R.STARTERS[2][0], 'sil gone')); shot('', el('div', 'fx-rays'), el('div', 'fx-spot narrow'), row, slam(tr('Of one pet.'))); Au.sfx('stamp'); }],
-      [18700, () => { shot('', el('div', 'fx-vig'), slam(tr('(The others have agents.)'), 'small')); }],
-      [20300, () => { const walk = add(el('div', 'fx-walk'), add(el('div', 'fx-hop'), UI.sp(R.STARTERS[0][0], 1, { anim: false })), UI.sp('rd_wagon', 1.3, { anim: false })); const s = shot('', back('fen', 'sing', 'slow'), el('div', 'fx-vig soft'), slam(tr('Who will hum their way across a mildly inconvenient continent'), 'low long'), walk); Au.sfx('level'); notesBurst(s, 14, 0.2); }],
-      // the title: rays, a flare, a shockwave, gold letters dropping in
-      [23600, () => {
-        const s = shot('title', back('fen', 'sing'), el('div', 'fx-vig soft'), el('div', 'fx-rays big'), el('div', 'fx-ring'), el('div', 'fx-flare'),
-          add(el('div', 'fx-logo'), letters(tr('Hushsong'), 'fx-word'), letters(tr('Roads'), 'fx-word two')), el('div', 'fx-tag', tr('This summer, the music fights back.')));
-        flash(); quake(); Au.sfx('curtain'); setTimeout(() => Au.sfx('win'), 300); notesBurst(s, 22, 0); UI.confetti(40);
+      [0, () => { const s = shot(back('fen', 'sing'), el('div', 'fx-vig soft'), line(tr('Once, the whole world sang.'))); notesBurst(s, 10, 0.3); Au.sfx('chime'); }],
+      [3400, () => shot(back('works', 'sing'), el('div', 'fx-vig soft'), line(tr('Bells rang in the foundries.')))],
+      [5600, () => shot(back('dunes', 'sing'), el('div', 'fx-vig soft'), line(tr('The wind hummed over the dunes.')))],
+      [7800, () => shot(back('fen', 'sing'), el('div', 'fx-vig soft'), line(tr('Even the frogs sang, in rounds.')), el('div', 'fx-whisper', tr('(Mostly in tune.)')))],
+      // the Din arrive and the colour goes
+      [10600, () => { shot(back('fen', 'grey'), el('div', 'fx-vig'), add(el('div', 'fx-row din'), pet('racket', 0), pet('hiss', 1)), line(tr('Then the Din came, and gobbled up every song.'))); Au.sfx('noise'); }],
+      [14000, () => shot(back('fen', 'grey'), el('div', 'fx-vig'), line(tr('Now it is very, very quiet.')), el('div', 'fx-whisper', tr('The frogs are not happy about it.')))],
+      // but a shell still hums
+      [17000, () => { shot(el('div', 'fx-rays'), el('div', 'fx-spot'), add(el('div', 'fx-shell'), UI.sp('shell', 1.6, { anim: false })), line(tr('But one old shell is still humming…'))); Au.sfx('chime'); }],
+      [19800, () => { const row = add(el('div', 'fx-row band'), ...R.STARTERS.map(([sp], i) => pet(sp, i, 0.92))); shot(el('div', 'fx-rays'), el('div', 'fx-spot'), row, line(tr('…and someone has to start a band.'))); Au.sfx('evolve'); }],
+      // the title, as the colour comes back
+      [23000, () => {
+        const s = shot(back('fen', 'sing'), el('div', 'fx-vig soft'), el('div', 'fx-rays big'), el('div', 'fx-ring'),
+          add(el('div', 'fx-logo'), letters(tr('Hushsong'), 'fx-word'), letters(tr('Roads'), 'fx-word two')), el('div', 'fx-tag', tr('Bring the music home.')));
+        Au.sfx('level'); notesBurst(s, 18, 0); UI.confetti(30);
       }],
-      [28200, () => { shot('', add(el('div', 'fx-rating'), el('b', '', '♪'), add(el('div', ''), el('b', '', tr('Rated N for Noise')), el('span', '', tr('Contains mild peril, strong rhythm, and a wagon.')))), el('div', 'fx-whisper', tr('No Din were harmed. They were un-harmed, which is louder.'))); }],
-      [31200, finish],
+      [27400, finish],
     ];
     for (const [t, fn] of L) at(t, fn);
     return { leave: () => { dead = true; timers.forEach(clearTimeout); } };
