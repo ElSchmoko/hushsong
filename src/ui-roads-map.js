@@ -28,7 +28,7 @@
     x.putImageData(im, 0, 0); greyCache.set(ck, c); return c;
   };
 
-  let lodMat, T, renderer, scene, sprScene, camera, sun, hemi, uSway, ocean, clouds, mist, mistT, landMat, waterMat, riverMat, tileGroup, edgeMat, edgeScene, edgeCam, depthRT, depthOnly, uT, uMist, P, motes, moteGeo, moteMat, mPos, mSeed, shadowGeo, shadowMat;
+  let uWave, beam, beamRing, lodMat, T, renderer, scene, sprScene, camera, sun, hemi, uSway, ocean, clouds, mist, mistT, landMat, waterMat, riverMat, tileGroup, edgeMat, edgeScene, edgeCam, depthRT, depthOnly, uT, uMist, P, motes, moteGeo, moteMat, mPos, mSeed, shadowGeo, shadowMat;
   const SEA_Y = 0.1, DEPTH = 2.6, INK = 0x2b2140;
 
   /* ---------- the band on the map ---------- */
@@ -49,6 +49,15 @@
   M.songOf = () => 0;   // set by the screen: what colour a tile should have now (0..1)
   M.ripple = (from, ids) => { for (const t of W.list) if (ids(t)) t.delay = G.now + 0.4 + Math.hypot(t.x - from.x, t.z - from.z) * 0.07; };
   M.puff = (x, z, n, col) => { for (let i = 0; i < (n || 8); i++) { const a = Math.random() * 6.28, sp = 0.6 + Math.random(); G.fx.push({ k: 'puff', x, z, y: 0.4, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp * 0.6, vy: 0.6 + Math.random(), life: 0, max: 0.6 + Math.random() * 0.3, col: col || '#ffffff' }); } };
+  const NOTEC = ['#ff6aa0', '#2ecb6e', '#4aa8f0', '#ffc928', '#ff9234'], BLOOMC = ['#ff8ab8', '#ffffff', '#b48cff', '#7fd4ff'];
+  /* ---------- big moments ---------- */
+  // a wave of song from (x, z): o.speed (units a second), o.max (how far), o.ids (which tiles get notes and flowers), o.notes (how many)
+  M.wave = (x, z, o) => { o = o || {}; G.wave = { x, z, t0: G.now + (o.delay || 0), speed: o.speed || 14, max: o.max || 12, ids: o.ids || null, n: o.notes == null ? 1 : o.notes, size: o.size || 1 }; };
+  // move the camera somewhere (and zoom) over dur seconds, eased in and out
+  M.fly = (x, z, zoom, dur, then) => { G.follow = false; G.vel = null; G.fly = { x0: G.cam.x, z0: G.cam.z, zm0: G.zoom, x, z, zm: zoom == null ? G.zoom : zoom, t0: G.now, dur: dur || 1.2, then }; };
+  M.fireworks = (x, z, n, spread, sz) => { sz = sz || 1; for (let i = 0; i < (n || 5); i++) { const a = Math.random() * 6.283, d = Math.random() * (spread || 2); G.fx.push({ k: 'spark', x: x + Math.cos(a) * d, z: z + Math.sin(a) * d, y: 0.3, vx: 0, vz: 0, vy: (4.2 + Math.random() * 1.6) * Math.sqrt(sz), g: 3 * Math.sqrt(sz), life: -i * 0.28 - Math.random() * 0.2, max: 0.75, s: 0.34 * sz, sz, boom: 1, col: ['#ffd25a', '#ff8ab8', '#7fd4ff', '#b8f08a', '#c4a8ff'][i % 5] }); } };
+  M.pulse = (x, z, col) => { G.fx.push({ k: 'ring', x, z, y: 0.25, vx: 0, vz: 0, vy: 0, life: 0, max: 0.55, col: col || '#ffffff' }); };
+  M.beacon = null; M.trail = [];
   M.notes = (x, z, n) => { for (let i = 0; i < (n || 5); i++) G.fx.push({ k: 'note', x: x + (Math.random() - 0.5) * 1.2, z: z + (Math.random() - 0.5) * 0.6, y: 0.6, vx: (Math.random() - 0.5) * 0.4, vz: 0, vy: 0.9 + Math.random() * 0.5, life: -i * 0.15, max: 1.6, col: ['#ff6aa0', '#2ecb6e', '#4aa8f0', '#ffc928', '#ff9234'][i % 5] }); };
 
   /* ---------- building the scene, once ---------- */
@@ -66,20 +75,29 @@
     scene.add(sun); scene.add(sun.target);
     const grad = new T.DataTexture(new Uint8Array([164, 164, 170, 255, 198, 198, 202, 255, 230, 230, 230, 255, 255, 255, 255, 255]), 4, 1, T.RGBAFormat);
     grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
-    uT = { value: 0 }; uMist = { value: mist.clone() }; uSway = { value: 1 };
+    uT = { value: 0 }; uMist = { value: mist.clone() }; uSway = { value: 1 }; uWave = { value: new T.Vector4(0, 0, 0, 0) };
     // tile songs for the shader (one byte per tile, 128 x 64 tiles at most)
     songBytes = new Uint8Array(128 * 64 * 4); songTex = new T.DataTexture(songBytes, 128, 64, T.RGBAFormat); songTex.minFilter = songTex.magFilter = T.NearestFilter; songTex.needsUpdate = true;
     const NOISE = 'float hn(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hn(i), hn(i + vec2(1.0, 0.0)), f.x), mix(hn(i + vec2(0.0, 1.0)), hn(i + vec2(1.0, 1.0)), f.x), f.y); }';
+    // a capture's wave of song, drawn into the land itself: a rainbow front, the five lines of a stave trailing behind it
+    // (sheet music sweeping over the hills), white flecks on the front and a warm glow left in its wake
+    const WAVE = `if (uWave.w > 0.0) { float d = distance(vWP.xz, uWave.xy), r = uWave.z, x = d - r;
+      vec3 rb = 0.6 + 0.4 * cos(6.2832 * (d * 0.045 - uT * 0.25 + vec3(0.0, 0.33, 0.67)));
+      float front = exp(-x * x / 0.5), staff = 0.0;
+      for (int i = 0; i < 5; i++) { float y = x + 1.5 + float(i) * 0.34; staff += exp(-y * y / 0.0035); }
+      staff *= smoothstep(-4.5, -1.2, x);
+      float wake = smoothstep(0.0, -1.0, x) * (1.0 - smoothstep(-1.0, -9.0, x)) * 0.16, fleck = step(0.93, hn(floor(vWP.xz * 7.0) + floor(uT * 8.0))) * front;
+      totalEmissiveRadiance += (rb * front * 0.75 + vec3(1.0, 0.92, 0.7) * (staff * 0.65 + wake) + vec3(fleck)) * uWave.w; }\n`;
     const make = (grid, opt) => {
       const mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: grad });
       mat.onBeforeCompile = (sh) => {
-        sh.uniforms.uT = uT; sh.uniforms.uMist = uMist; sh.uniforms.uSway = uSway; sh.uniforms.uSong = { value: songTex };
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSw; uniform float uT, uSway;\nattribute float sway;\nattribute vec3 sid; attribute vec3 swt; uniform sampler2D uSong; varying float vK;\nfloat songAt(float i){ return texture2D(uSong, vec2((mod(i, 128.0) + 0.5) / 128.0, (floor(i / 128.0) + 0.5) / 64.0)).r; }' + (opt.terr ? '\nattribute vec3 terr; varying vec3 vTr;' : ''))
+        sh.uniforms.uT = uT; sh.uniforms.uMist = uMist; sh.uniforms.uSway = uSway; sh.uniforms.uSong = { value: songTex }; sh.uniforms.uWave = uWave;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSw; uniform float uT, uSway; uniform vec4 uWave;\nattribute float sway;\nattribute vec3 sid; attribute vec3 swt; uniform sampler2D uSong; varying float vK;\nfloat songAt(float i){ return texture2D(uSong, vec2((mod(i, 128.0) + 0.5) / 128.0, (floor(i / 128.0) + 0.5) / 64.0)).r; }' + (opt.terr ? '\nattribute vec3 terr; varying vec3 vTr;' : ''))
           .replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-            (opt.sway ? '{ vec4 w0 = modelMatrix * vec4(transformed, 1.0); transformed.x += sin(uT * 1.7 + w0.x * 0.8 + w0.z * 0.5) * 0.028 * sway * uSway; transformed.z += cos(uT * 1.3 + w0.z * 0.7) * 0.018 * sway * uSway; }' : '') +
+            (opt.sway ? '{ vec4 w0 = modelMatrix * vec4(transformed, 1.0); transformed.x += sin(uT * 1.7 + w0.x * 0.8 + w0.z * 0.5) * 0.028 * sway * uSway; transformed.z += cos(uT * 1.3 + w0.z * 0.7) * 0.018 * sway * uSway;\n  if (uWave.w > 0.0 && sway > 0.0) { vec2 dv = w0.xz - uWave.xy; float dd = length(dv), kk = exp(-pow((dd - uWave.z + 0.6) / 1.3, 2.0)) * uWave.w; transformed.xz += dv / max(dd, 0.001) * kk * sway * 0.45; transformed.y += kk * sway * 0.22; } }' : '') +
             (opt.wave ? '{ vec4 w = modelMatrix * vec4(transformed, 1.0); transformed.y += sin(w.x * 1.1 + uT * 1.3) * 0.02 + sin(w.z * 1.4 - uT * 1.1 + w.x * 0.4) * 0.015; }' : ''))
           .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vSw = sway; { float ws = swt.x + swt.y + swt.z; vK = 0.3 + 0.7 * (songAt(sid.x) * swt.x + songAt(sid.y) * swt.y + songAt(sid.z) * swt.z) / max(ws, 0.001); }' + (opt.terr ? ' vTr = terr;' : ''));
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSw; varying float vK; uniform float uT; uniform vec3 uMist;\n' + (opt.terr ? 'varying vec3 vTr;\n' : '') + 'float hexd(vec2 p){ p = abs(p); return max(p.x, dot(p, vec2(0.5, 0.8660254))); }\n' + NOISE)
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSw; varying float vK; uniform float uT; uniform vec3 uMist; uniform vec4 uWave;\n' + (opt.terr ? 'varying vec3 vTr;\n' : '') + 'float hexd(vec2 p){ p = abs(p); return max(p.x, dot(p, vec2(0.5, 0.8660254))); }\n' + NOISE)
           .replace('#include <color_fragment>', `#include <color_fragment>
             { float c = vn(vWP.xz * 0.07 + uT * vec2(0.05, 0.02)) * 0.65 + vn(vWP.xz * 0.17 - uT * vec2(0.03, 0.04)) * 0.35; diffuseColor.rgb *= 1.0 - smoothstep(0.52, 0.7, c) * 0.12; }` +
             // fine detail near the camera: rock strata and cracks, wind ripples on snow, sheep tracks round the hills
@@ -107,7 +125,7 @@
             (opt.foam ? '\n{ float fd = 1.0 - smoothstep(18.0, 45.0, length(vWP - cameraPosition)); float lap = 0.8 + 0.07 * sin(uT * 1.3 + vWP.x * 0.8 + vWP.z * 0.55); float f = (1.0 - smoothstep(0.0, 0.03, abs(vSw - lap))) * 0.6 * step(0.01, vSw) + smoothstep(0.955, 0.995, vSw) * 0.8; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), f * fd); }' : '') +
             // rivers: soft bright bands that slide downhill (vSw holds the height of the riverbed)
             (opt.flow ? '\n{ float fd = 1.0 - smoothstep(14.0, 34.0, length(vWP - cameraPosition)); float s = sin((vSw * 22.0 + uT * 0.55) * 6.2832 + sin(vWP.x * 2.0) * 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(0.55, 0.95, s) * 0.3 * fd); }' : ''))
-          .replace('#include <emissivemap_fragment>', '{ float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(vec3(l * 0.62) + vec3(0.7882, 0.7647, 0.8471) * 0.38, diffuseColor.rgb, vK); }\n#include <emissivemap_fragment>' + (opt.terr && !opt.far ? '\nif (snowM > 0.0) { vec3 gc = floor(vWP * 22.0); float g = hn(gc.xz + gc.y * 7.13), fd = 1.0 - smoothstep(8.0, 20.0, length(vWP - cameraPosition)); totalEmissiveRadiance += vec3(step(0.988, g) * max(0.0, sin(uT * 3.0 + g * 70.0)) * snowM * fd * 0.7); }' : ''))
+          .replace('#include <emissivemap_fragment>', '{ float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(vec3(l * 0.62) + vec3(0.7882, 0.7647, 0.8471) * 0.38, diffuseColor.rgb, vK); }\n#include <emissivemap_fragment>\n' + WAVE + (opt.terr && !opt.far ? '\nif (snowM > 0.0) { vec3 gc = floor(vWP * 22.0); float g = hn(gc.xz + gc.y * 7.13), fd = 1.0 - smoothstep(8.0, 20.0, length(vWP - cameraPosition)); totalEmissiveRadiance += vec3(step(0.988, g) * max(0.0, sin(uT * 3.0 + g * 70.0)) * snowM * fd * 0.7); }' : ''))
           .replace('#include <fog_fragment>', `{ float mh = 1.0 - smoothstep(0.05, 0.32, vWP.y), mn = vn(vWP.xz * 0.11 + vec2(uT * 0.05, uT * 0.01)) * 0.7 + vn(vWP.xz * 0.31 - uT * 0.04) * 0.3;
               gl_FragColor.rgb = mix(gl_FragColor.rgb, uMist, mh * 0.32 * smoothstep(0.45, 0.85, mn)); }
             #include <fog_fragment>`);
@@ -117,6 +135,16 @@
     // no grid lines: the hexes stay underneath, for walking and for who holds what
     landMat = make(0, { sway: true, terr: true }); lodMat = make(0, { terr: true, far: true }); waterMat = make(0, { wave: true, foam: true }); riverMat = make(0, { wave: true, flow: true });
     tileGroup = new T.Group(); scene.add(tileGroup);
+    {
+      const bm = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uT, uC: { value: new T.Color('#ffc928') } },
+        vertexShader: 'varying vec2 vUv; varying float vC; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vC = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }',
+        fragmentShader: 'uniform float uT; uniform vec3 uC; varying vec2 vUv; varying float vC; void main(){ float up = vUv.y, bands = pow(0.5 + 0.5 * sin(up * 22.0 - uT * 5.0), 4.0), core = pow(vC, 3.0); float a = pow(1.0 - up, 1.1) * (0.4 + 0.55 * core + 0.3 * bands); gl_FragColor = vec4(mix(uC, vec3(1.0, 0.98, 0.9), core * 0.8 + bands * 0.2), a); }' });
+      beam = new T.Mesh(new T.CylinderGeometry(0.4, 0.75, 7, 20, 1, true), bm); beam.geometry.translate(0, 3.5, 0); beam.layers.set(1); beam.visible = false; beam.renderOrder = 5; scene.add(beam);
+      const rm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform float uT; varying vec2 vUv; void main(){ vec2 p = vUv * 2.0 - 1.0; float r = length(p), k = fract(uT * 0.7); float ring = exp(-pow((r - 0.35 - k * 0.6) / 0.05, 2.0)) * (1.0 - k) + exp(-pow((r - 0.42) / 0.04, 2.0)) * 0.8; gl_FragColor = vec4(1.0, 0.85, 0.4, ring); }' });
+      beamRing = new T.Mesh(new T.PlaneGeometry(3.2, 3.2), rm); beamRing.rotation.x = -Math.PI / 2; beamRing.layers.set(1); beamRing.visible = false; beamRing.renderOrder = 4; scene.add(beamRing);
+    }
     // low-poly pieces, built once
     const M4 = new T.Matrix4(), Qn = new T.Quaternion(), Eu = new T.Euler(), Vs = new T.Vector3(), Vp = new T.Vector3();
     const flat = (geo) => { const g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals(); return g; };
@@ -472,6 +500,10 @@
     const ck = k + col; if (fxTex.has(ck)) return fxTex.get(ck);
     const c = A.make(64, 64), x = c.getContext('2d'); x.lineWidth = 6; x.strokeStyle = '#2b2140'; x.fillStyle = col;
     if (k === 'smoke') { const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+    else if (k === 'spark') { const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, col); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283, rr = i % 2 ? 9 : 31; x.lineTo(32 + Math.cos(a) * rr, 32 + Math.sin(a) * rr); } x.fill(); }
+    else if (k === 'bloom') { x.lineWidth = 5; for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 - 1.57; x.beginPath(); x.ellipse(32 + Math.cos(a) * 14, 32 + Math.sin(a) * 14, 11, 8, a, 0, 6.29); x.fill(); x.stroke(); } x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(32, 32, 8, 0, 6.29); x.fill(); x.stroke(); }
+    else if (k === 'ring') { x.strokeStyle = col; x.lineWidth = 5; x.beginPath(); x.arc(32, 32, 26, 0, 6.29); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.beginPath(); x.arc(32, 32, 22, 0, 6.29); x.stroke(); }
+    else if (k === 'bang') { x.fillStyle = '#ffd25a'; x.beginPath(); x.arc(32, 32, 26, 0, 6.29); x.fill(); x.stroke(); x.fillStyle = '#2b2140'; x.fillRect(28, 14, 8, 22); x.beginPath(); x.arc(32, 46, 5, 0, 6.29); x.fill(); }
     else if (k === 'note') { x.beginPath(); x.ellipse(24, 46, 12, 9, -0.4, 0, 6.29); x.fill(); x.stroke(); x.beginPath(); x.moveTo(35, 44); x.lineTo(35, 10); x.lineTo(50, 20); x.stroke(); }
     else { x.beginPath(); x.arc(32, 32, 22, 0, 6.29); x.fill(); x.stroke(); }
     const t = new T.CanvasTexture(c); fxTex.set(ck, t); return t;
@@ -543,6 +575,22 @@
     G.now += dt; uT.value += dt;
     if (G.zoom !== G.zSet) G.zoomT = G.zoom;   // somebody set the zoom directly: go there at once
     if (G.zoomT != null) G.zoom += (G.zoomT - G.zoom) * (1 - Math.exp(-dt * 11)); G.zSet = G.zoom;
+    // a scripted camera move (captures, quests): eased in and out, taking the zoom along
+    if (G.fly) { const f = G.fly, k = W.sat((G.now - f.t0) / f.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; G.cam.x = lerp(f.x0, f.x, e); G.cam.z = lerp(f.z0, f.z, e); G.zoom = G.zSet = lerp(f.zm0, f.zm, e); G.zoomT = null; G.follow = false; if (k >= 1) { G.fly = null; if (f.then) f.then(); } }
+    // the wave of song: its radius and strength go to the shader; notes and flowers pop up along its front
+    if (G.wave) {
+      const wv = G.wave, r = (G.now - wv.t0) * wv.speed, fade = wv.speed * 0.9, str = r < 0 ? 0 : r > wv.max ? Math.max(0, 1 - (r - wv.max) / fade) : Math.min(1, r / 1.5);
+      uWave.value.set(wv.x, wv.z, Math.max(0, r), str);
+      if (r > 0 && r < wv.max) for (let i = 0; i < 4; i++) {
+        const a = Math.random() * 6.283, x = wv.x + Math.cos(a) * r, z = wv.z + Math.sin(a) * r, t = W.at(...W.xzToHex(x, z));
+        if (!t || !t.kind || t.kind === 5 || (wv.ids && !wv.ids(t))) continue;
+        const rate = dt * wv.n * (2 + r * 0.6);
+        if (Math.random() < rate) G.fx.push({ k: 'note', x, z, y: 0.25, vx: (Math.random() - 0.5) * 0.3, vz: 0, vy: (1.1 + Math.random() * 0.6) * wv.size, life: 0, max: 1.5, s: 0.4 * wv.size, col: NOTEC[Math.floor(Math.random() * 5)] });
+        if (Math.random() < rate * 0.8) G.fx.push({ k: 'bloom', x, z, y: 0.06, vx: 0, vz: 0, vy: 0, life: 0, max: 2.2, s: (0.22 + Math.random() * 0.14) * wv.size, pop: 1, col: BLOOMC[Math.floor(Math.random() * 4)] });
+        if (Math.random() < rate * 0.6) G.fx.push({ k: 'spark', x, z, y: 0.2, vx: 0, vz: 0, vy: 0.5, life: 0, max: 0.8, s: 0.3 * wv.size, col: '#fff6c8' });
+      }
+      if (r > wv.max + fade) { G.wave = null; uWave.value.w = 0; }
+    }
     if (G.vel && !G.drag) { G.cam.x += G.vel.x * dt; G.cam.z += G.vel.z * dt; const k = Math.exp(-dt * 4.5); G.vel.x *= k; G.vel.z *= k; if (Math.hypot(G.vel.x, G.vel.z) < 0.05 || G.follow) G.vel = null; }
     const b = G.band;
     if (b) {
@@ -560,8 +608,10 @@
       if (G.follow) { const k = 1 - Math.exp(-dt * 4); G.cam.x += (b.x - G.cam.x) * k; G.cam.z += (b.z - G.cam.z) * k; }
     }
     for (const t of W.list) { const target = M.songOf(t); if (t.song == null) t.song = target; if (t.song < target && G.now >= (t.delay || 0)) t.song = Math.min(target, t.song + dt * 1.6); else if (t.song > target) t.song = target; }
-    for (const p of G.fx) { p.life += dt; if (p.life < 0) continue; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.vy -= (p.k === 'puff' ? 1.2 : 0) * dt; }
+    for (const p of G.fx) { p.life += dt; if (p.life < 0) continue; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.vy -= (p.k === 'puff' ? 1.2 : p.g || 0) * dt; if (p.g) { p.vx *= 1 - dt * 1.2; p.vz *= 1 - dt * 1.2; } }
     G.dt = dt;
+    // fireworks: a rocket climbs, then bursts into stars and notes that fall slowly
+    for (const p of G.fx) if (p.boom && p.life >= p.max && !p.done) { p.done = 1; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, b = (Math.random() - 0.3) * 1.6, sp = 1.6 + Math.random() * 0.8; const z0 = p.sz || 1; G.fx.push({ k: i % 4 ? 'spark' : 'note', x: p.x, z: p.z, y: p.y, vx: Math.cos(a) * sp * z0, vz: Math.sin(a) * sp * 0.6 * z0, vy: (b + 0.6) * z0, g: 1.6 * z0, life: 0, max: 1.3 + Math.random() * 0.4, s: (i % 4 ? 0.28 : 0.42) * z0, col: i % 4 ? p.col : NOTEC[i % 5] }); } }
     G.fx = G.fx.filter((p) => p.life < p.max);
   }
   M.at = (dist) => { const b = G.band; let acc = 0; for (let i = 1; i < b.trail.length; i++) { const p = b.trail[i - 1], q = b.trail[i], l = Math.hypot(p.x - q.x, p.z - q.z); if (acc + l >= dist) { const k = (dist - acc) / l; return { x: lerp(p.x, q.x, k), z: lerp(p.z, q.z, k), face: p.face || 1 }; } acc += l; } return b.trail[b.trail.length - 1]; };
@@ -625,7 +675,17 @@
       if (!sp.noShadow) { const m = shadow(sh++); m.position.set(sp.x, y + 0.02, sp.z); m.scale.set(w * 0.62, 1, w * 0.3); }
     }
     for (const t of G.dots) { if (popOf(t) < 1) continue; const s = sprite(si++); s.material.map = fxT('dot', '#ffffff'); s.material.opacity = 1; const r = 0.2 + Math.sin(now * 6 - t.x) * 0.03; s.position.set(t.x, groundY(t.x, t.z) + 0.12, t.z); s.scale.set(r, r, 1); }
-    for (const p of G.fx) { if (p.life < 0) continue; const k = p.life / p.max, s = sprite(si++); s.material.map = fxT(p.k, p.col); s.material.opacity = p.k === 'smoke' ? 0.55 * Math.sin(Math.PI * Math.min(1, k * 1.4)) : 1 - k * k; s.position.set(p.x, groundY(p.x, p.z) + p.y, p.z); const r = p.k === 'puff' ? 0.25 + k * 0.35 : p.k === 'smoke' ? 0.22 + k * 0.6 : 0.4; s.scale.set(r, r, 1); }
+    // the quest goal: a shaft of light, a ring on the ground and a bobbing "!"; a sparkling trail leads to it
+    const bt = M.beacon;
+    if (bt) { const y0 = groundY(bt.x, bt.z), big = 1 / Math.max(0.3, Math.min(1, G.zoom)); beam.visible = beamRing.visible = true; beam.position.set(bt.x, y0, bt.z); beam.scale.set(big, big, big); beamRing.position.set(bt.x, y0 + 0.06, bt.z); beamRing.scale.set(big, big, 1);
+      const s = sprite(si++); s.material.map = fxT('bang', '#ffd25a'); s.material.opacity = 1; s.material.depthTest = false; s.renderOrder = 6; const bs = 0.7 * Math.sqrt(big); s.position.set(bt.x, y0 + 3.5 * Math.sqrt(big) + Math.sin(now * 3) * 0.15, bt.z); s.scale.set(bs, bs, 1); }
+    else beam.visible = beamRing.visible = false;
+    if (M.trail.length > 1 && !G.dots.length && !lodOn) { let acc = 0; const L = M.trail;
+      for (let i = 1; i < L.length && si < 400; i++) { const a = L[i - 1], b = L[i], len = Math.hypot(b.x - a.x, b.z - a.z);
+        for (let u = (0.5 - (acc % 0.5)) % 0.5; u < len; u += 0.5) { const s0 = acc + u, x = lerp(a.x, b.x, u / len), z = lerp(a.z, b.z, u / len), glow = Math.pow(Math.max(0, Math.sin(s0 * 0.7 - now * 4)), 8);
+          const s = sprite(si++); s.material.map = fxT('dot', '#ffd25a'); s.material.opacity = 0.9; const r = 0.22 + glow * 0.16; s.position.set(x, groundY(x, z) + 0.14 + glow * 0.08, z); s.scale.set(r, r, 1); }
+        acc += len; } }
+    for (const p of G.fx) { if (p.life < 0) continue; const k = p.life / p.max, s = sprite(si++); s.material.map = fxT(p.k, p.col); s.material.opacity = p.k === 'smoke' ? 0.55 * Math.sin(Math.PI * Math.min(1, k * 1.4)) : 1 - k * k; s.position.set(p.x, groundY(p.x, p.z) + p.y, p.z); let r = p.k === 'puff' ? 0.25 + k * 0.35 : p.k === 'smoke' ? 0.22 + k * 0.6 : p.k === 'ring' ? 0.3 + k * 1.8 : p.s || 0.4; if (p.pop) { r *= Math.min(1, p.life * 7) * (1 + 0.3 * Math.max(0, Math.sin(p.life * 14)) * Math.max(0, 1 - p.life * 2)); s.material.opacity = Math.min(1, (p.max - p.life) * 2.5); } if (p.k === 'spark') s.material.opacity = (1 - k) * (0.6 + 0.4 * Math.sin(p.life * 30)); if (p.k === 'ring') s.material.opacity = (1 - k) * 0.9; s.scale.set(r, r, 1); }
     for (let i = 0; i < pool.length; i++) { if (i >= si) pool[i].visible = false; else pool[i].center.set(0.5, pool[i].userData.sp ? 0.15 : 0.5); }
     for (let i = sh; i < shadows.length; i++) shadows[i].visible = false;
     // shadows are redrawn only when the view or the land has moved

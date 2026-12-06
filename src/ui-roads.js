@@ -35,6 +35,17 @@
     if (q.all) { const here = M.here(); const left = Rd.capsOf(q.all).filter((id) => !S.caps[id]).map((id) => Rd.poiT(id)); return left.sort((a, b) => W.hexDist(a, here) - W.hexDist(b, here))[0] || null; }
     return null;
   };
+  // the goal on the map: a beacon over it, a sparkling trail to it, and an arrow at the screen's edge when it is out of view
+  let goalKey = '', arrow = null, busy = false;
+  const goalUpdate = () => {
+    const t = busy ? null : target(), here = M.here(); M.beacon = t;
+    const k = (t ? t.q + ',' + t.r : '-') + '|' + (here ? here.q + ',' + here.r : '-');
+    if (k === goalKey) return; goalKey = k;
+    const p = t && here && t !== here ? W.path(here, t, null, (u) => Rd.allowed(u) || u === t) : null;
+    M.trail = p ? [here, ...p].slice(0, 40) : [];
+  };
+  // stop a patch of land from colouring in until its moment comes
+  const hold = (fn) => { for (const t of W.list) if (fn(t)) t.delay = 1e9; };
   const sprites = () => {
     const S = Rd.S, G = M.G, out = [], now = G.now, b = G.band;
     if (b) {
@@ -93,7 +104,7 @@
     card = el('div', 'rd-card'); const bottom = el('div', 'rd-bottom'); root.appendChild(bottom); bottom.appendChild(card);
     const ctr = el('button', 'rd-centre'); ctr.type = 'button'; ctr.setAttribute('aria-label', tr('Back to the band')); ctr.appendChild(UI.icon('ic_home', 1)); ctr.addEventListener('click', () => { Au.sfx('tap'); M.G.follow = true; M.G.zoom = Math.max(M.G.zoom, 0.8); }); root.appendChild(ctr);
     navEl = UI.nav('roads'); bottom.appendChild(navEl);
-    regionLabels = W.REG_ALL.map((id) => { const R0 = W.REG[id], l = el('div', 'rd-reg' + (R0.closed ? ' closed' : '')); labelBox.appendChild(l); const t = W.list.filter((u) => u.reg === id && u.kind).sort((a, b) => Math.hypot(a.x - R0.at[0], a.z - R0.at[1]) - Math.hypot(b.x - R0.at[0], b.z - R0.at[1]))[0]; return { id, l, t }; });
+    regionLabels = W.REG_ALL.map((id) => { const R0 = W.REG[id], l = el('div', 'rd-reg' + (R0.closed ? ' closed' : '')); labelBox.appendChild(l); const t = W.list.filter((u) => u.reg === id && u.kind).sort((a, b) => Math.hypot(a.x - R0.at[0], a.z - R0.at[1]) - Math.hypot(b.x - R0.at[0], b.z - R0.at[1]))[0]; return { id, l, t, land: W.list.filter((u) => u.reg === id && u.kind && !u.closed) }; });
     // place names over the map
     labels = R.PLACES.filter((P) => P.cap || P.stage || P.dungeon).map((P) => { const l = el('div', 'rd-lab' + (P.dungeon ? ' dun' : P.stage ? ' boss' : '')); l.textContent = placeName(P); labelBox.appendChild(l); return { P, l }; });
 
@@ -102,12 +113,16 @@
     const here = S.pos ? W.at(S.pos.q, S.pos.r) : Rd.poiT('hush');
     if (!M.G.band || M.here() !== here) M.placeBand(here);
     M.G.onTap = onTap; M.G.onStep = onStep; M.G.onArrive = onArrive; M.onFrame = frame;
+    const res0 = pr.res, capId = pr.captured || (res0 && res0.capture); if (capId) hold((u) => u.owner === capId); if (res0 && res0.boss) hold((u) => u.reg === res0.bossReg && !u.closed);
+    goalKey = ''; busy = false;
     M.attach(mapBox);
     refresh(); idle();
     // after a battle: the result, then whatever it set going
     if (pr.captured) setTimeout(() => capture(pr.captured), 400); else if (pr.res) setTimeout(() => RU.result(pr.res), 60); else if (pr.talents) setTimeout(RU.talents, 60); else setTimeout(nextUp, 300);
-    return { leave: () => { M.detach(); M.onFrame = null; } };
+    arrow = el('button', 'rd-goalarrow'); arrow.type = 'button'; arrow.hidden = true; add(arrow, el('i'), el('span', '', '!'), el('small')); arrow.addEventListener('click', () => { const t = target(); if (t) { Au.sfx('tap'); M.fly(t.x, t.z, null, 0.8); } }); root.appendChild(arrow);
+    return { leave: () => { M.detach(); M.onFrame = null; M.beacon = null; M.trail = []; } };
   };
+  let lastQ = '', lastGoal = '';
   const refresh = () => {
     if (navEl && navEl.isConnected) { const n2 = UI.nav('roads'); navEl.replaceWith(n2); navEl = n2; }
     const S = Rd.S; if (!chipEls) return;
@@ -116,11 +131,22 @@
     const q = Rd.quest(); tracker.innerHTML = '';
     if (q) { let goal = tr(q.goal); if (q.all) goal += ' · ' + Rd.capCount(q.all) + '/' + Rd.capTotal(q.all); if (q.id === 'wake') goal += ' · ' + (2 - Rd.guardsLeft('hush')) + '/2'; add(tracker, UI.icon('ic_bang', 0.8), add(el('div', 'grow'), el('b', '', tr(q.n)), el('span', '', goal))); }
     tracker.hidden = !q;
+    // the tracker shines when a new quest arrives and bumps when its count moves
+    const qid = q ? q.id : '', gtxt = tracker.textContent;
+    if (qid !== lastQ && lastQ) { tracker.classList.remove('new'); void tracker.offsetWidth; tracker.classList.add('new'); }
+    else if (qid && gtxt !== lastGoal && lastGoal) { tracker.classList.remove('bump'); void tracker.offsetWidth; tracker.classList.add('bump'); }
+    lastQ = qid; lastGoal = gtxt;
+    goalUpdate();
   };
   RU.refresh = refresh;
   const frame = () => {
     const far = M.G.zoom < 0.55;
-    for (const { id, l, t } of regionLabels) { const p = far && t && M.project(t, 1); if (!p) { l.style.opacity = 0; continue; } l.style.opacity = p.a; l.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`; const R0 = W.REG[id], land = W.list.filter((u) => u.reg === id && u.kind && !u.closed);
+    goalUpdate();
+    if (arrow) { const t = M.beacon, box0 = arrow.parentNode, Wd = box0 ? box0.clientWidth : 0, Ht = box0 ? box0.clientHeight : 0, p = t && M.project(t, 1.2), top = Ht * 0.16, bot = Ht * 0.66;
+      if (!p || busy || (p.x > 24 && p.x < Wd - 24 && p.y > top && p.y < bot)) arrow.hidden = true;
+      else { const cx = Wd / 2, cy = (top + bot) / 2, dx = p.x - cx, dy = p.y - cy, k = Math.min((Wd / 2 - 30) / Math.abs(dx || 1e-3), ((bot - top) / 2) / Math.abs(dy || 1e-3)); arrow.hidden = false; arrow.style.left = cx + dx * k + 'px'; arrow.style.top = cy + dy * k + 'px'; arrow.style.setProperty('--a', Math.atan2(dx, -dy) + 'rad');
+        const here = M.here(); arrow.querySelector('small').textContent = here ? tr('{n} away', { n: W.hexDist(here, t) }) : ''; } }
+    for (const { id, l, t, land: land0 } of regionLabels) { const p = far && t && M.project(t, 1); if (!p) { l.style.opacity = 0; continue; } l.style.opacity = p.a; l.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`; const R0 = W.REG[id], land = land0;
       const shut = !Rd.regOpen(id); l.classList.toggle('closed', shut);
       l.innerHTML = `<b>${tr(R0.n)}</b><span>${shut ? (R.REGIONS[id] ? tr('Closed · beat the boss before it') : tr('Closed · later preview')) : tr('{n}/{m} villages and towns · {s} sings', { n: Rd.capCount(id), m: Rd.capTotal(id), s: Math.round((land.reduce((a, u) => a + (u.song || 0), 0) / Math.max(1, land.length)) * 100) + '%' })}</span>`; }
     for (const { P, l } of labels) {
@@ -156,6 +182,7 @@
   const onTap = (t, s) => {
     if (s && s.pick) { if (s.pick.group) return tapGroup(s.pick.group); if (s.pick.place) return tapPlace(s.pick.place); if (s.pick.tilly) return RU.talk(); }
     if (!t) return;
+    M.pulse(t.x, t.z, '#ffffff');
     const g = Rd.liveGroups().find((x) => x.home === t); if (g) return tapGroup(g);
     if (t.poi && (t.poi.cap || t.poi.stage || t.poi.dungeon || (t.poi.secret && Rd.S.found[t.poi.id + '_seen'] && !Rd.S.found[t.poi.id]))) return tapPlace(Rd.place(t.poi.id));
     if (!Rd.allowed(t)) {
@@ -180,8 +207,11 @@
     setCard(placeName(P), tr(P.kind), tr('On the way…')); go(t, { place: P });
   };
   const dinNames = (f) => H.T.list(f.din.map((d) => H.DIN[d.id].n).concat(f.pet ? [tr('Wild {pet}', { pet: petName(f.pet.sp) })] : []));
+  let lastReg = null, lastOwner = null, ownerT = 0;
   const onStep = (t) => {
     const out = Rd.enter(t); refresh();
+    if (t.reg !== lastReg) { if (lastReg) RU.FX.area(tr('Entering'), tr(W.REG[t.reg].n)); lastReg = t.reg; lastOwner = t.owner; }
+    else if (t.owner && t.owner !== lastOwner) { lastOwner = t.owner; if (performance.now() - ownerT > 9000) { ownerT = performance.now(); const P = Rd.place(t.owner); RU.FX.area(Rd.S.caps[P.id] ? tr('Singing lands') : tr('Silent lands'), placeName(P)); } }
     for (const id of out.found) { const P = Rd.place(id); UI.toast(P.secret === 'page' ? tr('Something glints nearby.') : tr('You hear a quiet tune nearby.')); Au.sfx('star'); }
     const P = t.poi && Rd.place(t.poi.id);
     if (P && P.secret === 'page' && Rd.S.found[P.id + '_seen'] && !Rd.S.found[P.id]) { takePage(P); return true; }
@@ -264,10 +294,11 @@
     if (out.shellOpen) kids.push(box('rd-lvup row', UI.sp('shell', 0.6, { anim: false }), txt('small', tr('<b>A shell!</b> It opens when you go on.'))));
     const after = () => {
       if (out.shellOpen && !out.shellShown) { out.shellShown = 1; UI.closeModal(); return RU.reveal(out.shellOpen, after); }
+      if (out.pups && !out.lvShown) { out.lvShown = 1; UI.closeModal(); return RU.FX.levelUp(S.plv, after); }
       UI.closeModal(); refresh();
       if (done) return done();
       if (out.capture) return capture(out.capture);
-      if (out.boss) return UI.go('roadsstory', { scene: out.bossReg === 'marsh' ? 'finale' : 'finale_' + out.bossReg });
+      if (out.boss) return regionWake(out.bossReg, () => UI.go('roadsstory', { scene: out.bossReg === 'marsh' ? 'finale' : 'finale_' + out.bossReg }));
       idle(); nextUp();
     };
     if (out.wild && out.wild.shown && out.wild.joined) kids.push(box('rd-lvup row', UI.sp(out.wild.sp, 0.6, { anim: false }), txt('small', out.wild.dup ? tr('<b>{pet}</b> sang along: +1 echo for it.', { pet: petName(out.wild.sp) }) : tr('<b>{pet}</b> joined your band.', { pet: petName(out.wild.sp) }))));
@@ -292,34 +323,64 @@
     }, 1500);
   };
   // a capture: the colour ripples out from the place, then its story
+  // the camera pulls back over the village's land, a wave of song runs out across it (a rainbow front with a stave of light
+  // behind it, flowers and notes popping up, trees swaying), fireworks go up, the name comes down on a ribbon; then its story
   const capture = (id) => {
-    const t = Rd.poiT(id); M.G.follow = false; M.G.cam.x = t.x; M.G.cam.z = t.z;
-    M.ripple(t, (u) => u.owner === id); M.notes(t.x, t.z, 10); M.puff(t.x + 1, t.z, 10, '#d9d2ea'); Au.sfx('win'); setCard(placeName(Rd.place(id)), tr('Waking up…'), '');
-    setTimeout(() => UI.go('roadsstory', { scene: 'capture', place: id }), 2600);
+    const P = Rd.place(id), t = Rd.poiT(id), mine = (u) => u.owner === id, own = W.list.filter((u) => mine(u) && u.kind), far = Math.max(4, ...own.map((u) => Math.hypot(u.x - t.x, u.z - t.z))) + 1.5;
+    busy = true; hold(mine); M.puff(t.x + 1, t.z, 10, '#d9d2ea'); setCard(placeName(P), tr('Waking up…'), '');
+    M.fly(t.x, t.z + 0.6, Math.max(0.5, Math.min(0.85, 7.5 / far)), 1.4, () => {
+      M.ripple(t, mine); M.wave(t.x, t.z, { delay: 0.3, speed: 14, max: far, ids: mine, notes: 1.3 }); M.notes(t.x, t.z, 10); Au.sfx('win');
+      setTimeout(() => { M.fireworks(t.x, t.z, 6, 2.5, 1.6); Au.sfx('level'); }, 500); setTimeout(() => M.fireworks(t.x, t.z, 4, 3.5, 1.6), 1500);
+      RU.FX.capture(P.size === 'town' ? tr('A town wakes up') : tr('A village wakes up'), placeName(P), tr('{n} tiles of land sing again', { n: own.length }), 3600);
+      setTimeout(() => UI.go('roadsstory', { scene: 'capture', place: id }), 4600);
+    });
+  };
+  // a region's boss is beaten: the camera rises over the whole region and the wave runs from the stage across all of it
+  const regionWake = (reg, then) => {
+    const st = Rd.poiT(R.REGIONS[reg].stage), mine = (u) => u.reg === reg && !u.closed, land = W.list.filter((u) => mine(u) && u.kind);
+    const far = Math.max(...land.map((u) => Math.hypot(u.x - st.x, u.z - st.z))) + 2, cx = land.reduce((a, u) => a + u.x, 0) / land.length, cz = land.reduce((a, u) => a + u.z, 0) / land.length;
+    busy = true; hold(mine); setCard(tr(W.REG[reg].n), tr('Waking up…'), '');
+    M.fly(st.x, st.z, 0.62, 0.9, () => M.fly((st.x + cx) / 2, (st.z + cz) / 2 + 2, 0.27, 2.4));
+    setTimeout(() => {
+      M.ripple(st, mine); M.wave(st.x, st.z, { delay: 0.3, speed: 14, max: far, ids: mine, notes: 3, size: 2.6 }); Au.sfx('win');
+      for (let i = 0; i < 9; i++) setTimeout(() => { const u = land[Math.floor(Math.random() * land.length)]; M.fireworks(u.x, u.z, 3, 1.5, 2.6); if (i % 3 === 0) Au.sfx('level'); }, 400 + i * 420);
+      RU.FX.region(tr(W.REG[reg].n), tr('Muffle is gone. Every hill and pond hums along.'), 4600);
+    }, 1300);
+    setTimeout(() => { busy = false; then(); }, 1300 + 6000);
   };
 
   /* ---------- quests: finished ones are paid and the next one is told ---------- */
   const nextUp = () => {
-    if (!UI.cur || UI.cur.name !== 'roads' || !document.getElementById('modal').hidden) return;
+    if (!UI.cur || UI.cur.name !== 'roads' || !document.getElementById('modal').hidden || busy) return;
     const done = Rd.takeDone(); refresh();
     if (done.length) {
       const d = done[0]; Rd.done = done.slice(1);
       Au.sfx('win');
       const rew = box('row wrap center'); if (d.q.notes) rew.appendChild(UI.notes(d.q.notes)); if (d.q.echo) rew.appendChild(UI.echoes(d.q.echo)); if (d.q.xp) rew.appendChild(el('span', 'chip', tr('+{n} XP', { n: d.q.xp })));
-      return UI.modal(txt('label center', tr('Quest done')), txt('disp big center', tr(d.q.n)), rew, d.ups ? txt('small center', tr('<b>Player level {n}!</b> A talent point to spend.', { n: Rd.S.plv })) : null,
-        key(tr('Continue'), () => { UI.closeModal(); nextUp(); }, 'go wide big'));
+      busy = true; goalUpdate();
+      return RU.FX.quest(d.q, d.ups, Rd.quest(), () => { busy = false; nextUp(); });
     }
     const q = Rd.quest(); if (q && !Rd.S.flags['talk_' + q.id]) RU.talk();
     const bf = q && q.all && (q.all === 'marsh' ? 'bossopen' : 'bossopen_' + q.all);
     if (bf && Rd.bossOpen(q.all) && !Rd.S.flags[bf]) { Rd.S.flags[bf] = 1; Rd.save(); return UI.go('roadsstory', { scene: bf }); }
   };
   RU.nextUp = nextUp;
+  RU.capture = (id) => capture(id); RU.regionWake = (reg, then) => regionWake(reg, then || (() => {})); RU.showGoal = () => showGoal();
   RU.talk = () => {
     const q = Rd.quest(); if (!q) return; Rd.S.flags['talk_' + q.id] = 1; Rd.save();
     const extra = q.gift && Rd.S.flags['gift_' + q.id] ? UI.itemRow(Rd.S.items.find((x) => x.type === q.gift) || Rd.S.items[0]) : null;
     UI.modal(add(el('div', 'rd-talk'), UI.sp(R.TILLY.sprite, 1.3), add(el('div', 'grow'), el('b', '', tr(R.TILLY.n)), el('div', '', tr(q.talk)))), extra,
       add(el('div', 'rd-qnext'), UI.icon('ic_bang', 0.8), add(el('div', 'grow'), el('b', '', tr(q.n)), el('span', '', tr(q.goal)))),
-      key(q.id === 'talent' ? tr('Open the talents') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); }, 'go wide big'));
+      key(q.id === 'talent' ? tr('Open the talents') : tr('On my way'), () => { UI.closeModal(); if (q.id === 'talent') RU.talents(); else showGoal(); }, 'go wide big'));
+  };
+  // where the new goal is: the camera flies there, the beacon pulses and the goal is named, then the camera comes back
+  const showGoal = () => {
+    const q = Rd.quest(), t = target(), b = M.G.band; if (!q || !t || !b || UI.cur.name !== 'roads') return;
+    busy = false; goalKey = ''; goalUpdate();
+    const near = Math.hypot(t.x - b.x, t.z - b.z) < 3;
+    const show = () => { M.pulse(t.x, t.z, '#ffd25a'); setTimeout(() => M.pulse(t.x, t.z, '#ffffff'), 250); Au.sfx('chime'); RU.FX.goal(tr(q.n), tr(q.goal)); };
+    if (near) return show();
+    M.fly(t.x, t.z, Math.max(0.7, M.G.zoom * 0.85), 1.1, () => { show(); setTimeout(() => M.fly(b.x, b.z, 1, 1.0, () => { M.G.follow = true; }), 2000); });
   };
 
   /* ---------- venue: rest, build, the smith, the merchant ---------- */
